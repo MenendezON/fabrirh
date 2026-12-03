@@ -94,7 +94,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
     <div className="space-y-6">
       <Section title="Demander une attestation">
         <form
-          className="grid gap-4 sm:max-w-xl"
+          className="grid gap-4 sm:max-w-xl px-5 py-4"
           onSubmit={(e) => {
             e.preventDefault();
             setError(null);

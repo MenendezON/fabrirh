@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { employeeKey } from "@/lib/employees";
-import { useI18n } from "@/lib/i18n";
+import { trText, useI18n } from "@/lib/i18n";
 import { dbErrorMessage } from "@/lib/referentials";
 
 const NONE = "__none__";
@@ -31,13 +31,14 @@ export function FormRow({
   htmlFor?: string | undefined;
   children: ReactNode;
 }) {
+  useI18n(); // se met à jour au changement de langue
   return (
     <div className="space-y-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {trText(error)}
         </p>
       ) : (
         hint && <p className="text-xs text-muted-foreground">{hint}</p>

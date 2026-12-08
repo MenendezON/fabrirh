@@ -94,3 +94,31 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 }
 
 export const useI18n = () => useContext(I18nContext);
+
+/** Table de libellés qui suit la langue : `LABELS[clé]` lit `prefix.clé` au moment de l'accès. */
+export function labelMap<K extends string>(prefix: string, keys: readonly K[]): Record<K, string> {
+  const map = {} as Record<K, string>;
+  for (const k of keys) {
+    Object.defineProperty(map, k, {
+      enumerable: true,
+      get: () => tr(`${prefix}.${k}` as MessageKey),
+    });
+  }
+  return map;
+}
+
+let reverseEn: Map<string, string> | null = null;
+/**
+ * Traduit un texte français déjà composé (message de validation, libellé venu d'un schéma) :
+ * en anglais, on retrouve la clé par son texte français ; sinon le texte est rendu tel quel.
+ */
+export function trText(text: string | undefined): string {
+  if (!text || currentLang === "fr") return text ?? "";
+  if (!reverseEn) {
+    reverseEn = new Map();
+    for (const k of Object.keys(fr) as MessageKey[]) {
+      if (!reverseEn.has(fr[k])) reverseEn.set(fr[k], en[k]);
+    }
+  }
+  return reverseEn.get(text) ?? text;
+}

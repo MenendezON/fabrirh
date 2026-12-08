@@ -14,6 +14,7 @@ import {
   ID_DOCUMENT_LABELS,
   ID_DOCUMENT_TYPES,
   KINSHIP_OPTIONS,
+  kinshipLabel,
   MARITAL_LABELS,
   MARITAL_STATUS,
   sensitiveSchema,
@@ -73,7 +74,7 @@ const toForm = (r: EmployeeRecord): EmployeeForm => ({
 });
 
 function CivilSection({ ctx }: { ctx: FicheContext }) {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const [editing, setEditing] = useState(false);
   const canEdit = ctx.can("employees", "edit") && !ctx.record.archived_at;
   const { data: managers = [] } = useQuery(managerOptionsQuery);
@@ -96,7 +97,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
       const { error } = await supabase.from("employees").update(payload).eq("id", ctx.id);
       if (error) throw error;
     },
-    { success: "Dossier mis à jour.", onDone: () => setEditing(false) },
+    { success: t("idt.1"), onDone: () => setEditing(false) },
   );
 
   const startEdit = () => {
@@ -107,11 +108,11 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
   const r = ctx.record;
   return (
     <Section
-      title="État civil et contact"
+      title={t("idt.2")}
       actions={
         canEdit && !editing ? (
           <Button variant="outline" size="sm" onClick={startEdit}>
-            <Pencil /> Modifier
+            <Pencil /> {t("common.edit")}
           </Button>
         ) : undefined
       }
@@ -119,41 +120,41 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
       {!editing ? (
         <InfoGrid
           items={[
-            { label: "Matricule", value: <span className="font-mono">{r.matricule}</span> },
-            { label: "Nom", value: r.last_name },
-            { label: "Prénoms", value: r.first_names },
+            { label: t("newEmployee.matricule"), value: <span className="font-mono">{r.matricule}</span> },
+            { label: t("common.name"), value: r.last_name },
+            { label: t("idt.3"), value: r.first_names },
             {
-              label: "Genre",
+              label: t("idt.4"),
               value: r.gender ? GENDER_LABELS[r.gender as keyof typeof GENDER_LABELS] : null,
             },
             {
-              label: "Date de naissance",
+              label: t("idt.5"),
               value: r.birth_date
                 ? `${formatDate(r.birth_date)}${ctx.metrics?.age_years != null ? ` (${ctx.metrics.age_years} ans)` : ""}`
                 : null,
             },
-            { label: "Lieu de naissance", value: r.birth_place },
+            { label: t("idt.6"), value: r.birth_place },
             {
-              label: "Situation familiale",
+              label: t("idt.7"),
               value: r.marital_status
                 ? MARITAL_LABELS[r.marital_status as keyof typeof MARITAL_LABELS]
                 : null,
             },
-            { label: "Enfants à charge", value: String(r.children_count) },
-            { label: "Téléphone", value: r.phone },
-            { label: "E-mail personnel", value: r.email },
-            { label: "E-mail professionnel", value: r.professional_email },
+            { label: t("idt.8"), value: String(r.children_count) },
+            { label: t("idt.9"), value: r.phone },
+            { label: t("idt.10"), value: r.email },
+            { label: t("idt.11"), value: r.professional_email },
             {
-              label: "Nationalité",
+              label: t("newEmployee.nationality"),
               value: r.nationality_code ? countryName(r.nationality_code, lang) : null,
             },
-            { label: "Adresse", value: r.address },
+            { label: t("idt.12"), value: r.address },
             {
-              label: "Responsable hiérarchique",
+              label: t("idt.13"),
               value: manager
                 ? `${manager.first_names} ${manager.last_name} (${manager.matricule})`
                 : r.manager_id
-                  ? "Responsable hors de votre périmètre"
+                  ? t("idt.manager_out")
                   : null,
             },
           ]}
@@ -166,36 +167,36 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
         >
           {isProvisional(r.matricule) ? (
             <FormRow
-              label="Matricule"
+              label={t("newEmployee.matricule")}
               htmlFor="matricule"
               error={errors.matricule?.message}
-              hint="Provisoire : saisissez le vrai matricule. Une fois enregistré, il sera permanent."
+              hint={t("idt.14")}
             >
               <Input id="matricule" className="font-mono" {...register("matricule")} />
             </FormRow>
           ) : (
-            <FormRow label="Matricule" hint="Permanent : il ne peut pas être modifié.">
+            <FormRow label={t("newEmployee.matricule")} hint={t("idt.15")}>
               <Input value={r.matricule} disabled className="font-mono" />
             </FormRow>
           )}
           <span className="hidden sm:block" />
-          <FormRow label="Nom" htmlFor="lastName" error={errors.lastName?.message}>
+          <FormRow label={t("common.name")} htmlFor="lastName" error={errors.lastName?.message}>
             <Input
               id="lastName"
               aria-invalid={!!errors.lastName}
-              placeholder="Ex. Diop"
+              placeholder={t("idt.16")}
               {...register("lastName")}
             />
           </FormRow>
-          <FormRow label="Prénoms" htmlFor="firstNames" error={errors.firstNames?.message}>
+          <FormRow label={t("idt.3")} htmlFor="firstNames" error={errors.firstNames?.message}>
             <Input
               id="firstNames"
               aria-invalid={!!errors.firstNames}
-              placeholder="Ex. Awa Fatou"
+              placeholder={t("idt.17")}
               {...register("firstNames")}
             />
           </FormRow>
-          <FormRow label="Genre" error={errors.gender?.message}>
+          <FormRow label={t("idt.4")} error={errors.gender?.message}>
             <Controller
               control={control}
               name="gender"
@@ -203,13 +204,13 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  emptyLabel="Non renseigné"
+                  emptyLabel={t("idt.18")}
                   options={GENDERS.map((g) => ({ value: g, label: GENDER_LABELS[g] }))}
                 />
               )}
             />
           </FormRow>
-          <FormRow label="Date de naissance" htmlFor="birthDate" error={errors.birthDate?.message}>
+          <FormRow label={t("idt.5")} htmlFor="birthDate" error={errors.birthDate?.message}>
             <Input
               id="birthDate"
               type="date"
@@ -218,13 +219,13 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
             />
           </FormRow>
           <FormRow
-            label="Lieu de naissance"
+            label={t("idt.6")}
             htmlFor="birthPlace"
             error={errors.birthPlace?.message}
           >
-            <Input id="birthPlace" placeholder="Ex. Dakar" {...register("birthPlace")} />
+            <Input id="birthPlace" placeholder={t("idt.19")} {...register("birthPlace")} />
           </FormRow>
-          <FormRow label="Situation familiale" error={errors.maritalStatus?.message}>
+          <FormRow label={t("idt.7")} error={errors.maritalStatus?.message}>
             <Controller
               control={control}
               name="maritalStatus"
@@ -232,14 +233,14 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  emptyLabel="Non renseignée"
+                  emptyLabel={t("idt.20")}
                   options={MARITAL_STATUS.map((s) => ({ value: s, label: MARITAL_LABELS[s] }))}
                 />
               )}
             />
           </FormRow>
           <FormRow
-            label="Enfants à charge"
+            label={t("idt.8")}
             htmlFor="childrenCount"
             error={errors.childrenCount?.message}
           >
@@ -251,7 +252,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
               {...register("childrenCount")}
             />
           </FormRow>
-          <FormRow label="Téléphone" htmlFor="phone" error={errors.phone?.message}>
+          <FormRow label={t("idt.9")} htmlFor="phone" error={errors.phone?.message}>
             <Input
               id="phone"
               type="tel"
@@ -260,7 +261,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
               {...register("phone")}
             />
           </FormRow>
-          <FormRow label="E-mail personnel" htmlFor="email" error={errors.email?.message}>
+          <FormRow label={t("idt.10")} htmlFor="email" error={errors.email?.message}>
             <Input
               id="email"
               type="email"
@@ -270,10 +271,10 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
             />
           </FormRow>
           <FormRow
-            label="E-mail professionnel"
+            label={t("idt.11")}
             htmlFor="professionalEmail"
             error={errors.professionalEmail?.message}
-            hint="Facultatif."
+            hint={t("idt.21")}
           >
             <Input
               id="professionalEmail"
@@ -283,7 +284,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
               {...register("professionalEmail")}
             />
           </FormRow>
-          <FormRow label="Nationalité" error={errors.nationalityCode?.message}>
+          <FormRow label={t("newEmployee.nationality")} error={errors.nationalityCode?.message}>
             <Controller
               control={control}
               name="nationalityCode"
@@ -291,23 +292,23 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Choisir un pays"
-                  emptyLabel="Non renseignée"
+                  placeholder={t("newEmployee.chooseCountry")}
+                  emptyLabel={t("idt.20")}
                   options={countryOptions(lang)}
                 />
               )}
             />
           </FormRow>
           <div className="sm:col-span-2">
-            <FormRow label="Adresse" htmlFor="address" error={errors.address?.message}>
-              <Input id="address" placeholder="Quartier, rue, ville" {...register("address")} />
+            <FormRow label={t("idt.12")} htmlFor="address" error={errors.address?.message}>
+              <Input id="address" placeholder={t("idt.22")} {...register("address")} />
             </FormRow>
           </div>
           <div className="sm:col-span-2">
             <FormRow
-              label="Responsable hiérarchique"
+              label={t("idt.13")}
               error={errors.managerId?.message}
-              hint="Une boucle hiérarchique est refusée par l'application."
+              hint={t("idt.23")}
             >
               <Controller
                 control={control}
@@ -316,7 +317,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
                   <SelectInput
                     value={field.value}
                     onChange={field.onChange}
-                    emptyLabel="Aucun"
+                    emptyLabel={t("common.none")}
                     options={managers
                       .filter((m) => m.employee_id !== ctx.id)
                       .map((m) => ({
@@ -330,7 +331,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
           </div>
           <div className="flex justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => setEditing(false)}>
-              Annuler
+              {t("common.cancel")}
             </Button>
             <SubmitButton pending={save.isPending} />
           </div>
@@ -349,6 +350,7 @@ const sensitiveToForm = (s: SensitiveRecord | null): SensitiveForm => ({
 });
 
 function SensitiveSection({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const canEdit = ctx.can("sensitive_data", "edit") && !ctx.record.archived_at;
   const { data, isLoading } = useQuery({
@@ -380,13 +382,13 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
         : await supabase.from("employee_sensitive").insert({ ...payload, employee_id: ctx.id });
       if (error) throw error;
     },
-    { success: "Données sensibles mises à jour.", onDone: () => setEditing(false) },
+    { success: t("idt.24"), onDone: () => setEditing(false) },
   );
 
   return (
     <Section
-      title="Pièce d'identité et contact d'urgence"
-      description="Données sensibles : leur consultation et leur modification sont tracées."
+      title={t("idt.25")}
+      description={t("idt.26")}
       actions={
         canEdit && !editing ? (
           <Button
@@ -397,31 +399,31 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
               setEditing(true);
             }}
           >
-            <Pencil /> Modifier
+            <Pencil /> {t("common.edit")}
           </Button>
         ) : undefined
       }
     >
       {isLoading ? (
-        <Empty>Chargement…</Empty>
+        <Empty>{t("shell.loading")}</Empty>
       ) : !editing ? (
         <InfoGrid
           items={[
             {
-              label: "Type de pièce",
+              label: t("idt.27"),
               value: data?.id_document_type
                 ? ID_DOCUMENT_LABELS[data.id_document_type as keyof typeof ID_DOCUMENT_LABELS]
                 : null,
             },
             {
-              label: "Numéro de pièce",
+              label: t("idt.28"),
               value: data?.id_document_number ? (
                 <span className="font-mono">{data.id_document_number}</span>
               ) : null,
             },
-            { label: "Nom du contact d'urgence", value: data?.emergency_contact_name },
-            { label: "Lien de parenté", value: data?.emergency_contact_relation },
-            { label: "Téléphone du contact d'urgence", value: data?.emergency_contact_phone },
+            { label: t("idt.29"), value: data?.emergency_contact_name },
+            { label: t("idt.30"), value: data?.emergency_contact_relation ? kinshipLabel(data.emergency_contact_relation) : null },
+            { label: t("idt.31"), value: data?.emergency_contact_phone },
           ]}
         />
       ) : (
@@ -430,7 +432,7 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
           className="grid gap-4 px-5 py-5 sm:grid-cols-2"
           noValidate
         >
-          <FormRow label="Type de pièce" error={errors.idDocumentType?.message}>
+          <FormRow label={t("idt.27")} error={errors.idDocumentType?.message}>
             <Controller
               control={control}
               name="idDocumentType"
@@ -438,7 +440,7 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  emptyLabel="Non renseignée"
+                  emptyLabel={t("idt.20")}
                   options={ID_DOCUMENT_TYPES.map((t) => ({
                     value: t,
                     label: ID_DOCUMENT_LABELS[t],
@@ -448,7 +450,7 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
             />
           </FormRow>
           <FormRow
-            label="Numéro de pièce"
+            label={t("idt.28")}
             htmlFor="idDocumentNumber"
             error={errors.idDocumentNumber?.message}
           >
@@ -456,24 +458,24 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
               id="idDocumentNumber"
               className="font-mono"
               autoComplete="off"
-              placeholder="Numéro figurant sur la pièce"
+              placeholder={t("idt.32")}
               {...register("idDocumentNumber")}
             />
           </FormRow>
           <FormRow
-            label="Nom du contact d'urgence"
+            label={t("idt.29")}
             htmlFor="emergencyName"
             error={errors.emergencyName?.message}
-            hint="La personne à prévenir en cas d'urgence."
+            hint={t("idt.33")}
           >
             <Input
               id="emergencyName"
-              placeholder="Prénom et nom de la personne à prévenir"
+              placeholder={t("idt.34")}
               {...register("emergencyName")}
             />
           </FormRow>
           <FormRow
-            label="Lien de parenté"
+            label={t("idt.30")}
             htmlFor="emergencyRelation"
             error={errors.emergencyRelation?.message}
           >
@@ -484,11 +486,11 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Choisir le lien de parenté"
-                  emptyLabel="Non renseigné"
+                  placeholder={t("idt.35")}
+                  emptyLabel={t("idt.18")}
                   invalid={!!errors.emergencyRelation}
                   options={[
-                    ...KINSHIP_OPTIONS.map((k) => ({ value: k, label: k })),
+                    ...KINSHIP_OPTIONS.map((k) => ({ value: k, label: kinshipLabel(k) })),
                     // Une ancienne saisie libre reste sélectionnable : on ne la perd pas à la modification.
                     ...(field.value && !(KINSHIP_OPTIONS as readonly string[]).includes(field.value)
                       ? [{ value: field.value, label: field.value }]
@@ -499,10 +501,10 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
             />
           </FormRow>
           <FormRow
-            label="Téléphone du contact d'urgence"
+            label={t("idt.31")}
             htmlFor="emergencyPhone"
             error={errors.emergencyPhone?.message}
-            hint="Le numéro pour joindre cette personne."
+            hint={t("idt.36")}
           >
             <Input
               id="emergencyPhone"
@@ -513,13 +515,13 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
           </FormRow>
           <div className="flex items-end justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => setEditing(false)}>
-              Annuler
+              {t("common.cancel")}
             </Button>
             <SubmitButton pending={save.isPending} />
           </div>
         </form>
       )}
-      {!canEdit && !editing && <ReadOnlyNotice>Lecture seule avec votre rôle.</ReadOnlyNotice>}
+      {!canEdit && !editing && <ReadOnlyNotice>{t("idt.37")}</ReadOnlyNotice>}
     </Section>
   );
 }

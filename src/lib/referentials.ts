@@ -1,4 +1,4 @@
-import { tr } from "@/lib/i18n";
+import { labelMap, tr } from "@/lib/i18n";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -31,14 +31,8 @@ const ORG_TYPE_RANK: Record<OrgUnitType, number> = {
 };
 export const ORG_TYPES = Object.keys(ORG_TYPE_RANK) as OrgUnitType[];
 
-export const STATUS_LABELS: Record<EmployeeStatus, string> = {
-  cadre: "Cadre",
-  agent_maitrise: "Agent de maîtrise",
-  employe: "Employé",
-  ouvrier: "Ouvrier",
-  stagiaire: "Stagiaire",
-};
-export const STATUS_OPTIONS = Object.keys(STATUS_LABELS) as EmployeeStatus[];
+export const STATUS_OPTIONS = ["cadre", "agent_maitrise", "employe", "ouvrier", "stagiaire"] as const;
+export const STATUS_LABELS = labelMap("status", STATUS_OPTIONS);
 
 /** Une unité ne peut avoir que des sous-unités de niveau inférieur (règle d'interface ; la base vérifie les boucles). */
 export function allowedChildTypes(parent: OrgUnitType | null): OrgUnitType[] {

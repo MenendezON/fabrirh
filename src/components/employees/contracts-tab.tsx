@@ -51,6 +51,7 @@ import {
   useEmployeeMutation,
 } from "./common";
 import type { FicheContext } from "./fiche-context";
+import { tr, useI18n } from "@/lib/i18n";
 
 export function ContractsTab({ ctx }: { ctx: FicheContext }) {
   return (
@@ -63,6 +64,7 @@ export function ContractsTab({ ctx }: { ctx: FicheContext }) {
 }
 
 function SituationSection({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const { data: alert } = useQuery({
     queryKey: [...employeeKey(ctx.id), "alert"],
     queryFn: async () => {
@@ -76,12 +78,12 @@ function SituationSection({ ctx }: { ctx: FicheContext }) {
     },
   });
   const m = ctx.metrics;
-  const refLabel = alert?.contract_type === "cdi" ? "départ à la retraite" : "fin du contrat";
+  const refLabel = alert?.contract_type === "cdi" ? t("ctt.retire") : t("ctt.endContract");
 
   return (
     <Section
-      title="Ancienneté et échéances"
-      description="Calculées à partir des contrats et de la date de naissance. Le détail des contrats est plus bas."
+      title={t("ctt.1")}
+      description={t("ctt.2")}
     >
       {(alert?.to_regularize || alert?.to_notify) && (
         <p
@@ -89,17 +91,17 @@ function SituationSection({ ctx }: { ctx: FicheContext }) {
           className={`border-b px-5 py-3 text-sm font-medium ${alert.to_regularize ? "bg-destructive/10 text-destructive" : "bg-warning/15 text-foreground"}`}
         >
           {alert.to_regularize
-            ? "Le contrat à durée déterminée est échu : la situation est à régulariser."
-            : `Échéance proche : ${refLabel} dans ${alert.days_remaining} jour${(alert.days_remaining ?? 0) > 1 ? "s" : ""} (${alert.reference_date ? formatDate(alert.reference_date) : "—"}).`}
+            ? t("ctt.expired")
+            : t("ctt.soon", { ref: refLabel, n: alert.days_remaining ?? 0, date: alert.reference_date ? formatDate(alert.reference_date) : "—" })}
         </p>
       )}
       <InfoGrid
         items={[
-          { label: "Date d'entrée", value: m?.hire_date ? formatDate(m.hire_date) : null },
-          { label: "Ancienneté", value: formatSeniority(m?.seniority_months) },
-          { label: "Âge", value: m?.age_years != null ? `${m.age_years} ans` : null },
+          { label: t("ctt.3"), value: m?.hire_date ? formatDate(m.hire_date) : null },
+          { label: t("emp.seniority"), value: formatSeniority(m?.seniority_months) },
+          { label: t("ctt.4"), value: m?.age_years != null ? t("ctt.ageYears", { n: m.age_years }) : null },
           {
-            label: "Date de départ à la retraite",
+            label: t("ctt.5"),
             value: m?.retirement_date ? formatDate(m.retirement_date) : null,
           },
         ]}
@@ -117,6 +119,7 @@ const MODE_TITLES: Record<ContractMode, string> = {
 };
 
 function ContractsSection({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const [dialog, setDialog] = useState<ContractDialog | null>(null);
   const open = dialog !== null;
   const setOpen = (o: boolean) => {
@@ -187,7 +190,7 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
       if (error) throw error;
     },
     {
-      success: "Contrat enregistré.",
+      success: t("ctt.6"),
       errorMessages: { "23P01": "Ce contrat chevauche un contrat existant de l'employé." },
       onDone: () => {
         setDialog(null);
@@ -211,42 +214,42 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
 
   const endLabel = (c: (typeof rows)[number]) =>
     c.terminated_on
-      ? `${formatDate(c.terminated_on)} (rupture)`
+      ? t("ctt.terminatedOn", { date: formatDate(c.terminated_on) })
       : c.end_date
         ? formatDate(c.end_date)
         : "—";
 
   return (
     <Section
-      title="Contrats"
-      description="Historique des contrats de l'employé ; celui en cours est signalé. Le contrat signé se dépose dans l'onglet Documents."
+      title={t("nav.group.contracts")}
+      description={t("ctt.7")}
       actions={
         canCreate ? (
           <Button size="sm" onClick={() => openDialog("new", null)}>
-            <Plus /> Nouveau contrat
+            <Plus /> {t("ctt.8")}
           </Button>
         ) : undefined
       }
     >
       {!canView ? (
-        <Empty>Votre rôle n'a pas accès à la liste des contrats.</Empty>
+        <Empty>{t("ctt.9")}</Empty>
       ) : isLoading ? (
-        <Empty>Chargement…</Empty>
+        <Empty>{t("shell.loading")}</Empty>
       ) : rows.length === 0 ? (
-        <Empty>Aucun contrat enregistré.</Empty>
+        <Empty>{t("ctt.10")}</Empty>
       ) : (
         <div className="overflow-x-auto px-2 py-2">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">Type</th>
-                <th className="px-3 py-2 font-medium">Début</th>
-                <th className="px-3 py-2 font-medium">Durée</th>
-                <th className="px-3 py-2 font-medium">Fin</th>
-                <th className="px-3 py-2 font-medium">Origine</th>
+                <th className="px-3 py-2 font-medium">{t("ctt.11")}</th>
+                <th className="px-3 py-2 font-medium">{t("ctt.12")}</th>
+                <th className="px-3 py-2 font-medium">{t("ctt.13")}</th>
+                <th className="px-3 py-2 font-medium">{t("ctt.14")}</th>
+                <th className="px-3 py-2 font-medium">{t("ctt.15")}</th>
                 {canCreate && (
                   <th className="px-3 py-2 font-medium">
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("common.actions")}</span>
                   </th>
                 )}
               </tr>
@@ -256,11 +259,11 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
                 <tr key={c.id}>
                   <td className="px-3 py-2">
                     <Badge variant="secondary">{CONTRACT_LABELS[c.type as ContractType]}</Badge>
-                    {ctx.current?.contract_id === c.id && <Badge className="ml-2">En cours</Badge>}
+                    {ctx.current?.contract_id === c.id && <Badge className="ml-2">{t("ctt.16")}</Badge>}
                   </td>
                   <td className="px-3 py-2">{formatDate(c.start_date)}</td>
                   <td className="px-3 py-2">
-                    {c.duration_months ? `${c.duration_months} mois` : "Indéterminée"}
+                    {c.duration_months ? t("ctt.months", { n: c.duration_months }) : t("ctt.indefinite")}
                   </td>
                   <td className="px-3 py-2">{endLabel(c)}</td>
                   <td className="px-3 py-2 text-muted-foreground">
@@ -280,14 +283,14 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
                             variant="outline"
                             onClick={() => openDialog("renewal", c)}
                           >
-                            Renouveler
+                            {t("ctt.17")}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => openDialog("conversion", c)}
                           >
-                            Passer en CDI
+                            {t("ctt.18")}
                           </Button>
                         </span>
                       )}
@@ -317,7 +320,7 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
             </p>
           )}
           <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
-            <FormRow label="Type de contrat" error={errors.type?.message}>
+            <FormRow label={t("emp.contractType")} error={errors.type?.message}>
               <Controller
                 control={control}
                 name="type"
@@ -336,7 +339,7 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
               />
             </FormRow>
             <FormRow
-              label="Date de début"
+              label={t("ctt.19")}
               htmlFor="contract-start"
               error={errors.startDate?.message}
             >
@@ -349,14 +352,14 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
             </FormRow>
             {type !== "cdi" && (
               <FormRow
-                label="Durée (mois)"
+                label={t("ctt.20")}
                 htmlFor="contract-duration"
                 error={errors.durationMonths?.message}
                 hint={
                   previewEnd
-                    ? `Fin prévue le ${formatDate(previewEnd)}.`
+                    ? t("ctt.plannedEnd", { date: formatDate(previewEnd) })
                     : maxMonths
-                      ? `Durée maximale : ${maxMonths} mois.`
+                      ? t("ctt.maxDuration", { n: maxMonths })
                       : undefined
                 }
               >
@@ -364,14 +367,14 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
                   id="contract-duration"
                   inputMode="numeric"
                   aria-invalid={!!errors.durationMonths}
-                  placeholder="Ex. 12"
+                  placeholder={t("ctt.21")}
                   {...register("durationMonths")}
                 />
               </FormRow>
             )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Annuler
+                {t("common.cancel")}
               </Button>
               <SubmitButton pending={save.isPending} />
             </div>
@@ -383,13 +386,13 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
 }
 
 function originLabel(c: ContractRecord, previous: ContractRecord | undefined) {
-  const from = previous ? ` du ${formatDate(previous.start_date)}` : "";
-  if (c.type === "cdi" && previous && previous.type !== "cdi")
-    return `Conversion du contrat${from}`;
-  return `Renouvellement du contrat${from}`;
+  const from = previous ? tr("ctt.fromDate", { date: formatDate(previous.start_date) }) : "";
+  if (c.type === "cdi" && previous && previous.type !== "cdi") return tr("ctt.conversion", { from });
+  return tr("ctt.renewal", { from });
 }
 
 function ExitsSection({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<ExitForm | null>(null);
   const canRecord =
@@ -431,7 +434,7 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
       if (error) throw error;
     },
     {
-      success: "Sortie enregistrée.",
+      success: t("ctt.22"),
       onDone: () => {
         setPending(null);
         setOpen(false);
@@ -442,27 +445,27 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
 
   return (
     <Section
-      title="Sortie"
-      description="Enregistrer une sortie met fin au contrat et à l'affectation en cours."
+      title={t("ctt.23")}
+      description={t("ctt.24")}
       actions={
         canRecord ? (
           <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-            <LogOut /> Enregistrer une sortie
+            <LogOut /> {t("ctt.25")}
           </Button>
         ) : undefined
       }
     >
       {isLoading ? (
-        <Empty>Chargement…</Empty>
+        <Empty>{t("shell.loading")}</Empty>
       ) : exits.length === 0 ? (
-        <Empty>Aucune sortie enregistrée.</Empty>
+        <Empty>{t("ctt.26")}</Empty>
       ) : (
         <ul className="divide-y">
           {exits.map((x) => (
             <li key={x.id ?? ""} className="px-5 py-3 text-sm">
               <p className="flex flex-wrap items-center gap-2 font-medium">
                 {x.exit_date ? formatDate(x.exit_date) : "—"} — {x.reason_name}
-                {x.is_confidential && <Badge variant="secondary">Confidentiel</Badge>}
+                {x.is_confidential && <Badge variant="secondary">{t("ctt.27")}</Badge>}
               </p>
               {x.notes && <p className="mt-1 text-muted-foreground">{x.notes}</p>}
             </li>
@@ -479,10 +482,10 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Enregistrer une sortie</DialogTitle>
+            <DialogTitle>{t("ctt.25")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit((v) => setPending(v))} className="space-y-4" noValidate>
-            <FormRow label="Date de sortie" htmlFor="exit-date" error={errors.exitDate?.message}>
+            <FormRow label={t("ctt.28")} htmlFor="exit-date" error={errors.exitDate?.message}>
               <Input
                 id="exit-date"
                 type="date"
@@ -490,7 +493,7 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
                 {...register("exitDate")}
               />
             </FormRow>
-            <FormRow label="Motif" error={errors.reasonId?.message}>
+            <FormRow label={t("ctt.29")} error={errors.reasonId?.message}>
               <Controller
                 control={control}
                 name="reasonId"
@@ -498,7 +501,7 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
                   <SelectInput
                     value={field.value}
                     onChange={field.onChange}
-                    placeholder="Choisir un motif"
+                    placeholder={t("ctt.30")}
                     options={reasons
                       .filter((r) => !r.archived_at && (!r.is_confidential || canConfidential))
                       .map((r) => ({ value: r.id, label: r.name }))}
@@ -507,19 +510,19 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
                 )}
               />
             </FormRow>
-            <FormRow label="Notes" htmlFor="exit-notes" error={errors.notes?.message}>
+            <FormRow label={t("ctt.31")} htmlFor="exit-notes" error={errors.notes?.message}>
               <Textarea
                 id="exit-notes"
                 rows={3}
-                placeholder="Contexte de la sortie (facultatif)"
+                placeholder={t("ctt.32")}
                 {...register("notes")}
               />
             </FormRow>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Annuler
+                {t("common.cancel")}
               </Button>
-              <Button type="submit">Continuer</Button>
+              <Button type="submit">{t("ctt.33")}</Button>
             </div>
           </form>
         </DialogContent>
@@ -528,19 +531,19 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
       <AlertDialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la sortie ?</AlertDialogTitle>
+            <AlertDialogTitle>{t("ctt.34")}</AlertDialogTitle>
             <AlertDialogDescription>
               {pending ? `Le ${formatDate(pending.exitDate)}, ` : ""}le contrat et l'affectation en
               cours seront clôturés. Cette opération est tracée dans l'historique du dossier.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Retour</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.back")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={save.isPending}
               onClick={() => pending && save.mutate(pending)}
             >
-              Confirmer la sortie
+              {t("ctt.35")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

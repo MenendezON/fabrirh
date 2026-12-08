@@ -1,3 +1,4 @@
+import { tr, type MessageKey } from "@/lib/i18n";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -168,20 +169,7 @@ function tally(labels: Array<string | null>, empty: string): Slice[] {
     .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, "fr"));
 }
 
-const MONTHS = [
-  "janv.",
-  "févr.",
-  "mars",
-  "avr.",
-  "mai",
-  "juin",
-  "juil.",
-  "août",
-  "sept.",
-  "oct.",
-  "nov.",
-  "déc.",
-];
+
 
 export function periodKey(iso: string, kind: PeriodKind): string {
   return kind === "mois" ? iso.slice(0, 7) : iso.slice(0, 4);
@@ -189,7 +177,7 @@ export function periodKey(iso: string, kind: PeriodKind): string {
 export function periodLabel(key: string): string {
   if (key.length === 4) return key;
   const [y, m] = key.split("-");
-  return `${MONTHS[Number(m) - 1]} ${y}`;
+  return `${tr(`dsh.month.${Number(m)}` as MessageKey)} ${y}`;
 }
 
 /** Clés consécutives : 24 derniers mois, ou toutes les années depuis la première date. */
@@ -276,23 +264,23 @@ export function buildDashboard(
     salary,
     byStatus: tally(
       active.map((p) => (p.status ? STATUS_LABELS[p.status] : null)),
-      "Non renseigné",
+      tr("dsh.unspecified"),
     ),
     byContract: tally(
       active.map((p) => (p.contract_type ? CONTRACT_LABELS[p.contract_type] : null)),
-      "Sans contrat",
+      tr("dsh.noContract"),
     ),
     byGender: tally(
-      active.map((p) => (p.gender === "F" ? "Femmes" : p.gender === "M" ? "Hommes" : null)),
-      "Non renseigné",
+      active.map((p) => (p.gender === "F" ? tr("dsh.women") : p.gender === "M" ? tr("dsh.men") : null)),
+      tr("dsh.unspecified"),
     ),
     bySite: tally(
       active.map((p) => p.primary_site_name),
-      "Non renseigné",
+      tr("dsh.unspecified"),
     ),
     byDepartment: tally(
       active.map((p) => departmentOf(p.org_unit_id, units)),
-      "Non rattaché",
+      tr("dsh.unattached"),
     ),
     flows: keys.map((k) => ({ key: k, label: periodLabel(k), ...flowMap.get(k)! })),
   };

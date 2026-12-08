@@ -14,6 +14,7 @@ import { ACCESS_STATUS_LABELS, accessErrorMessage } from "@/lib/access-requests"
 import { formatDate } from "@/lib/format";
 import { usePermission } from "@/lib/permissions";
 import { reviewAccessRequest } from "@/lib/users.functions";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/demandes-acces")({
   head: () => ({
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/demandes-acces")({
 const KEY = ["access-requests", "all"];
 
 function AccessRequestsPage() {
+  const { t } = useI18n();
   const canReview = usePermission("users", "create");
   const queryClient = useQueryClient();
   const review = useServerFn(reviewAccessRequest);
@@ -68,8 +70,8 @@ function AccessRequestsPage() {
     onSuccess: (approved) => {
       toast.success(
         approved
-          ? "Accès donné : l'employé reçoit un e-mail pour choisir son mot de passe."
-          : "Demande refusée.",
+          ? t("dac.granted")
+          : t("dco.rejected"),
       );
       queryClient.invalidateQueries({ queryKey: KEY });
       queryClient.invalidateQueries({ queryKey: ["employee-account"] });
@@ -79,7 +81,7 @@ function AccessRequestsPage() {
 
   if (!canReview) {
     return (
-      <p className="py-12 text-center text-muted-foreground">Accès non autorisé pour votre rôle.</p>
+      <p className="py-12 text-center text-muted-foreground">{t("dco.1")}</p>
     );
   }
 
@@ -89,16 +91,16 @@ function AccessRequestsPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        title="Demandes d'accès"
-        description="Demandes de la DRH ou des gestionnaires RH pour donner un compte à un employé."
+        title={t("nav.accessRequests")}
+        description={t("dac.1")}
       />
-      {isLoading && <p className="text-muted-foreground">Chargement…</p>}
-      {error && <p className="text-destructive">Impossible de charger les demandes.</p>}
+      {isLoading && <p className="text-muted-foreground">{t("shell.loading")}</p>}
+      {error && <p className="text-destructive">{t("dco.3")}</p>}
 
       <h2 className="mb-3 text-base font-semibold">À traiter ({pending.length})</h2>
       {pending.length === 0 && !isLoading && (
         <p className="mb-8 rounded-lg border bg-card px-5 py-8 text-center text-muted-foreground">
-          Aucune demande en attente.
+          {t("dco.4")}
         </p>
       )}
       <ul className="mb-8 space-y-3">
@@ -112,20 +114,20 @@ function AccessRequestsPage() {
                   params={{ employeeId: r.employee_id }}
                   className="font-semibold hover:underline"
                 >
-                  {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : "Employé"}
+                  {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : t("dco.employee")}
                 </Link>
                 <span className="text-xs text-muted-foreground">{formatDate(r.created_at)}</span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                {mail ? `Invitation envoyée à ${mail}` : "Aucune adresse e-mail sur la fiche"}
+                {mail ? t("dac.invited", { mail }) : t("dac.noEmail")}
               </p>
               {r.note && <p className="mt-2 text-sm">« {r.note} »</p>}
               <Textarea
                 className="mt-3"
                 rows={2}
                 maxLength={500}
-                placeholder="Note pour le demandeur (facultatif)"
-                aria-label="Note pour le demandeur"
+                placeholder={t("dac.2")}
+                aria-label={t("dac.3")}
                 value={notes[r.id] ?? ""}
                 onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
               />
@@ -135,7 +137,7 @@ function AccessRequestsPage() {
                   disabled={decide.isPending}
                   onClick={() => decide.mutate({ id: r.id, approve: true })}
                 >
-                  <Check /> Accepter et inviter
+                  <Check /> {t("dac.4")}
                 </Button>
                 <Button
                   size="sm"
@@ -143,7 +145,7 @@ function AccessRequestsPage() {
                   disabled={decide.isPending}
                   onClick={() => decide.mutate({ id: r.id, approve: false })}
                 >
-                  <X /> Refuser
+                  <X /> {t("dco.8")}
                 </Button>
               </div>
             </li>
@@ -153,7 +155,7 @@ function AccessRequestsPage() {
 
       {done.length > 0 && (
         <>
-          <h2 className="mb-3 text-base font-semibold">Historique</h2>
+          <h2 className="mb-3 text-base font-semibold">{t("fiche.tab.history")}</h2>
           <ul className="divide-y rounded-lg border bg-card">
             {done.map((r) => (
               <li
@@ -161,7 +163,7 @@ function AccessRequestsPage() {
                 className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
               >
                 <span>
-                  {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : "Employé"}{" "}
+                  {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : t("dco.employee")}{" "}
                   · <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
                 </span>
                 <Badge variant="outline">{ACCESS_STATUS_LABELS[r.status] ?? r.status}</Badge>

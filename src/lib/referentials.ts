@@ -17,12 +17,7 @@ export type DocumentType = Row<"document_types">;
 export type OrgUnitType = Database["public"]["Enums"]["org_unit_type"];
 export type EmployeeStatus = Database["public"]["Enums"]["employee_status"];
 
-export const ORG_TYPE_LABELS: Record<OrgUnitType, string> = {
-  direction: "Direction",
-  departement: "Département",
-  service: "Service",
-  equipe: "Équipe",
-};
+export const ORG_TYPE_LABELS = labelMap("orgtype", ["direction", "departement", "service", "equipe"] as const);
 const ORG_TYPE_RANK: Record<OrgUnitType, number> = {
   direction: 0,
   departement: 1,

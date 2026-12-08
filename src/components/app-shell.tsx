@@ -9,6 +9,7 @@ import {
   FileSearch,
   ShieldCheck,
   BookOpen,
+  FileCheck,
   FileText,
   KeyRound,
   ChartColumn,
@@ -44,6 +45,7 @@ type NavItem = {
     | "/mon-profil"
     | "/demandes-coordonnees"
     | "/demandes-acces"
+    | "/demandes-attestations"
     | "/tableau-de-bord"
     | "/permissions"
     | "/acces-documents"
@@ -100,6 +102,12 @@ const NAV: NavItem[] = [
     labelKey: "nav.contactRequests",
     group: "people",
     icon: ClipboardCheck,
+    permission: ["employees", "edit"],
+  },
+  {
+    to: "/demandes-attestations",
+    label: "Demandes d'attestation",
+    icon: FileCheck,
     permission: ["employees", "edit"],
   },
   {

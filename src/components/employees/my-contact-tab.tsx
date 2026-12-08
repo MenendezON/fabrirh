@@ -103,7 +103,7 @@ export function MyContactTab({
           <p className="text-sm text-muted-foreground">{t("myc.5")}</p>
         ) : (
           <form
-            className="grid gap-4 sm:grid-cols-2"
+            className="grid gap-4 sm:grid-cols-2 px-5 py-4"
             onSubmit={(e) => {
               e.preventDefault();
               send.mutate();
@@ -174,7 +174,7 @@ export function MyContactTab({
         {!requests || requests.length === 0 ? (
           <Empty>{t("myc.9")}</Empty>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y px-5 py-4">
             {requests.map((r) => (
               <li
                 key={r.id}

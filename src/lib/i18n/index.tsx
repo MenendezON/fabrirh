@@ -108,6 +108,26 @@ export function labelMap<K extends string>(prefix: string, keys: readonly K[]): 
 }
 
 let reverseEn: Map<string, string> | null = null;
+
+/** Messages composés (avec un nombre ou un libellé) : on les retrouve par leur forme française. */
+const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^(.+) : (\d+) caractères au plus\.$/, (m) => `${trText(m[1])}: ${m[2]} characters at most.`],
+  [/^(.+) : date non valide\.$/, (m) => `${trText(m[1])}: invalid date.`],
+  [
+    /^(.+) : numéro non valide \(8 à 15 chiffres, par exemple (.+)\)\.$/,
+    (m) => `${trText(m[1])}: invalid number (8 to 15 digits, e.g. ${m[2]}).`,
+  ],
+  [/^Au moins (\d+) caractères\.$/, (m) => `At least ${m[1]} characters.`],
+  [/^(\d+) caractères au plus\.$/, (m) => `${m[1]} characters at most.`],
+  [/^La valeur doit être d'au moins (.+)\.$/, (m) => `The value must be at least ${m[1]}.`],
+  [/^La valeur ne doit pas dépasser (.+)\.$/, (m) => `The value must not exceed ${m[1]}.`],
+  [/^Durée maximale dépassée : (\d+) mois au plus\.$/, (m) => `Maximum duration exceeded: ${m[1]} months at most.`],
+  [
+    /^La nouvelle affectation doit commencer après le (.+)\.$/,
+    (m) => `The new assignment must start after ${m[1]}.`,
+  ],
+];
+
 /**
  * Traduit un texte français déjà composé (message de validation, libellé venu d'un schéma) :
  * en anglais, on retrouve la clé par son texte français ; sinon le texte est rendu tel quel.
@@ -120,5 +140,11 @@ export function trText(text: string | undefined): string {
       if (!reverseEn.has(fr[k])) reverseEn.set(fr[k], en[k]);
     }
   }
-  return reverseEn.get(text) ?? text;
+  const direct = reverseEn.get(text);
+  if (direct) return direct;
+  for (const [re, build] of PATTERNS) {
+    const m = text.match(re);
+    if (m) return build(m);
+  }
+  return text;
 }

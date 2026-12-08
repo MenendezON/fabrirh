@@ -27,6 +27,7 @@ import {
 } from "@/lib/contact-requests";
 import { formatDate } from "@/lib/format";
 import { dbErrorMessage } from "@/lib/referentials";
+import { useI18n } from "@/lib/i18n";
 
 const key = (employeeId: string) => ["contact-requests", employeeId];
 
@@ -37,6 +38,7 @@ export function MyContactTab({
   employeeId: string;
   current: ContactCurrent;
 }) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     phone: current.phone ?? "",
@@ -67,7 +69,7 @@ export function MyContactTab({
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Valeurs invalides.");
       const changes = diffContact(parsed.data, current);
       if (Object.keys(changes).length === 0)
-        throw new Error("Aucune modification par rapport à votre fiche.");
+        throw new Error(t("myc.1"));
       const { error: err } = await supabase
         .from("contact_change_requests")
         .insert({ employee_id: employeeId, changes });
@@ -75,8 +77,8 @@ export function MyContactTab({
     },
     onSuccess: () => {
       setError(null);
-      toast.success("Demande envoyée.", {
-        description: "Le service RH la validera avant tout changement.",
+      toast.success(t("myc.2"), {
+        description: t("myc.3"),
       });
       queryClient.invalidateQueries({ queryKey: key(employeeId) });
     },
@@ -89,7 +91,7 @@ export function MyContactTab({
       if (err) throw err;
     },
     onSuccess: () => {
-      toast.success("Demande annulée.");
+      toast.success(t("acb.6"));
       queryClient.invalidateQueries({ queryKey: key(employeeId) });
     },
     onError: (e) => toast.error(dbErrorMessage(e)),
@@ -97,11 +99,10 @@ export function MyContactTab({
 
   return (
     <div className="space-y-6">
-      <Section title="Modifier mes coordonnées">
+      <Section title={t("myc.4")}>
         {pending ? (
           <p className="text-sm text-muted-foreground">
-            Une demande est déjà en attente de validation par le service RH. Vous pourrez en envoyer
-            une nouvelle une fois qu'elle sera traitée ou annulée.
+            {t("myc.5")}
           </p>
         ) : (
           <form
@@ -112,7 +113,7 @@ export function MyContactTab({
             }}
           >
             <div className="space-y-1.5">
-              <Label htmlFor="mc-phone">Téléphone</Label>
+              <Label htmlFor="mc-phone">{t("idt.9")}</Label>
               <Input
                 id="mc-phone"
                 inputMode="tel"
@@ -122,7 +123,7 @@ export function MyContactTab({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mc-address">Adresse</Label>
+              <Label htmlFor="mc-address">{t("idt.12")}</Label>
               <Input
                 id="mc-address"
                 maxLength={200}
@@ -131,13 +132,13 @@ export function MyContactTab({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mc-marital">Situation familiale</Label>
+              <Label htmlFor="mc-marital">{t("idt.7")}</Label>
               <Select
                 value={form.marital_status}
                 onValueChange={(v) => setForm({ ...form, marital_status: v })}
               >
                 <SelectTrigger id="mc-marital">
-                  <SelectValue placeholder="Non renseignée" />
+                  <SelectValue placeholder={t("idt.20")} />
                 </SelectTrigger>
                 <SelectContent>
                   {MARITAL_OPTIONS.map((o) => (
@@ -149,7 +150,7 @@ export function MyContactTab({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mc-children">Nombre d'enfants</Label>
+              <Label htmlFor="mc-children">{t("myc.6")}</Label>
               <Input
                 id="mc-children"
                 inputMode="numeric"
@@ -167,16 +168,16 @@ export function MyContactTab({
                 {send.isPending && <Loader2 className="animate-spin" />} Envoyer pour validation
               </Button>
               <p className="mt-2 text-xs text-muted-foreground">
-                Les changements ne sont appliqués qu'après validation par le service RH.
+                {t("myc.7")}
               </p>
             </div>
           </form>
         )}
       </Section>
 
-      <Section title="Mes demandes">
+      <Section title={t("myc.8")}>
         {!requests || requests.length === 0 ? (
-          <Empty>Aucune demande pour le moment.</Empty>
+          <Empty>{t("myc.9")}</Empty>
         ) : (
           <ul className="divide-y">
             {requests.map((r) => (
@@ -212,7 +213,7 @@ export function MyContactTab({
                       disabled={cancel.isPending}
                       onClick={() => cancel.mutate(r.id)}
                     >
-                      Annuler
+                      {t("common.cancel")}
                     </Button>
                   )}
                 </div>

@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employeeQuery, fullName, initials } from "@/lib/employees";
 import { usePermissions } from "@/lib/permissions";
 import { useCurrentUser } from "@/lib/roles";
+import { useI18n } from "@/lib/i18n";
 
 const TABS = ["infos", "poste", "contrats", "remuneration", "documents", "coordonnees"] as const;
 type Tab = (typeof TABS)[number];
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/mon-profil")({
 });
 
 function MyProfilePage() {
+  const { t } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: user, isLoading: userLoading } = useCurrentUser();
@@ -46,16 +48,16 @@ function MyProfilePage() {
   });
 
   if (userLoading || (employeeId && (isLoading || !ready))) {
-    return <p className="py-12 text-center text-muted-foreground">Chargement…</p>;
+    return <p className="py-12 text-center text-muted-foreground">{t("shell.loading")}</p>;
   }
   if (!employeeId) {
     return (
       <div className="mx-auto max-w-3xl rounded-lg border bg-card px-5 py-12 text-center">
-        <p className="font-medium">Votre compte n'est pas rattaché à une fiche employé.</p>
+        <p className="font-medium">{t("prf.1")}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Demandez à l'administrateur IT de faire le lien.{" "}
           <Link to="/accueil" className="text-primary hover:underline">
-            Retour à l'accueil
+            {t("error.backHome")}
           </Link>
         </p>
       </div>
@@ -64,7 +66,7 @@ function MyProfilePage() {
   if (error || !data?.record) {
     return (
       <p className="rounded-lg border bg-card px-5 py-12 text-center text-destructive">
-        Impossible de charger votre fiche.
+        {t("prf.2")}
       </p>
     );
   }
@@ -97,7 +99,7 @@ function MyProfilePage() {
             {current?.org_unit_name && ` · ${current.org_unit_name}`}
           </p>
           <p className="mt-2">
-            <Badge variant="secondary">Mon espace personnel</Badge>
+            <Badge variant="secondary">{t("prf.3")}</Badge>
           </p>
         </div>
       </header>
@@ -109,12 +111,12 @@ function MyProfilePage() {
         }
       >
         <TabsList className="mb-6 h-auto max-w-full flex-wrap justify-start">
-          <TabsTrigger value="infos">Mes informations</TabsTrigger>
-          <TabsTrigger value="poste">Mon poste</TabsTrigger>
-          <TabsTrigger value="contrats">Mes contrats</TabsTrigger>
-          <TabsTrigger value="remuneration">Ma rémunération</TabsTrigger>
-          <TabsTrigger value="documents">Mes documents</TabsTrigger>
-          <TabsTrigger value="coordonnees">Mes coordonnées</TabsTrigger>
+          <TabsTrigger value="infos">{t("prf.4")}</TabsTrigger>
+          <TabsTrigger value="poste">{t("prf.5")}</TabsTrigger>
+          <TabsTrigger value="contrats">{t("prf.6")}</TabsTrigger>
+          <TabsTrigger value="remuneration">{t("prf.7")}</TabsTrigger>
+          <TabsTrigger value="documents">{t("prf.8")}</TabsTrigger>
+          <TabsTrigger value="coordonnees">{t("prf.9")}</TabsTrigger>
         </TabsList>
         <TabsContent value="infos">
           <IdentityTab ctx={ctx} />
@@ -129,14 +131,14 @@ function MyProfilePage() {
           {can("compensation", "view") ? (
             <CompensationTab ctx={ctx} />
           ) : (
-            <NoAccess title="Rémunération" />
+            <NoAccess title={t("fiche.tab.compensation")} />
           )}
         </TabsContent>
         <TabsContent value="documents">
           {can("documents", "view") || can("confidential_documents", "view") ? (
             <DocumentsTab ctx={ctx} />
           ) : (
-            <NoAccess title="Documents" />
+            <NoAccess title={t("fiche.tab.documents")} />
           )}
         </TabsContent>
         <TabsContent value="coordonnees">
@@ -156,11 +158,12 @@ function MyProfilePage() {
 }
 
 function NoAccess({ title }: { title: string }) {
+  const { t } = useI18n();
   return (
     <Section title={title}>
       <Empty>
         <span className="inline-flex items-center gap-2">
-          <Lock className="size-4" /> Cette section n'est pas disponible pour votre rôle.
+          <Lock className="size-4" /> {t("prf.10")}
         </span>
       </Empty>
     </Section>

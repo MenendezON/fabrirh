@@ -1,25 +1,27 @@
 import { z } from "zod";
 
-export const MARITAL_OPTIONS = [
-  { value: "celibataire", label: "Célibataire" },
-  { value: "marie", label: "Marié(e)" },
-  { value: "divorce", label: "Divorcé(e)" },
-  { value: "veuf", label: "Veuf / veuve" },
-] as const;
+import { labelMap, tr } from "@/lib/i18n";
 
-export const CONTACT_FIELD_LABELS: Record<string, string> = {
-  phone: "Téléphone",
-  address: "Adresse",
-  marital_status: "Situation familiale",
-  children_count: "Nombre d'enfants",
-};
+export const MARITAL_OPTIONS = (["celibataire", "marie", "divorce", "veuf"] as const).map((value) => ({
+  value,
+  get label() {
+    return tr(`marital.${value}`);
+  },
+}));
 
-export const REQUEST_STATUS_LABELS: Record<string, string> = {
-  pending: "En attente",
-  approved: "Acceptée",
-  rejected: "Refusée",
-  cancelled: "Annulée",
-};
+export const CONTACT_FIELD_LABELS: Record<string, string> = labelMap("cfield", [
+  "phone",
+  "address",
+  "marital_status",
+  "children_count",
+]);
+
+export const REQUEST_STATUS_LABELS: Record<string, string> = labelMap("reqstatus", [
+  "pending",
+  "approved",
+  "rejected",
+  "cancelled",
+]);
 
 export const contactFormSchema = z.object({
   phone: z.string().trim().max(200, "200 caractères maximum."),

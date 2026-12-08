@@ -1,0 +1,88 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { en } from "./en";
+import { fr, type MessageKey } from "./fr";
+
+export type Lang = "fr" | "en";
+export type { MessageKey };
+
+/** Français par défaut ; l'anglais s'active par le sélecteur de langue. */
+export const DEFAULT_LANG: Lang = "fr";
+export const LANGS: readonly Lang[] = ["fr", "en"];
+export const LANG_STORAGE_KEY = "fabrirh.lang";
+
+const DICTIONARIES: Record<Lang, Record<MessageKey, string>> = { fr, en };
+
+export const isLang = (v: unknown): v is Lang => v === "fr" || v === "en";
+
+type Params = Record<string, string | number>;
+
+/** Traduit une clé ; remplace `{nom}` par la valeur fournie. Une clé inconnue renvoie la clé elle-même. */
+export function translate(lang: Lang, key: MessageKey, params?: Params): string {
+  const text = DICTIONARIES[lang][key] ?? DICTIONARIES[DEFAULT_LANG][key] ?? key;
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (m, name: string) =>
+    name in params ? String(params[name]) : m,
+  );
+}
+
+type I18n = {
+  lang: Lang;
+  setLang: (lang: Lang) => void;
+  t: (key: MessageKey, params?: Params) => string;
+};
+
+const I18nContext = createContext<I18n>({
+  lang: DEFAULT_LANG,
+  setLang: () => {},
+  t: (key, params) => translate(DEFAULT_LANG, key, params),
+});
+
+export function readStoredLang(): Lang | null {
+  try {
+    const v = window.localStorage.getItem(LANG_STORAGE_KEY);
+    return isLang(v) ? v : null;
+  } catch {
+    return null; // stockage indisponible : langue par défaut
+  }
+}
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  // Le serveur et le premier rendu sont toujours en français (pas d'écart à l'hydratation) ;
+  // le choix mémorisé du navigateur est appliqué juste après.
+  const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
+
+  useEffect(() => {
+    const stored = readStoredLang();
+    if (stored) setLangState(stored);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, next);
+    } catch {
+      // stockage indisponible : le choix ne sera pas mémorisé
+    }
+  }, []);
+
+  const value = useMemo<I18n>(
+    () => ({ lang, setLang, t: (key, params) => translate(lang, key, params) }),
+    [lang, setLang],
+  );
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export const useI18n = () => useContext(I18nContext);

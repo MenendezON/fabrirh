@@ -44,7 +44,7 @@ BEGIN
   PERFORM pg_temp.chk(emp IS NOT NULL, 'un nouveau compte reçoit un dossier employé');
   SELECT count(*) INTO n FROM public.employees;
   PERFORM pg_temp.chk(n = n0 + 1, format('exactement un dossier créé (%s → %s)', n0, n));
-  PERFORM pg_temp.chk((SELECT matricule FROM public.employees WHERE id = emp) ~ '^PROV-[0-9]{4,}$', 'matricule provisoire PROV-nnnn');
+  PERFORM pg_temp.chk((SELECT matricule FROM public.employees WHERE id = emp) ~ '^FM-[0-9]{4,}$', 'matricule automatique FM-nnnn (script 15), plus de PROV-…');
   PERFORM pg_temp.chk((SELECT last_name FROM public.employees WHERE id = emp) = 'DIATTA'
                       AND (SELECT first_names FROM public.employees WHERE id = emp) = 'Marthe Onésima', 'nom : dernier mot = nom de famille, le reste = prénoms');
   PERFORM pg_temp.chk((SELECT professional_email FROM public.employees WHERE id = emp) = 'marthe@test.local', 'l''adresse du compte devient l''e-mail professionnel du dossier');
@@ -67,8 +67,8 @@ BEGIN
   emp := (SELECT employee_id FROM public.profiles WHERE id = u_dup);
   PERFORM pg_temp.chk(emp NOT IN (e_dup1, e_dup2) AND emp IS NOT NULL, 'e-mail porté par deux dossiers : pas de choix au hasard, nouveau dossier');
 
-  -- ---------- 3. Matricule provisoire remplaçable une fois ----------
-  emp := (SELECT employee_id FROM public.profiles WHERE id = u_new);
+  -- ---------- 3. Ancien matricule provisoire (PROV-…) remplaçable une fois ----------
+  INSERT INTO public.employees (matricule, first_names, last_name) VALUES ('PROV-9002', 'Ancien', 'Provisoire') RETURNING id INTO emp;
   UPDATE public.employees SET matricule = 'fm-2041' WHERE id = emp;
   PERFORM pg_temp.chk((SELECT matricule FROM public.employees WHERE id = emp) = 'FM-2041', 'le matricule provisoire est remplacé par le vrai (mis en majuscules)');
   BEGIN

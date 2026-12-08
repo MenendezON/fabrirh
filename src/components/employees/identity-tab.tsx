@@ -30,6 +30,7 @@ import {
   type SensitiveRecord,
 } from "@/lib/employees";
 import { countryName, countryOptions } from "@/lib/countries";
+import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import {
   Empty,
@@ -72,6 +73,7 @@ const toForm = (r: EmployeeRecord): EmployeeForm => ({
 });
 
 function CivilSection({ ctx }: { ctx: FicheContext }) {
+  const { lang } = useI18n();
   const [editing, setEditing] = useState(false);
   const canEdit = ctx.can("employees", "edit") && !ctx.record.archived_at;
   const { data: managers = [] } = useQuery(managerOptionsQuery);
@@ -89,7 +91,8 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
     async (values: EmployeeForm) => {
       const { matricule, ...rest } = toEmployeePayload(values);
       // Le matricule est permanent, sauf s'il est encore provisoire (PROV-…) : il peut alors être remplacé une fois.
-      const payload = isProvisional(ctx.record.matricule) && matricule ? { ...rest, matricule } : rest;
+      const payload =
+        isProvisional(ctx.record.matricule) && matricule ? { ...rest, matricule } : rest;
       const { error } = await supabase.from("employees").update(payload).eq("id", ctx.id);
       if (error) throw error;
     },
@@ -142,7 +145,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
             { label: "E-mail professionnel", value: r.professional_email },
             {
               label: "Nationalité",
-              value: r.nationality_code ? countryName(r.nationality_code) : null,
+              value: r.nationality_code ? countryName(r.nationality_code, lang) : null,
             },
             { label: "Adresse", value: r.address },
             {
@@ -290,7 +293,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
                   onChange={field.onChange}
                   placeholder="Choisir un pays"
                   emptyLabel="Non renseignée"
-                  options={countryOptions()}
+                  options={countryOptions(lang)}
                 />
               )}
             />

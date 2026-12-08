@@ -25,9 +25,10 @@ import {
   toEmployeePayload,
   type EmployeeForm,
 } from "@/lib/employee-schemas";
-import { countryOptions } from "@/lib/countries";
+import { countryOptions, DEFAULT_COUNTRY } from "@/lib/countries";
 import { managerOptionsQuery } from "@/lib/employees";
 import { dbErrorMessage, sitesQuery } from "@/lib/referentials";
+import { useI18n } from "@/lib/i18n";
 import { FormRow, SelectInput, SubmitButton } from "./common";
 
 const DRAFT_KEY = "new-employee";
@@ -45,7 +46,7 @@ const EMPTY: EmployeeForm = {
   phone: "",
   email: "",
   professionalEmail: "",
-  nationalityCode: "",
+  nationalityCode: DEFAULT_COUNTRY,
   managerId: "",
 };
 
@@ -56,6 +57,7 @@ export function NewEmployeeDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: sites = [] } = useQuery(sitesQuery);
@@ -66,7 +68,7 @@ export function NewEmployeeDialog({
     resolver: zodResolver(employeeSchema),
     defaultValues: EMPTY,
   });
-  const { control, register, handleSubmit, reset, setError, formState } = form;
+  const { control, register, handleSubmit, reset, formState } = form;
   const errors = formState.errors;
 
   useFormDraft(form, DRAFT_KEY, open, () =>
@@ -75,9 +77,11 @@ export function NewEmployeeDialog({
 
   const create = useMutation({
     mutationFn: async (v: EmployeeForm) => {
+      // Le matricule est attribué automatiquement par la base (FM-0001, FM-0002…) : on ne l'envoie pas.
+      const { matricule: _auto, ...payload } = toEmployeePayload(v);
       const { data, error } = await supabase
         .from("employees")
-        .insert(toEmployeePayload(v))
+        .insert(payload)
         .select("id")
         .single();
       if (error) throw error;
@@ -103,13 +107,7 @@ export function NewEmployeeDialog({
       setSiteId("");
       navigate({ to: "/employes/$employeeId", params: { employeeId: id } });
     },
-    onError: (e) => {
-      if ((e as { code?: string } | null)?.code === "23505") {
-        setError("matricule", { message: "Ce matricule est déjà utilisé par un autre dossier." });
-      } else {
-        toast.error(dbErrorMessage(e));
-      }
-    },
+    onError: (e) => toast.error(dbErrorMessage(e)),
   });
 
   return (
@@ -126,10 +124,8 @@ export function NewEmployeeDialog({
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Nouvel employé</DialogTitle>
-          <DialogDescription>
-            Créez le dossier, puis ajoutez le poste, le contrat et les documents depuis sa fiche.
-          </DialogDescription>
+          <DialogTitle>{t("newEmployee.title")}</DialogTitle>
+          <DialogDescription>{t("newEmployee.description")}</DialogDescription>
         </DialogHeader>
         <form
           onSubmit={handleSubmit((v) => create.mutate(v))}
@@ -137,17 +133,17 @@ export function NewEmployeeDialog({
           noValidate
         >
           <FormRow
-            label="Matricule"
+            label={t("newEmployee.matricule")}
             htmlFor="n-matricule"
-            error={errors.matricule?.message}
-            hint="Permanent et unique."
+            hint={t("newEmployee.matriculeHint")}
           >
             <Input
               id="n-matricule"
-              className="font-mono uppercase"
-              aria-invalid={!!errors.matricule}
-              placeholder="Ex. FM-0042"
-              {...register("matricule")}
+              className="font-mono"
+              value={t("newEmployee.matriculeAuto")}
+              readOnly
+              disabled
+              aria-readonly="true"
             />
           </FormRow>
           <FormRow label="Site principal">
@@ -260,7 +256,7 @@ export function NewEmployeeDialog({
               {...register("professionalEmail")}
             />
           </FormRow>
-          <FormRow label="Nationalité" error={errors.nationalityCode?.message}>
+          <FormRow label={t("newEmployee.nationality")} error={errors.nationalityCode?.message}>
             <Controller
               control={control}
               name="nationalityCode"
@@ -268,9 +264,9 @@ export function NewEmployeeDialog({
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Choisir un pays"
+                  placeholder={t("newEmployee.chooseCountry")}
                   emptyLabel="Non renseignée"
-                  options={countryOptions()}
+                  options={countryOptions(lang)}
                 />
               )}
             />

@@ -44,10 +44,7 @@ export function HistoryTab({ ctx }: { ctx: FicheContext }) {
   });
 
   return (
-    <Section
-      title={t("fiche.historyTitle")}
-      description={t("hst.desc", { n: LIMIT })}
-    >
+    <Section title={t("fiche.historyTitle")} description={t("hst.desc", { n: LIMIT })}>
       {isLoading ? (
         <Empty>{t("shell.loading")}</Empty>
       ) : error ? (

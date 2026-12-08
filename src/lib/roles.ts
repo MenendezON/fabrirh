@@ -42,7 +42,11 @@ export const currentUserQuery = queryOptions({
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) return null;
     const [{ data: profile }, { data: role }] = await Promise.all([
-      supabase.from("profiles").select("full_name, email, employee_id").eq("id", auth.user.id).maybeSingle(),
+      supabase
+        .from("profiles")
+        .select("full_name, email, employee_id")
+        .eq("id", auth.user.id)
+        .maybeSingle(),
       supabase.rpc("get_my_role"),
     ]);
     return {

@@ -64,7 +64,7 @@ export function ContractsTab({ ctx }: { ctx: FicheContext }) {
 }
 
 function SituationSection({ ctx }: { ctx: FicheContext }) {
-  const { t } = useI18n();
+  const { t, tn } = useI18n();
   const { data: alert } = useQuery({
     queryKey: [...employeeKey(ctx.id), "alert"],
     queryFn: async () => {
@@ -81,10 +81,7 @@ function SituationSection({ ctx }: { ctx: FicheContext }) {
   const refLabel = alert?.contract_type === "cdi" ? t("ctt.retire") : t("ctt.endContract");
 
   return (
-    <Section
-      title={t("ctt.1")}
-      description={t("ctt.2")}
-    >
+    <Section title={t("ctt.1")} description={t("ctt.2")}>
       {(alert?.to_regularize || alert?.to_notify) && (
         <p
           role="status"
@@ -92,14 +89,20 @@ function SituationSection({ ctx }: { ctx: FicheContext }) {
         >
           {alert.to_regularize
             ? t("ctt.expired")
-            : t("ctt.soon", { ref: refLabel, n: alert.days_remaining ?? 0, date: alert.reference_date ? formatDate(alert.reference_date) : "—" })}
+            : tn("ctt.soon", alert.days_remaining ?? 0, {
+                ref: refLabel,
+                date: alert.reference_date ? formatDate(alert.reference_date) : "—",
+              })}
         </p>
       )}
       <InfoGrid
         items={[
           { label: t("ctt.3"), value: m?.hire_date ? formatDate(m.hire_date) : null },
           { label: t("emp.seniority"), value: formatSeniority(m?.seniority_months) },
-          { label: t("ctt.4"), value: m?.age_years != null ? t("ctt.ageYears", { n: m.age_years }) : null },
+          {
+            label: t("ctt.4"),
+            value: m?.age_years != null ? t("ctt.ageYears", { n: m.age_years }) : null,
+          },
           {
             label: t("ctt.5"),
             value: m?.retirement_date ? formatDate(m.retirement_date) : null,
@@ -259,11 +262,15 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
                 <tr key={c.id}>
                   <td className="px-3 py-2">
                     <Badge variant="secondary">{CONTRACT_LABELS[c.type as ContractType]}</Badge>
-                    {ctx.current?.contract_id === c.id && <Badge className="ml-2">{t("ctt.16")}</Badge>}
+                    {ctx.current?.contract_id === c.id && (
+                      <Badge className="ml-2">{t("ctt.16")}</Badge>
+                    )}
                   </td>
                   <td className="px-3 py-2">{formatDate(c.start_date)}</td>
                   <td className="px-3 py-2">
-                    {c.duration_months ? t("ctt.months", { n: c.duration_months }) : t("ctt.indefinite")}
+                    {c.duration_months
+                      ? t("ctt.months", { n: c.duration_months })
+                      : t("ctt.indefinite")}
                   </td>
                   <td className="px-3 py-2">{endLabel(c)}</td>
                   <td className="px-3 py-2 text-muted-foreground">
@@ -338,11 +345,7 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
                 )}
               />
             </FormRow>
-            <FormRow
-              label={t("ctt.19")}
-              htmlFor="contract-start"
-              error={errors.startDate?.message}
-            >
+            <FormRow label={t("ctt.19")} htmlFor="contract-start" error={errors.startDate?.message}>
               <Input
                 id="contract-start"
                 type="date"
@@ -387,7 +390,8 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
 
 function originLabel(c: ContractRecord, previous: ContractRecord | undefined) {
   const from = previous ? tr("ctt.fromDate", { date: formatDate(previous.start_date) }) : "";
-  if (c.type === "cdi" && previous && previous.type !== "cdi") return tr("ctt.conversion", { from });
+  if (c.type === "cdi" && previous && previous.type !== "cdi")
+    return tr("ctt.conversion", { from });
   return tr("ctt.renewal", { from });
 }
 
@@ -511,12 +515,7 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
               />
             </FormRow>
             <FormRow label={t("ctt.31")} htmlFor="exit-notes" error={errors.notes?.message}>
-              <Textarea
-                id="exit-notes"
-                rows={3}
-                placeholder={t("ctt.32")}
-                {...register("notes")}
-              />
+              <Textarea id="exit-notes" rows={3} placeholder={t("ctt.32")} {...register("notes")} />
             </FormRow>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>

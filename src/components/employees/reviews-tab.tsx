@@ -81,7 +81,10 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
     },
   });
   const contractLabel = (c: { type: string; start_date: string }) =>
-    tr("cmp.since", { type: CONTRACT_LABELS[c.type as ContractType] ?? c.type, date: formatDate(c.start_date) });
+    tr("cmp.since", {
+      type: CONTRACT_LABELS[c.type as ContractType] ?? c.type,
+      date: formatDate(c.start_date),
+    });
 
   const form = useForm<ReviewForm>({ resolver: zodResolver(reviewSchema), defaultValues: blank() });
   const { register, control, handleSubmit, reset, formState } = form;
@@ -210,9 +213,7 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              {editing === "new" ? t("rev.new") : t("rev.edit")}
-            </DialogTitle>
+            <DialogTitle>{editing === "new" ? t("rev.new") : t("rev.edit")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -232,7 +233,11 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
                   )}
                 />
               </FormRow>
-              <FormRow label={t("common.date")} htmlFor="rv-date" error={errors.reviewDate?.message}>
+              <FormRow
+                label={t("common.date")}
+                htmlFor="rv-date"
+                error={errors.reviewDate?.message}
+              >
                 <Input id="rv-date" type="date" {...register("reviewDate")} />
               </FormRow>
               <FormRow label={t("rev.8")} error={errors.rating?.message}>

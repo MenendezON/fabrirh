@@ -68,8 +68,7 @@ export function MyContactTab({
       const parsed = contactFormSchema.safeParse(form);
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Valeurs invalides.");
       const changes = diffContact(parsed.data, current);
-      if (Object.keys(changes).length === 0)
-        throw new Error(t("myc.1"));
+      if (Object.keys(changes).length === 0) throw new Error(t("myc.1"));
       const { error: err } = await supabase
         .from("contact_change_requests")
         .insert({ employee_id: employeeId, changes });
@@ -101,9 +100,7 @@ export function MyContactTab({
     <div className="space-y-6">
       <Section title={t("myc.4")}>
         {pending ? (
-          <p className="text-sm text-muted-foreground">
-            {t("myc.5")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("myc.5")}</p>
         ) : (
           <form
             className="grid gap-4 sm:grid-cols-2"
@@ -167,9 +164,7 @@ export function MyContactTab({
               <Button type="submit" disabled={send.isPending}>
                 {send.isPending && <Loader2 className="animate-spin" />} Envoyer pour validation
               </Button>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t("myc.7")}
-              </p>
+              <p className="mt-2 text-xs text-muted-foreground">{t("myc.7")}</p>
             </div>
           </form>
         )}

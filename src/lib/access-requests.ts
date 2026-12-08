@@ -21,7 +21,6 @@ export function accessErrorMessage(e: unknown): string {
   if (/droits insuffisants|42501|permission denied|row-level security/i.test(m)) {
     return tr("acc.insufficient");
   }
-  if (/unique|duplicate|one_pending/i.test(m))
-    return tr("acc.alreadyPending");
+  if (/unique|duplicate|one_pending/i.test(m)) return tr("acc.alreadyPending");
   return m && !/^(Failed|Network|TypeError)/.test(m) ? m : tr("err.userFallback");
 }

@@ -31,7 +31,13 @@ const ORG_TYPE_RANK: Record<OrgUnitType, number> = {
 };
 export const ORG_TYPES = Object.keys(ORG_TYPE_RANK) as OrgUnitType[];
 
-export const STATUS_OPTIONS = ["cadre", "agent_maitrise", "employe", "ouvrier", "stagiaire"] as const;
+export const STATUS_OPTIONS = [
+  "cadre",
+  "agent_maitrise",
+  "employe",
+  "ouvrier",
+  "stagiaire",
+] as const;
 export const STATUS_LABELS = labelMap("status", STATUS_OPTIONS);
 
 /** Une unité ne peut avoir que des sous-unités de niveau inférieur (règle d'interface ; la base vérifie les boucles). */
@@ -126,8 +132,7 @@ export const normalize = (s: string) => s.trim().replace(/\s+/g, " ");
 
 export function dbErrorMessage(error: unknown): string {
   const e = error as { code?: string; message?: string } | null;
-  if (e?.code === "23505")
-    return tr("err.duplicate");
+  if (e?.code === "23505") return tr("err.duplicate");
   if (e?.code === "42501") return tr("err.forbidden");
   if (e?.code === "23P01") return tr("err.overlap");
   if (e?.code === "23503") return tr("err.referenced");

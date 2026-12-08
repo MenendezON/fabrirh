@@ -64,13 +64,7 @@ export function EmptyState({
 }
 
 /** Squelette de liste : la page garde sa forme pendant l'attente, ce qui paraît plus court qu'un cercle. */
-export function ListSkeleton({
-  rows = 6,
-  label: labelProp,
-}: {
-  rows?: number;
-  label?: string;
-}) {
+export function ListSkeleton({ rows = 6, label: labelProp }: { rows?: number; label?: string }) {
   const { t } = useI18n();
   const label = labelProp ?? t("common.loading");
   return (
@@ -141,9 +135,7 @@ export function PermissionDenied({
       <Lock className="mx-auto size-6 text-muted-foreground" aria-hidden />
       <h1 className="mt-3 text-xl font-bold">{title ?? t("state.restricted")}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{reason}</p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {t("state.askAdmin")}
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("state.askAdmin")}</p>
       <Button asChild className="mt-5">
         <Link to={backTo}>{backLabel ?? t("state.backHome")}</Link>
       </Button>

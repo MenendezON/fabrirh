@@ -292,9 +292,7 @@ function AssignmentDialog({
             label={t("ctt.19")}
             htmlFor="assignment-start"
             error={errors.startDate?.message}
-            hint={
-              previousStart ? t("asg.after", { date: formatDate(previousStart) }) : undefined
-            }
+            hint={previousStart ? t("asg.after", { date: formatDate(previousStart) }) : undefined}
           >
             <Input
               id="assignment-start"
@@ -386,10 +384,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
   const available = sites.filter((s) => !s.archived_at && !links.some((l) => l.site_id === s.id));
 
   return (
-    <Section
-      title={t("asg.17")}
-      description={t("asg.18")}
-    >
+    <Section title={t("asg.17")} description={t("asg.18")}>
       {isLoading ? (
         <Empty>{t("shell.loading")}</Empty>
       ) : links.length === 0 ? (
@@ -417,11 +412,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
                     variant="ghost"
                     size="sm"
                     disabled={remove.isPending || (l.is_primary && links.length > 1)}
-                    title={
-                      l.is_primary && links.length > 1
-                        ? t("asg.makeMainFirst")
-                        : undefined
-                    }
+                    title={l.is_primary && links.length > 1 ? t("asg.makeMainFirst") : undefined}
                     onClick={() => remove.mutate(l.id)}
                   >
                     <X /> {t("asg.22")}

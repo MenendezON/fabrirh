@@ -10,7 +10,13 @@ export const REVIEW_KINDS = ["contract", "performance", "other"] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 export const REVIEW_KIND_LABELS = labelMap("rev.kind", REVIEW_KINDS);
 
-export const RATING_LABELS: Record<number, string> = labelMap("rev.rating", ["1", "2", "3", "4", "5"] as const) as unknown as Record<number, string>;
+export const RATING_LABELS: Record<number, string> = labelMap("rev.rating", [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+] as const) as unknown as Record<number, string>;
 
 export const reviewSchema = z.object({
   kind: z.string().refine((v) => (REVIEW_KINDS as readonly string[]).includes(v), REQUIRED),

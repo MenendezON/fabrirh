@@ -33,7 +33,8 @@ export function formatSeniority(months: number | null | undefined): string {
   const years = Math.floor(months / 12);
   const rest = months % 12;
   const parts = [];
-  if (years > 0) parts.push(tr(years > 1 ? "common.yearsShortPlural" : "common.yearsShort", { n: years }));
+  if (years > 0)
+    parts.push(tr(years > 1 ? "common.yearsShortPlural" : "common.yearsShort", { n: years }));
   if (rest > 0 || years === 0) parts.push(tr("common.monthsShort", { n: rest }));
   return parts.join(" ");
 }

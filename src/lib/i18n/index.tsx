@@ -40,16 +40,26 @@ export const getLang = () => currentLang;
 /** Traduction hors composant : suit la langue choisie. Dans un composant, préférez `useI18n().t`. */
 export const tr = (key: MessageKey, params?: Params) => translate(currentLang, key, params);
 
+/** Pluriel : lit `clé` pour 0 ou 1 (français) / 1 (anglais) et `clé.other` sinon ; `{n}` reçoit le nombre. */
+export function plural(lang: Lang, key: string, n: number, params?: Params): string {
+  const one = lang === "fr" ? Math.abs(n) < 2 : n === 1;
+  const k = (one ? key : `${key}.other`) as MessageKey;
+  return translate(lang, k, { n, ...params });
+}
+export const trn = (key: string, n: number, params?: Params) => plural(currentLang, key, n, params);
+
 type I18n = {
   lang: Lang;
   setLang: (lang: Lang) => void;
   t: (key: MessageKey, params?: Params) => string;
+  tn: (key: string, n: number, params?: Params) => string;
 };
 
 const I18nContext = createContext<I18n>({
   lang: DEFAULT_LANG,
   setLang: () => {},
   t: (key, params) => translate(DEFAULT_LANG, key, params),
+  tn: (key, n, params) => plural(DEFAULT_LANG, key, n, params),
 });
 
 export function readStoredLang(): Lang | null {
@@ -87,7 +97,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   currentLang = lang;
   const value = useMemo<I18n>(
-    () => ({ lang, setLang, t: (key, params) => translate(lang, key, params) }),
+    () => ({
+      lang,
+      setLang,
+      t: (key, params) => translate(lang, key, params),
+      tn: (key, n, params) => plural(lang, key, n, params),
+    }),
     [lang, setLang],
   );
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
@@ -121,7 +136,10 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^(\d+) caractères au plus\.$/, (m) => `${m[1]} characters at most.`],
   [/^La valeur doit être d'au moins (.+)\.$/, (m) => `The value must be at least ${m[1]}.`],
   [/^La valeur ne doit pas dépasser (.+)\.$/, (m) => `The value must not exceed ${m[1]}.`],
-  [/^Durée maximale dépassée : (\d+) mois au plus\.$/, (m) => `Maximum duration exceeded: ${m[1]} months at most.`],
+  [
+    /^Durée maximale dépassée : (\d+) mois au plus\.$/,
+    (m) => `Maximum duration exceeded: ${m[1]} months at most.`,
+  ],
   [
     /^La nouvelle affectation doit commencer après le (.+)\.$/,
     (m) => `The new assignment must start after ${m[1]}.`,

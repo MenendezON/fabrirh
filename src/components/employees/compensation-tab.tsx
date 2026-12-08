@@ -57,7 +57,10 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
     },
   });
   const contractLabel = (c: { type: string; start_date: string }) =>
-    tr("cmp.since", { type: CONTRACT_LABELS[c.type as ContractType] ?? c.type, date: formatDate(c.start_date) });
+    tr("cmp.since", {
+      type: CONTRACT_LABELS[c.type as ContractType] ?? c.type,
+      date: formatDate(c.start_date),
+    });
 
   const form = useForm<CompensationForm, unknown, Parsed>({
     resolver: zodResolver(compensationSchema),
@@ -159,9 +162,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              {editing === "new" ? t("cmp.new") : t("cmp.correct")}
-            </DialogTitle>
+            <DialogTitle>{editing === "new" ? t("cmp.new") : t("cmp.correct")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4" noValidate>
             <FormRow
@@ -191,11 +192,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
                 {...register("effectiveDate")}
               />
             </FormRow>
-            <FormRow
-              label={t("cmp.11")}
-              error={errors.contractId?.message}
-              hint={t("cmp.12")}
-            >
+            <FormRow label={t("cmp.11")} error={errors.contractId?.message} hint={t("cmp.12")}>
               <Controller
                 control={control}
                 name="contractId"

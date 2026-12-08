@@ -292,9 +292,7 @@ function PreviewDialog({ preview, onClose }: { preview: Preview; onClose: () => 
             )}
           </div>
         )}
-        <p className="text-xs text-muted-foreground">
-          {t("doc.linkExpires")}
-        </p>
+        <p className="text-xs text-muted-foreground">{t("doc.linkExpires")}</p>
       </DialogContent>
     </Dialog>
   );
@@ -412,7 +410,9 @@ function UploadDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {replacing ? t("doc.replaceTitle", { name: replacedTypeName ?? "" }) : t("doc.addTitle")}
+            {replacing
+              ? t("doc.replaceTitle", { name: replacedTypeName ?? "" })
+              : t("doc.addTitle")}
           </DialogTitle>
         </DialogHeader>
         {replacing && (
@@ -453,18 +453,10 @@ function UploadDialog({
             />
           </FormRow>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow
-              label={t("doc.14")}
-              htmlFor="doc-date"
-              error={errors.documentDate?.message}
-            >
+            <FormRow label={t("doc.14")} htmlFor="doc-date" error={errors.documentDate?.message}>
               <Input id="doc-date" type="date" {...register("documentDate")} />
             </FormRow>
-            <FormRow
-              label={t("doc.15")}
-              htmlFor="doc-expiry"
-              error={errors.expiresOn?.message}
-            >
+            <FormRow label={t("doc.15")} htmlFor="doc-expiry" error={errors.expiresOn?.message}>
               <Input id="doc-expiry" type="date" {...register("expiresOn")} />
             </FormRow>
           </div>
@@ -485,7 +477,9 @@ function UploadDialog({
             <Button type="button" variant="outline" onClick={close}>
               {t("common.cancel")}
             </Button>
-            <SubmitButton pending={busy}>{replacing ? t("doc.replace") : t("doc.upload")}</SubmitButton>
+            <SubmitButton pending={busy}>
+              {replacing ? t("doc.replace") : t("doc.upload")}
+            </SubmitButton>
           </div>
         </form>
       </DialogContent>

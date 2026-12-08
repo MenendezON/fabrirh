@@ -120,7 +120,10 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
       {!editing ? (
         <InfoGrid
           items={[
-            { label: t("newEmployee.matricule"), value: <span className="font-mono">{r.matricule}</span> },
+            {
+              label: t("newEmployee.matricule"),
+              value: <span className="font-mono">{r.matricule}</span>,
+            },
             { label: t("common.name"), value: r.last_name },
             { label: t("idt.3"), value: r.first_names },
             {
@@ -218,11 +221,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
               {...register("birthDate")}
             />
           </FormRow>
-          <FormRow
-            label={t("idt.6")}
-            htmlFor="birthPlace"
-            error={errors.birthPlace?.message}
-          >
+          <FormRow label={t("idt.6")} htmlFor="birthPlace" error={errors.birthPlace?.message}>
             <Input id="birthPlace" placeholder={t("idt.19")} {...register("birthPlace")} />
           </FormRow>
           <FormRow label={t("idt.7")} error={errors.maritalStatus?.message}>
@@ -239,11 +238,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
               )}
             />
           </FormRow>
-          <FormRow
-            label={t("idt.8")}
-            htmlFor="childrenCount"
-            error={errors.childrenCount?.message}
-          >
+          <FormRow label={t("idt.8")} htmlFor="childrenCount" error={errors.childrenCount?.message}>
             <Input
               id="childrenCount"
               inputMode="numeric"
@@ -305,11 +300,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
             </FormRow>
           </div>
           <div className="sm:col-span-2">
-            <FormRow
-              label={t("idt.13")}
-              error={errors.managerId?.message}
-              hint={t("idt.23")}
-            >
+            <FormRow label={t("idt.13")} error={errors.managerId?.message} hint={t("idt.23")}>
               <Controller
                 control={control}
                 name="managerId"
@@ -422,7 +413,12 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
               ) : null,
             },
             { label: t("idt.29"), value: data?.emergency_contact_name },
-            { label: t("idt.30"), value: data?.emergency_contact_relation ? kinshipLabel(data.emergency_contact_relation) : null },
+            {
+              label: t("idt.30"),
+              value: data?.emergency_contact_relation
+                ? kinshipLabel(data.emergency_contact_relation)
+                : null,
+            },
             { label: t("idt.31"), value: data?.emergency_contact_phone },
           ]}
         />
@@ -468,11 +464,7 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
             error={errors.emergencyName?.message}
             hint={t("idt.33")}
           >
-            <Input
-              id="emergencyName"
-              placeholder={t("idt.34")}
-              {...register("emergencyName")}
-            />
+            <Input id="emergencyName" placeholder={t("idt.34")} {...register("emergencyName")} />
           </FormRow>
           <FormRow
             label={t("idt.30")}

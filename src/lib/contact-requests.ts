@@ -2,12 +2,14 @@ import { z } from "zod";
 
 import { labelMap, tr } from "@/lib/i18n";
 
-export const MARITAL_OPTIONS = (["celibataire", "marie", "divorce", "veuf"] as const).map((value) => ({
-  value,
-  get label() {
-    return tr(`marital.${value}`);
-  },
-}));
+export const MARITAL_OPTIONS = (["celibataire", "marie", "divorce", "veuf"] as const).map(
+  (value) => ({
+    value,
+    get label() {
+      return tr(`marital.${value}`);
+    },
+  }),
+);
 
 export const CONTACT_FIELD_LABELS: Record<string, string> = labelMap("cfield", [
   "phone",

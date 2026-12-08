@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { contractAlertsQuery, remainingLabel, upcomingEnds } from "@/lib/contracts";
 import { CONTRACT_LABELS } from "@/lib/employee-schemas";
 import { fullName } from "@/lib/employees";
+import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import type { ExportTable } from "@/lib/table-export";
 import { orgUnitsQuery, sitesQuery } from "@/lib/referentials";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/contrats/echeances")({
 });
 
 function UpcomingEndsPage() {
+  const { t, tn } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: alerts, error } = useQuery(contractAlertsQuery);
@@ -48,14 +50,14 @@ function UpcomingEndsPage() {
   const exportTable: ExportTable | null = rows && {
     name: "fins-de-contrat",
     headers: [
-      "Matricule",
-      "Employé",
-      "Contrat",
-      "Fin",
-      "Jours restants",
-      "Délai de notification (jours)",
-      "Site",
-      "Unité",
+      t("fol.matricule"),
+      t("fol.employee"),
+      t("fol.contract"),
+      t("fol.end"),
+      t("fol.daysLeft"),
+      t("fol.noticeDays"),
+      t("fol.site"),
+      t("fol.unit"),
     ],
     rows: rows.map((r) => [
       r.matricule,
@@ -71,8 +73,8 @@ function UpcomingEndsPage() {
 
   return (
     <FollowupShell
-      title={TITLE}
-      description={DESCRIPTION}
+      title={t("fol.tab.upcoming")}
+      description={t("fol.upcoming.desc")}
       search={search}
       onSearch={(next) => navigate({ search: next, replace: true })}
       count={rows?.length ?? null}
@@ -80,12 +82,20 @@ function UpcomingEndsPage() {
     >
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          Impossible de charger les contrats.
+          {t("fol.loadContracts")}
         </p>
       ) : (
         <FollowupTable
-          headers={["Employé", "Contrat", "Fin", "Reste", "Délai de notification", "Site", "Unité"]}
-          empty="Aucun contrat n'arrive à échéance dans son délai de notification."
+          headers={[
+            t("fol.employee"),
+            t("fol.contract"),
+            t("fol.end"),
+            t("fol.left"),
+            t("fol.notice"),
+            t("fol.site"),
+            t("fol.unit"),
+          ]}
+          empty={t("fol.upcoming.empty")}
           rows={
             rows?.map((r) => [
               <PersonCell key="p" row={r} />,
@@ -94,7 +104,7 @@ function UpcomingEndsPage() {
               </Badge>,
               r.reference_date ? formatDate(r.reference_date) : "—",
               <UrgencyBadge key="u" days={r.days_remaining ?? 0} notice={r.notice_days} />,
-              r.notice_days !== null ? `${r.notice_days} jours` : "—",
+              r.notice_days !== null ? t("fol.days", { n: r.notice_days }) : "—",
               siteName(r.primary_site_id),
               unitName(r.org_unit_id),
             ]) ?? null

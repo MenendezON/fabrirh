@@ -34,7 +34,9 @@ describe("secrets : rien de secret dans le navigateur", () => {
       } catch {
         continue; // .env n'est plus versionné
       }
-      const filled = env.split("\n").filter((l) => /^(SUPABASE_SERVICE_ROLE_KEY|DATABASE_URL)=.+/.test(l));
+      const filled = env
+        .split("\n")
+        .filter((l) => /^(SUPABASE_SERVICE_ROLE_KEY|DATABASE_URL)=.+/.test(l));
       expect(filled, f).toEqual([]);
     }
   });

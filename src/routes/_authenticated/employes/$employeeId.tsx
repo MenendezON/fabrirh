@@ -242,7 +242,11 @@ function FichePage() {
           )}
         </TabsContent>
         <TabsContent value="appreciations">
-          {can("reviews", "view") ? <ReviewsTab ctx={ctx} /> : <NoAccess title={t("fiche.tab.reviews")} />}
+          {can("reviews", "view") ? (
+            <ReviewsTab ctx={ctx} />
+          ) : (
+            <NoAccess title={t("fiche.tab.reviews")} />
+          )}
         </TabsContent>
         <TabsContent value="historique">
           {can("audit", "view") ? (

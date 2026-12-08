@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { remainingLabel, retirementQuery } from "@/lib/contracts";
 import { todayIso } from "@/lib/employee-schemas";
 import { fullName } from "@/lib/employees";
+import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import type { ExportTable } from "@/lib/table-export";
 import { orgUnitsQuery, sitesQuery } from "@/lib/referentials";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/contrats/retraites")({
 });
 
 function RetirementPage() {
+  const { t } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const today = todayIso();
@@ -54,14 +56,14 @@ function RetirementPage() {
   const exportTable: ExportTable | null = rows && {
     name: "retraites",
     headers: [
-      "Matricule",
-      "Employé",
-      "Naissance",
-      "Retraite le",
-      "Jours restants",
-      "Alerte",
-      "Site",
-      "Unité",
+      t("fol.matricule"),
+      t("fol.employee"),
+      t("fol.birth"),
+      t("fol.retireOn"),
+      t("fol.daysLeft"),
+      t("fol.alert"),
+      t("fol.site"),
+      t("fol.unit"),
     ],
     rows: rows.map((r) => [
       r.matricule,
@@ -69,7 +71,11 @@ function RetirementPage() {
       formatDate(r.birth_date),
       formatDate(r.retirement_date),
       r.days_remaining,
-      r.alert ? (r.days_remaining < 0 ? "Âge dépassé" : `Moins de ${noticeDays} jours`) : null,
+      r.alert
+        ? r.days_remaining < 0
+          ? t("fol.overAge")
+          : t("fol.lessThan", { n: noticeDays })
+        : null,
       siteName(r.primary_site_id),
       unitName(r.org_unit_id),
     ]),
@@ -77,8 +83,8 @@ function RetirementPage() {
 
   return (
     <FollowupShell
-      title={TITLE}
-      description={DESCRIPTION}
+      title={t("fol.tab.retire")}
+      description={t("fol.retire.desc")}
       search={search}
       onSearch={(next) => navigate({ search: next, replace: true })}
       count={rows?.length ?? null}
@@ -86,12 +92,19 @@ function RetirementPage() {
     >
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          Impossible de calculer les départs à la retraite.
+          {t("fol.retire.loadError")}
         </p>
       ) : (
         <FollowupTable
-          headers={["Employé", "Naissance", "Retraite le", "Temps restant", "Site", "Unité"]}
-          empty="Aucun employé en poste avec une date de naissance renseignée."
+          headers={[
+            t("fol.employee"),
+            t("fol.birth"),
+            t("fol.retireOn"),
+            t("fol.timeLeft"),
+            t("fol.site"),
+            t("fol.unit"),
+          ]}
+          empty={t("fol.retire.empty")}
           rows={
             rows?.map((r) => [
               <PersonCell key="p" row={r} />,
@@ -101,7 +114,7 @@ function RetirementPage() {
                 {remainingLabel(r.days_remaining)}
                 {r.alert && (
                   <Badge variant="destructive">
-                    {r.days_remaining < 0 ? "Âge dépassé" : `Moins de ${noticeDays} jours`}
+                    {r.days_remaining < 0 ? t("fol.overAge") : t("fol.lessThan", { n: noticeDays })}
                   </Badge>
                 )}
               </span>,

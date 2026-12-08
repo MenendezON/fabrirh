@@ -33,12 +33,9 @@ export function logError(scope: string, error: unknown, context?: Record<string,
 export function userMessage(error: unknown, fallback = tr("err.userFallback")): string {
   const msg = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   if (!msg) return fallback;
-  if (/failed to fetch|network|load failed/i.test(msg))
-    return tr("err.network");
-  if (/jwt|not authenticated|session/i.test(msg))
-    return tr("err.session");
-  if (/row-level security|permission denied/i.test(msg))
-    return tr("err.noRight");
+  if (/failed to fetch|network|load failed/i.test(msg)) return tr("err.network");
+  if (/jwt|not authenticated|session/i.test(msg)) return tr("err.session");
+  if (/row-level security|permission denied/i.test(msg)) return tr("err.noRight");
   // Les messages en français levés par la base (triggers) sont montrés tels quels.
   return /[àâéèêëîïôùûç]|doit|obligatoire|déjà|impossible/i.test(msg) ? msg : fallback;
 }

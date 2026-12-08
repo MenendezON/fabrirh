@@ -38,11 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  CONTRACT_TYPES,
-  todayIso,
-  type ContractType,
-} from "@/lib/employee-schemas";
+import { CONTRACT_TYPES, todayIso, type ContractType } from "@/lib/employee-schemas";
 import {
   buildExportRows,
   downloadCsv,
@@ -95,7 +91,7 @@ export const Route = createFileRoute("/_authenticated/employes/")({
 });
 
 function EmployeesPage() {
-  const { t, lang } = useI18n();
+  const { t, tn, lang } = useI18n();
   const nf = new Intl.NumberFormat(lang === "en" ? "en-GB" : "fr-FR");
   const navigate = useNavigate({ from: Route.fullPath });
   const search = parseListSearch(Route.useSearch());
@@ -202,7 +198,7 @@ function EmployeesPage() {
       const table = buildExportRows(rows, columns, { metrics, salaries });
       if (kind === "csv") downloadCsv(columns, table);
       else await downloadXlsx(columns, table);
-      toast.success(t("emp.exported", { n: nf.format(rows.length) }));
+      toast.success(tn("emp.exported", rows.length, { n: nf.format(rows.length) }));
     } catch {
       toast.error(t("emp.exportFailed"));
     } finally {
@@ -229,7 +225,8 @@ function EmployeesPage() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" disabled={exporting || total === 0}>
-                    {exporting ? <Loader2 className="animate-spin" /> : <Download />} {t("common.export")}
+                    {exporting ? <Loader2 className="animate-spin" /> : <Download />}{" "}
+                    {t("common.export")}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -358,7 +355,12 @@ function EmployeesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <SortHead label={t("emp.matricule")} k="matricule" search={search} onSort={update} />
+                <SortHead
+                  label={t("emp.matricule")}
+                  k="matricule"
+                  search={search}
+                  onSort={update}
+                />
                 <SortHead label={t("emp.employee")} k="nom" search={search} onSort={update} />
                 <SortHead label={t("emp.job")} k="poste" search={search} onSort={update} />
                 <SortHead label={t("emp.unit")} k="unite" search={search} onSort={update} />
@@ -394,10 +396,7 @@ function EmployeesPage() {
                         onClear={() => navigate({ search: {}, replace: true })}
                       />
                     ) : (
-                      <EmptyState
-                        title={t("emp.emptyTitle")}
-                        hint={t("emp.emptyHint")}
-                      />
+                      <EmptyState title={t("emp.emptyTitle")} hint={t("emp.emptyHint")} />
                     )}
                   </TableCell>
                 </TableRow>
@@ -415,7 +414,9 @@ function EmployeesPage() {
         </div>
         <footer className="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:flex-row">
           <p className="text-muted-foreground" aria-live="polite">
-            {total === 0 ? t("emp.zeroResults") : t("emp.range", { from, to, total: nf.format(total) })}
+            {total === 0
+              ? t("emp.zeroResults")
+              : t("emp.range", { from, to, total: nf.format(total) })}
           </p>
           <nav aria-label={t("emp.pagination")} className="flex items-center gap-2">
             <Button
@@ -526,7 +527,9 @@ function EmployeeLine({
           <Badge>{t("emp.active")}</Badge>
         ) : (
           <Badge variant="secondary">
-            {r.exit_date ? t("emp.statusLeftOn", { date: formatDate(r.exit_date) }) : t("emp.statusLeft")}
+            {r.exit_date
+              ? t("emp.statusLeftOn", { date: formatDate(r.exit_date) })
+              : t("emp.statusLeft")}
           </Badge>
         )}
       </TableCell>

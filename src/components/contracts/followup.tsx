@@ -4,7 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/app-shell";
 import { FormRow, SelectInput } from "@/components/employees/common";
+import { ExportButtons } from "@/components/export-buttons";
 import { fullName } from "@/lib/employees";
+import type { ExportTable } from "@/lib/table-export";
 import { descendantIds, orgUnitsQuery, sitesQuery, type OrgUnit } from "@/lib/referentials";
 
 export type FollowupSearch = { site?: string | undefined; unit?: string | undefined };
@@ -53,6 +55,7 @@ export function FollowupShell({
   search,
   onSearch,
   count,
+  exportTable = null,
   children,
 }: {
   title: string;
@@ -60,6 +63,8 @@ export function FollowupShell({
   search: FollowupSearch;
   onSearch: (next: FollowupSearch) => void;
   count: number | null;
+  /** Liste exportable (CSV / Excel) : les lignes affichées, filtres appliqués. */
+  exportTable?: ExportTable | null;
   children: ReactNode;
 }) {
   const { data: sites = [] } = useQuery(sitesQuery);
@@ -105,9 +110,12 @@ export function FollowupShell({
               .map((u) => ({ value: u.id, label: u.name }))}
           />
         </FormRow>
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {count === null ? "Chargement…" : `${count} résultat${count > 1 ? "s" : ""}`}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {count === null ? "Chargement…" : `${count} résultat${count > 1 ? "s" : ""}`}
+          </p>
+          <ExportButtons table={exportTable} />
+        </div>
       </div>
       {children}
     </div>

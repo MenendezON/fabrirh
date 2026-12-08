@@ -11,7 +11,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { contractAlertsQuery, remainingLabel, upcomingEnds } from "@/lib/contracts";
 import { CONTRACT_LABELS } from "@/lib/employee-schemas";
+import { fullName } from "@/lib/employees";
 import { formatDate } from "@/lib/format";
+import type { ExportTable } from "@/lib/table-export";
 import { orgUnitsQuery, sitesQuery } from "@/lib/referentials";
 
 const TITLE = "Fins de contrat à venir";
@@ -43,6 +45,30 @@ function UpcomingEndsPage() {
   const siteName = (id: string | null) => sites.find((s) => s.id === id)?.name ?? "—";
   const unitName = (id: string | null) => units.find((u) => u.id === id)?.name ?? "—";
 
+  const exportTable: ExportTable | null = rows && {
+    name: "fins-de-contrat",
+    headers: [
+      "Matricule",
+      "Employé",
+      "Contrat",
+      "Fin",
+      "Jours restants",
+      "Délai de notification (jours)",
+      "Site",
+      "Unité",
+    ],
+    rows: rows.map((r) => [
+      r.matricule,
+      fullName(r),
+      CONTRACT_LABELS[r.contract_type],
+      r.reference_date ? formatDate(r.reference_date) : null,
+      r.days_remaining,
+      r.notice_days,
+      siteName(r.primary_site_id),
+      unitName(r.org_unit_id),
+    ]),
+  };
+
   return (
     <FollowupShell
       title={TITLE}
@@ -50,6 +76,7 @@ function UpcomingEndsPage() {
       search={search}
       onSearch={(next) => navigate({ search: next, replace: true })}
       count={rows?.length ?? null}
+      exportTable={exportTable}
     >
       {error ? (
         <p role="alert" className="text-sm text-destructive">

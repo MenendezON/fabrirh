@@ -77,7 +77,7 @@ export function NewEmployeeDialog({
 
   const create = useMutation({
     mutationFn: async (v: EmployeeForm) => {
-      // Le matricule est attribué automatiquement par la base (FM-0001, FM-0002…) : on ne l'envoie pas.
+      // Le matricule est attribué automatiquement par la base (0001, 0002…) : on ne l'envoie pas.
       const { matricule: _auto, ...payload } = toEmployeePayload(v);
       const { data, error } = await supabase
         .from("employees")

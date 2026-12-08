@@ -7,6 +7,7 @@ import { KeyRound, Loader2, Mail, Pencil, ShieldOff, UserPlus } from "lucide-rea
 
 import { PageHeader, RequirePermission } from "@/components/app-shell";
 import { FormRow } from "@/components/employees/common";
+import { ExportButtons } from "@/components/export-buttons";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { adminUsersQuery, diffAssignments, userIsActive, type AdminUser } from "@/lib/admin";
 import { formatDate } from "@/lib/format";
+import type { ExportTable } from "@/lib/table-export";
 import { usePermission } from "@/lib/permissions";
 import { dbErrorMessage, orgUnitsQuery, sitesQuery } from "@/lib/referentials";
 import { ROLE_LABELS, ROLE_OPTIONS, useCurrentUser, type AppRole } from "@/lib/roles";
@@ -61,8 +63,38 @@ export const Route = createFileRoute("/_authenticated/utilisateurs")({
 function UsersContent() {
   const canCreate = usePermission("users", "create");
   const { data: users, isLoading, error } = useQuery(adminUsersQuery);
+  const { data: sites = [] } = useQuery(sitesQuery);
+  const { data: units = [] } = useQuery(orgUnitsQuery);
   const [creating, setCreating] = useState(false);
   const [invitingEmployees, setInvitingEmployees] = useState(false);
+
+  // Liste exportable : nom, e-mail, rôles et périmètres actifs, état du compte.
+  const exportTable: ExportTable | null = users
+    ? {
+        name: "utilisateurs",
+        headers: ["Nom", "E-mail", "Rôles", "Périmètre", "Compte", "Créé le"],
+        rows: users.map((u) => [
+          u.fullName || null,
+          u.email,
+          u.roles
+            .filter((r) => r.archived_at === null)
+            .map((r) => ROLE_LABELS[r.role])
+            .join(", ") || null,
+          u.scopes
+            .filter((s) => s.archived_at === null)
+            .map(
+              (s) =>
+                (s.site_id && sites.find((x) => x.id === s.site_id)?.name) ||
+                (s.org_unit_id && units.find((x) => x.id === s.org_unit_id)?.name) ||
+                "",
+            )
+            .filter(Boolean)
+            .join(", ") || null,
+          userIsActive(u) ? "Actif" : "Désactivé",
+          formatDate(u.createdAt),
+        ]),
+      }
+    : null;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -71,16 +103,19 @@ function UsersContent() {
         title="Utilisateurs"
         description="Seules les personnes invitées peuvent se connecter. Un compte désactivé conserve son historique."
         actions={
-          canCreate ? (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => setInvitingEmployees(true)}>
-                <Mail /> Inviter les employés
-              </Button>
-              <Button onClick={() => setCreating(true)}>
-                <UserPlus /> Créer un compte
-              </Button>
-            </div>
-          ) : undefined
+          <div className="flex flex-wrap gap-2">
+            <ExportButtons table={exportTable} />
+            {canCreate && (
+              <>
+                <Button variant="outline" onClick={() => setInvitingEmployees(true)}>
+                  <Mail /> Inviter les employés
+                </Button>
+                <Button onClick={() => setCreating(true)}>
+                  <UserPlus /> Créer un compte
+                </Button>
+              </>
+            )}
+          </div>
         }
       />
       {isLoading && (
@@ -515,7 +550,8 @@ function UserDialog({
 function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
   const invite = useServerFn(inviteEmployees);
-  const redirectTo = typeof window === "undefined" ? "" : `${window.location.origin}/reset-password`;
+  const redirectTo =
+    typeof window === "undefined" ? "" : `${window.location.origin}/reset-password`;
   const preview = useQuery({
     queryKey: ["invite-employees-preview"],
     queryFn: () => invite({ data: { dryRun: true, redirectTo } }),

@@ -16,13 +16,13 @@ DECLARE
 BEGIN
   -- ---------- 1. Matricule vide → automatique ----------
   INSERT INTO public.employees (first_names, last_name) VALUES ('Auto', 'Un') RETURNING matricule INTO a;
-  PERFORM pg_temp.chk(a ~ '^FM-[0-9]{4,}$', 'un dossier créé sans matricule reçoit un matricule FM-0000');
+  PERFORM pg_temp.chk(a ~ '^[0-9]{4}$', 'un dossier créé sans matricule reçoit un matricule à 4 chiffres');
 
   INSERT INTO public.employees (matricule, first_names, last_name) VALUES ('', 'Auto', 'Deux') RETURNING matricule INTO b;
-  PERFORM pg_temp.chk(b ~ '^FM-[0-9]{4,}$', 'un matricule vide est rempli automatiquement');
+  PERFORM pg_temp.chk(b ~ '^[0-9]{4}$', 'un matricule vide est rempli automatiquement');
 
-  n_a := substring(a FROM '[0-9]+$')::bigint;
-  n_b := substring(b FROM '[0-9]+$')::bigint;
+  n_a := a::bigint;
+  n_b := b::bigint;
   PERFORM pg_temp.chk(n_b = n_a + 1, 'le numéro s''incrémente de 1 à chaque création');
 
   -- ---------- 2. Un matricule fourni est conservé ----------
@@ -30,28 +30,28 @@ BEGIN
   PERFORM pg_temp.chk(c = 'T15-MANUEL', 'un matricule fourni est conservé (mis en majuscules)');
 
   -- ---------- 3. Un numéro déjà pris est sauté ----------
-  taken := 'FM-' || lpad((n_b + 1)::text, 4, '0');
+  taken := lpad((n_b + 1)::text, 4, '0');
   INSERT INTO public.employees (matricule, first_names, last_name) VALUES (taken, 'Pris', 'Quatre');
   INSERT INTO public.employees (first_names, last_name) VALUES ('Auto', 'Cinq') RETURNING matricule INTO d;
-  PERFORM pg_temp.chk(d <> taken AND d ~ '^FM-[0-9]{4,}$', 'un numéro déjà pris est sauté, jamais de doublon');
+  PERFORM pg_temp.chk(d <> taken AND d ~ '^[0-9]{4}$', 'un numéro déjà pris est sauté, jamais de doublon');
 
   -- ---------- 4. Le matricule reste permanent ----------
   blocked := false;
   BEGIN
-    UPDATE public.employees SET matricule = 'FM-9999' WHERE matricule = a;
+    UPDATE public.employees SET matricule = 'T15-AUTRE' WHERE matricule = a;
   EXCEPTION WHEN OTHERS THEN blocked := true;
   END;
   PERFORM pg_temp.chk(blocked, 'un matricule automatique ne peut pas être modifié ensuite');
 
   -- Un ancien matricule provisoire reste remplaçable une fois.
   INSERT INTO public.employees (matricule, first_names, last_name) VALUES ('PROV-9001', 'Ancien', 'Provisoire') RETURNING id INTO prov;
-  UPDATE public.employees SET matricule = 'FM-7777' WHERE id = prov;
-  PERFORM pg_temp.chk((SELECT matricule FROM public.employees WHERE id = prov) = 'FM-7777', 'un ancien PROV-… peut encore être remplacé une fois');
+  UPDATE public.employees SET matricule = '7777' WHERE id = prov;
+  PERFORM pg_temp.chk((SELECT matricule FROM public.employees WHERE id = prov) = '7777', 'un ancien PROV-… peut encore être remplacé une fois');
 
   -- ---------- 5. Dossier d'un nouveau compte ----------
   acc := public.employee_for_new_account('nouveau.compte15@test.local', 'Nouveau Compte');
   e := (SELECT matricule FROM public.employees WHERE id = acc);
-  PERFORM pg_temp.chk(e ~ '^FM-[0-9]{4,}$' AND e !~ '^PROV-', 'un compte sans dossier reçoit un vrai matricule FM-…, plus de PROV-…');
+  PERFORM pg_temp.chk(e ~ '^[0-9]{4}$', 'un compte sans dossier reçoit un vrai matricule à 4 chiffres, plus de PROV-…');
 
   -- ---------- 6. Droits ----------
   PERFORM pg_temp.chk(has_function_privilege('authenticated', 'public.next_matricule()', 'EXECUTE') = false
@@ -60,7 +60,16 @@ BEGIN
 
   -- ---------- 7. Rejeu : la séquence ne recule jamais ----------
   f := public.next_matricule();
-  PERFORM pg_temp.chk(substring(f FROM '[0-9]+$')::bigint > n_b, 'la séquence n''a jamais reculé');
+  PERFORM pg_temp.chk(f::bigint > n_b, 'la séquence n''a jamais reculé');
+
+  -- ---------- 8. Épuisement : au-delà de 9999, la création est refusée ----------
+  PERFORM setval('public.employee_matricule_seq', 9999, true);
+  blocked := false;
+  BEGIN
+    INSERT INTO public.employees (first_names, last_name) VALUES ('Trop', 'Plein');
+  EXCEPTION WHEN OTHERS THEN blocked := SQLERRM LIKE '%épuisés%';
+  END;
+  PERFORM pg_temp.chk(blocked, 'au-delà de 9999 la création est refusée avec un message clair');
 
   RAISE EXCEPTION E'RÉSULTATS : % vérifications, % échec(s)%', current_setting('t.total'), COALESCE(NULLIF(current_setting('t.failed', true), ''), '0'), current_setting('t.out');
 END $$;

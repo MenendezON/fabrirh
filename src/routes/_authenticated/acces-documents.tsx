@@ -5,11 +5,13 @@ import { Loader2 } from "lucide-react";
 import { PageHeader, RequirePermission } from "@/components/app-shell";
 import { PeriodFilter, Pager, UserFilter } from "@/components/audit-filters";
 import { FormRow, SelectInput } from "@/components/employees/common";
+import { ExportButtons } from "@/components/export-buttons";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { periodBounds } from "@/lib/audit-view";
 import { fullName } from "@/lib/employees";
 import { formatDateTime } from "@/lib/format";
+import type { ExportTable } from "@/lib/table-export";
 import { documentTypesQuery } from "@/lib/referentials";
 
 const DESCRIPTION =
@@ -119,9 +121,30 @@ function AccessLogContent() {
   const rows = data?.rows.slice(0, PAGE_SIZE) ?? [];
   const hasNext = (data?.rows.length ?? 0) > PAGE_SIZE;
 
+  const exportTable: ExportTable = {
+    name: "acces-aux-documents",
+    headers: ["Date", "Utilisateur", "Action", "Type de document", "Fichier", "Version", "Employé"],
+    rows: rows.map((r) => [
+      formatDateTime(r.at),
+      names.get(r.user_id) ?? "Utilisateur inconnu",
+      ACTIONS[r.action] ?? r.action,
+      r.documents
+        ? (types.find((t) => t.id === r.documents?.document_type_id)?.name ?? "Document")
+        : "Document non accessible",
+      r.documents?.file_name ?? null,
+      r.documents?.version ?? null,
+      (r.documents?.employee_id && data?.people.get(r.documents.employee_id)) || null,
+    ]),
+  };
+
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader eyebrow="Traçabilité" title="Accès aux documents" description={DESCRIPTION} />
+      <PageHeader
+        eyebrow="Traçabilité"
+        title="Accès aux documents"
+        description={DESCRIPTION}
+        actions={<ExportButtons table={exportTable} pageOnly />}
+      />
       <div className="mb-6 grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
         <UserFilter value={search.user ?? ""} users={users} onChange={(v) => set({ user: v })} />
         <FormRow label="Action">

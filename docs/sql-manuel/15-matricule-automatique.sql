@@ -1,22 +1,22 @@
--- 15-matricule-automatique.sql — le matricule est créé automatiquement et s'incrémente (FM-0001, FM-0002…)
+-- 15-matricule-automatique.sql — le matricule est créé automatiquement : 4 chiffres, de 0001 à 9999
 -- Prérequis : scripts 10 et 11. Idempotent.
---  1. Une séquence et la fonction next_matricule() produisent « FM- » + un numéro sur 4 chiffres minimum.
---     Un numéro déjà pris (saisi à la main auparavant) est sauté.
+--  1. Une séquence (1 à 9999) et la fonction next_matricule() produisent un numéro sur 4 chiffres : 0001, 0002…
+--     Un numéro déjà pris (saisi à la main auparavant) est sauté. Après 9999, la création est refusée avec un message clair.
 --  2. À la création d'un dossier, un matricule vide est rempli automatiquement (déclencheur normalize_employee).
 --     Un matricule fourni explicitement (import, reprise de données) est conservé.
---  3. Un compte sans dossier existant reçoit désormais un vrai matricule FM-… (et non plus PROV-…).
+--  3. Un compte sans dossier existant reçoit désormais un vrai matricule à 4 chiffres (et non plus PROV-…).
 --     Les matricules PROV-… déjà créés restent remplaçables une fois, comme avant.
---  Pour changer le préfixe : modifier la constante _prefix de next_matricule() (les numéros continuent).
 BEGIN;
 
 -- ---------- 1. Séquence et générateur ----------
-CREATE SEQUENCE IF NOT EXISTS public.employee_matricule_seq;
+CREATE SEQUENCE IF NOT EXISTS public.employee_matricule_seq MINVALUE 1 MAXVALUE 9999 NO CYCLE;
+ALTER SEQUENCE public.employee_matricule_seq MAXVALUE 9999 NO CYCLE;
 
--- La séquence repart après le plus grand numéro FM-… déjà présent (sans jamais reculer).
+-- La séquence repart après le plus grand matricule à 4 chiffres déjà présent (sans jamais reculer).
 DO $$
 DECLARE _max bigint; _cur bigint;
 BEGIN
-  SELECT COALESCE(max(substring(matricule FROM '^FM-([0-9]+)$')::bigint), 0) INTO _max FROM public.employees;
+  SELECT COALESCE(max(matricule::bigint), 0) INTO _max FROM public.employees WHERE matricule ~ '^[0-9]{4}$';
   SELECT CASE WHEN is_called THEN last_value ELSE 0 END INTO _cur FROM public.employee_matricule_seq;
   IF GREATEST(_max, _cur) > 0 THEN
     PERFORM setval('public.employee_matricule_seq', GREATEST(_max, _cur), true);
@@ -25,13 +25,15 @@ END $$;
 
 CREATE OR REPLACE FUNCTION public.next_matricule()
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE _prefix constant text := 'FM-'; _m text;
+DECLARE _m text;
 BEGIN
   LOOP
-    _m := _prefix || lpad(nextval('public.employee_matricule_seq')::text, 4, '0');
+    _m := lpad(nextval('public.employee_matricule_seq')::text, 4, '0');
     EXIT WHEN NOT EXISTS (SELECT 1 FROM public.employees WHERE matricule = _m);
   END LOOP;
   RETURN _m;
+EXCEPTION WHEN sequence_generator_limit_exceeded THEN
+  RAISE EXCEPTION 'Les matricules à 4 chiffres sont épuisés (0001 à 9999).';
 END;
 $$;
 REVOKE EXECUTE ON FUNCTION public.next_matricule() FROM PUBLIC, anon, authenticated;

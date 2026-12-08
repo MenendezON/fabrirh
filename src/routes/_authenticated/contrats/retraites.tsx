@@ -11,7 +11,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { remainingLabel, retirementQuery } from "@/lib/contracts";
 import { todayIso } from "@/lib/employee-schemas";
+import { fullName } from "@/lib/employees";
 import { formatDate } from "@/lib/format";
+import type { ExportTable } from "@/lib/table-export";
 import { orgUnitsQuery, sitesQuery } from "@/lib/referentials";
 import { settingsQuery } from "@/lib/settings";
 
@@ -49,6 +51,30 @@ function RetirementPage() {
   const siteName = (id: string | null) => sites.find((s) => s.id === id)?.name ?? "—";
   const unitName = (id: string | null) => units.find((u) => u.id === id)?.name ?? "—";
 
+  const exportTable: ExportTable | null = rows && {
+    name: "retraites",
+    headers: [
+      "Matricule",
+      "Employé",
+      "Naissance",
+      "Retraite le",
+      "Jours restants",
+      "Alerte",
+      "Site",
+      "Unité",
+    ],
+    rows: rows.map((r) => [
+      r.matricule,
+      fullName(r),
+      formatDate(r.birth_date),
+      formatDate(r.retirement_date),
+      r.days_remaining,
+      r.alert ? (r.days_remaining < 0 ? "Âge dépassé" : `Moins de ${noticeDays} jours`) : null,
+      siteName(r.primary_site_id),
+      unitName(r.org_unit_id),
+    ]),
+  };
+
   return (
     <FollowupShell
       title={TITLE}
@@ -56,6 +82,7 @@ function RetirementPage() {
       search={search}
       onSearch={(next) => navigate({ search: next, replace: true })}
       count={rows?.length ?? null}
+      exportTable={exportTable}
     >
       {error ? (
         <p role="alert" className="text-sm text-destructive">

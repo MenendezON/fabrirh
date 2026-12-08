@@ -126,7 +126,7 @@ export const MARITAL_LABELS: Record<(typeof MARITAL_STATUS)[number], string> = {
 
 export const employeeSchema = z
   .object({
-    // Facultatif : à la création, le matricule est attribué automatiquement par la base (FM-0001, FM-0002…).
+    // Facultatif : à la création, le matricule est attribué automatiquement par la base (0001, 0002…).
     matricule: z
       .string()
       .trim()

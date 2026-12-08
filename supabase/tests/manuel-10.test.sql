@@ -44,7 +44,7 @@ BEGIN
   PERFORM pg_temp.chk(emp IS NOT NULL, 'un nouveau compte reçoit un dossier employé');
   SELECT count(*) INTO n FROM public.employees;
   PERFORM pg_temp.chk(n = n0 + 1, format('exactement un dossier créé (%s → %s)', n0, n));
-  PERFORM pg_temp.chk((SELECT matricule FROM public.employees WHERE id = emp) ~ '^FM-[0-9]{4,}$', 'matricule automatique FM-nnnn (script 15), plus de PROV-…');
+  PERFORM pg_temp.chk((SELECT matricule FROM public.employees WHERE id = emp) ~ '^[0-9]{4}$', 'matricule automatique à 4 chiffres (script 15), plus de PROV-…');
   PERFORM pg_temp.chk((SELECT last_name FROM public.employees WHERE id = emp) = 'DIATTA'
                       AND (SELECT first_names FROM public.employees WHERE id = emp) = 'Marthe Onésima', 'nom : dernier mot = nom de famille, le reste = prénoms');
   PERFORM pg_temp.chk((SELECT professional_email FROM public.employees WHERE id = emp) = 'marthe@test.local', 'l''adresse du compte devient l''e-mail professionnel du dossier');

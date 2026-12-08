@@ -90,6 +90,13 @@ export const en: Record<MessageKey, string> = {
   "auth.side.body":
     "Fabrimétal Sénégal's staff tracking tool, available from the office as well as from the workshop.",
 
+  // List export
+  "export.csv": "CSV",
+  "export.excel": "Excel",
+  "export.csvLabel": "Export the list as CSV",
+  "export.excelLabel": "Export the list as Excel",
+  "export.pageOnly": "Exports the page shown; change page or filter to export the rest.",
+
   // New employee
   "newEmployee.title": "New employee",
   "newEmployee.description":
@@ -97,7 +104,7 @@ export const en: Record<MessageKey, string> = {
   "newEmployee.matricule": "Employee number",
   "newEmployee.matriculeAuto": "Automatic",
   "newEmployee.matriculeHint":
-    "Assigned automatically when you save (FM-0001, FM-0002…). Permanent and unique.",
+    "Assigned automatically when you save (0001, 0002…). Permanent and unique.",
   "newEmployee.nationality": "Nationality",
   "newEmployee.chooseCountry": "Choose a country",
 };

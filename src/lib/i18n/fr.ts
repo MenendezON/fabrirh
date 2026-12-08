@@ -92,6 +92,14 @@ export const fr = {
   "auth.side.body":
     "L'outil de suivi du personnel de Fabrimétal Sénégal, accessible depuis le bureau comme depuis l'atelier.",
 
+  // Export des listes
+  "export.csv": "CSV",
+  "export.excel": "Excel",
+  "export.csvLabel": "Exporter la liste en CSV",
+  "export.excelLabel": "Exporter la liste en Excel",
+  "export.pageOnly":
+    "Exporte la page affichée ; changez de page ou de filtre pour exporter la suite.",
+
   // Nouvel employé
   "newEmployee.title": "Nouvel employé",
   "newEmployee.description":
@@ -99,7 +107,7 @@ export const fr = {
   "newEmployee.matricule": "Matricule",
   "newEmployee.matriculeAuto": "Automatique",
   "newEmployee.matriculeHint":
-    "Attribué automatiquement à l'enregistrement (FM-0001, FM-0002…). Permanent et unique.",
+    "Attribué automatiquement à l'enregistrement (0001, 0002…). Permanent et unique.",
   "newEmployee.nationality": "Nationalité",
   "newEmployee.chooseCountry": "Choisir un pays",
 } as const;

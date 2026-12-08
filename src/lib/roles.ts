@@ -1,3 +1,4 @@
+import { labelMap } from "@/lib/i18n";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -5,17 +6,17 @@ import type { Database } from "@/integrations/supabase/types";
 
 export type AppRole = Database["public"]["Enums"]["app_role"];
 
-export const ROLE_LABELS: Record<AppRole, string> = {
-  admin_it: "Administrateur IT",
-  drh: "DRH",
-  gestionnaire_rh: "Gestionnaire RH",
-  paie: "Paie",
-  manager: "Manager",
-  direction: "Direction",
-  auditeur: "Auditeur",
-  employe: "Employé",
-  admin_rh: "Administrateur RH (obsolète)",
-};
+export const ROLE_LABELS = labelMap("role", [
+  "admin_it",
+  "drh",
+  "gestionnaire_rh",
+  "paie",
+  "manager",
+  "direction",
+  "auditeur",
+  "employe",
+  "admin_rh",
+] as const);
 
 export const ROLE_OPTIONS: AppRole[] = [
   "admin_it",

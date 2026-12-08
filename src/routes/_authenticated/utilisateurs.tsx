@@ -44,6 +44,7 @@ import {
   sendPasswordReset,
   setUserActive,
 } from "@/lib/users.functions";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/utilisateurs")({
   head: () => ({
@@ -61,6 +62,7 @@ export const Route = createFileRoute("/_authenticated/utilisateurs")({
 });
 
 function UsersContent() {
+  const { t } = useI18n();
   const canCreate = usePermission("users", "create");
   const { data: users, isLoading, error } = useQuery(adminUsersQuery);
   const { data: sites = [] } = useQuery(sitesQuery);
@@ -72,7 +74,7 @@ function UsersContent() {
   const exportTable: ExportTable | null = users
     ? {
         name: "utilisateurs",
-        headers: ["Nom", "E-mail", "Rôles", "Périmètre", "Compte", "Créé le"],
+        headers: [t("usr.colName"), t("usr.colEmail"), t("usr.colRoles"), t("usr.colScope"), t("usr.colAccount"), t("usr.colCreated")],
         rows: users.map((u) => [
           u.fullName || null,
           u.email,
@@ -90,7 +92,7 @@ function UsersContent() {
             )
             .filter(Boolean)
             .join(", ") || null,
-          userIsActive(u) ? "Actif" : "Désactivé",
+          userIsActive(u) ? t("usr.active") : t("usr.disabled"),
           formatDate(u.createdAt),
         ]),
       }
@@ -99,19 +101,19 @@ function UsersContent() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        eyebrow="Administration"
-        title="Utilisateurs"
-        description="Seules les personnes invitées peuvent se connecter. Un compte désactivé conserve son historique."
+        eyebrow={t("nav.group.admin")}
+        title={t("nav.users")}
+        description={t("usr.1")}
         actions={
           <div className="flex flex-wrap gap-2">
             <ExportButtons table={exportTable} />
             {canCreate && (
               <>
                 <Button variant="outline" onClick={() => setInvitingEmployees(true)}>
-                  <Mail /> Inviter les employés
+                  <Mail /> {t("usr.2")}
                 </Button>
                 <Button onClick={() => setCreating(true)}>
-                  <UserPlus /> Créer un compte
+                  <UserPlus /> {t("usr.3")}
                 </Button>
               </>
             )}
@@ -120,10 +122,10 @@ function UsersContent() {
       />
       {isLoading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Chargement…
+          <Loader2 className="size-4 animate-spin" /> {t("shell.loading")}
         </p>
       )}
-      {error && <p className="text-sm text-destructive">Impossible de charger les utilisateurs.</p>}
+      {error && <p className="text-sm text-destructive">{t("usr.4")}</p>}
       {users && (
         <ul className="divide-y rounded-lg border bg-card">
           {users.map((u) => (
@@ -140,6 +142,7 @@ function UsersContent() {
 type Confirm = { kind: "toggle" | "mfa" | "password"; user: AdminUser } | null;
 
 function UserItem({ user }: { user: AdminUser }) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const { data: me } = useCurrentUser();
   const canEdit = usePermission("users", "edit");
@@ -166,16 +169,16 @@ function UserItem({ user }: { user: AdminUser }) {
     onSuccess: (_d, c) => {
       toast.success(
         c.kind === "toggle"
-          ? "Accès mis à jour."
+          ? t("usr.accessUpdated")
           : c.kind === "mfa"
-            ? "Double authentification réinitialisée : un nouveau QR code sera demandé à la prochaine connexion."
-            : "E-mail de réinitialisation envoyé.",
+            ? t("usr.mfaReset")
+            : t("usr.resetSent"),
       );
       queryClient.invalidateQueries({ queryKey: adminUsersQuery.queryKey });
       setConfirm(null);
     },
     onError: (e: Error) => {
-      toast.error(e.message || "L'opération a échoué.");
+      toast.error(e.message || t("err.generic"));
       setConfirm(null);
     },
   });
@@ -185,8 +188,8 @@ function UserItem({ user }: { user: AdminUser }) {
     .filter((s) => s.archived_at === null)
     .map((s) =>
       s.site_id
-        ? (sites.find((x) => x.id === s.site_id)?.name ?? "Site")
-        : (units.find((x) => x.id === s.org_unit_id)?.name ?? "Unité"),
+        ? (sites.find((x) => x.id === s.site_id)?.name ?? t("usr.site"))
+        : (units.find((x) => x.id === s.org_unit_id)?.name ?? t("usr.unit")),
     );
 
   return (
@@ -194,9 +197,9 @@ function UserItem({ user }: { user: AdminUser }) {
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 font-medium">
           <span className="truncate">{user.fullName || user.email}</span>
-          {isMe && <Badge variant="secondary">Vous</Badge>}
+          {isMe && <Badge variant="secondary">{t("usr.5")}</Badge>}
           {!active && (
-            <Badge variant="outline">{user.roles.length ? "Désactivé" : "Sans rôle"}</Badge>
+            <Badge variant="outline">{user.roles.length ? t("usr.disabled") : t("usr.noRole")}</Badge>
           )}
         </p>
         <p className="truncate text-sm text-muted-foreground">{user.email}</p>
@@ -209,7 +212,7 @@ function UserItem({ user }: { user: AdminUser }) {
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           {scopeNames.length
-            ? `Périmètre : ${scopeNames.join(", ")}`
+            ? t("usr.scopeIs", { names: scopeNames.join(", ") })
             : "Aucun site ni unité attribué"}{" "}
           · Créé le {formatDate(user.createdAt)}
         </p>
@@ -217,7 +220,7 @@ function UserItem({ user }: { user: AdminUser }) {
       {canEdit && (
         <div className="flex shrink-0 flex-wrap items-center gap-1">
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            <Pencil /> Modifier
+            <Pencil /> {t("common.edit")}
           </Button>
           {!isMe && (
             <>
@@ -226,17 +229,17 @@ function UserItem({ user }: { user: AdminUser }) {
                 size="sm"
                 onClick={() => setConfirm({ kind: "password", user })}
               >
-                <KeyRound /> Mot de passe
+                <KeyRound /> {t("auth.password")}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setConfirm({ kind: "mfa", user })}>
-                <ShieldOff /> Double facteur
+                <ShieldOff /> {t("usr.6")}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setConfirm({ kind: "toggle", user })}
               >
-                {active ? "Désactiver" : "Réactiver"}
+                {active ? t("usr.deactivate") : t("usr.reactivate")}
               </Button>
             </>
           )}
@@ -249,29 +252,29 @@ function UserItem({ user }: { user: AdminUser }) {
             <AlertDialogTitle>
               {confirm?.kind === "toggle"
                 ? active
-                  ? "Désactiver ce compte ?"
-                  : "Réactiver ce compte ?"
+                  ? t("usr.q.deactivate")
+                  : t("usr.q.reactivate")
                 : confirm?.kind === "mfa"
-                  ? "Réinitialiser la double authentification ?"
-                  : "Envoyer un lien de réinitialisation ?"}
+                  ? t("usr.q.mfa")
+                  : t("usr.q.reset")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm?.kind === "toggle" && active
-                ? `${user.email} ne pourra plus se connecter. Ses rôles sont archivés et son historique est conservé.`
+                ? t("usr.d.deactivate", { email: user.email })
                 : confirm?.kind === "toggle"
-                  ? `${user.email} pourra de nouveau se connecter avec ses rôles précédents.`
+                  ? t("usr.d.reactivate", { email: user.email })
                   : confirm?.kind === "mfa"
-                    ? `Les appareils enregistrés de ${user.email} sont supprimés. Il devra scanner un nouveau QR code à sa prochaine connexion. L'opération est tracée.`
-                    : `Un e-mail est envoyé à ${user.email} pour choisir un nouveau mot de passe.`}
+                    ? t("usr.d.mfa", { email: user.email })
+                    : t("usr.d.reset", { email: user.email })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={run.isPending}
               onClick={() => confirm && run.mutate(confirm)}
             >
-              Confirmer
+              {t("common.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -293,11 +296,12 @@ function CheckList({
   onToggle: (value: string) => void;
   idPrefix: string;
 }) {
+  const { t } = useI18n();
   return (
     <fieldset className="space-y-2">
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucun élément disponible.</p>
+        <p className="text-sm text-muted-foreground">{t("usr.7")}</p>
       ) : (
         <div className="grid max-h-44 gap-2 overflow-y-auto sm:grid-cols-2">
           {items.map((i) => (
@@ -338,6 +342,7 @@ function UserDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const invite = useServerFn(inviteUser);
   const { data: sites = [] } = useQuery(sitesQuery);
@@ -439,7 +444,7 @@ function UserDialog({
         );
     },
     onSuccess: () => {
-      toast.success(mode === "create" ? "Invitation envoyée." : "Accès mis à jour.");
+      toast.success(mode === "create" ? t("usr.invitationSent") : t("usr.accessUpdated"));
       queryClient.invalidateQueries({ queryKey: adminUsersQuery.queryKey });
       queryClient.invalidateQueries({ queryKey: ["current-user"] });
       close();
@@ -457,10 +462,10 @@ function UserDialog({
   function submit() {
     const next: typeof errors = {};
     if (mode === "create") {
-      if (fullName.trim().length < 2) next.name = "Saisissez le nom complet.";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Adresse e-mail invalide.";
+      if (fullName.trim().length < 2) next.name = t("usr.errName");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = t("usr.errEmail");
     }
-    if (state.roles.size === 0) next.roles = "Choisissez au moins un rôle.";
+    if (state.roles.size === 0) next.roles = t("usr.errRole");
     setErrors(next);
     if (Object.keys(next).length === 0) save.mutate();
   }
@@ -470,26 +475,26 @@ function UserDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "Créer un compte" : `Modifier ${user?.fullName || user?.email}`}
+            {mode === "create" ? t("usr.3") : t("usr.editTitle", { name: user?.fullName || user?.email || "" })}
           </DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Une invitation est envoyée par e-mail ; la personne choisit son mot de passe."
-              : "Un utilisateur peut cumuler plusieurs rôles : ses droits s'additionnent."}
+              ? t("usr.descCreate")
+              : t("usr.descEdit")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           {mode === "create" && (
             <>
-              <FormRow label="Nom complet" htmlFor="user-name" error={errors.name}>
+              <FormRow label={t("usr.8")} htmlFor="user-name" error={errors.name}>
                 <Input
                   id="user-name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Ex. Awa Diop"
+                  placeholder={t("usr.9")}
                 />
               </FormRow>
-              <FormRow label="Adresse e-mail" htmlFor="user-email" error={errors.email}>
+              <FormRow label={t("auth.email")} htmlFor="user-email" error={errors.email}>
                 <Input
                   id="user-email"
                   type="email"
@@ -502,7 +507,7 @@ function UserDialog({
           )}
           <div>
             <CheckList
-              legend="Rôles"
+              legend={t("usr.legendRoles")}
               idPrefix="role"
               items={ROLE_OPTIONS.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
               selected={state.roles}
@@ -515,14 +520,14 @@ function UserDialog({
             )}
           </div>
           <CheckList
-            legend="Sites (pour les rôles à périmètre « sites »)"
+            legend={t("usr.legendSites")}
             idPrefix="site"
             items={sites.filter((s) => !s.archived_at).map((s) => ({ value: s.id, label: s.name }))}
             selected={state.sites}
             onToggle={(v) => setState((s) => ({ ...s, sites: flip(s.sites, v) }))}
           />
           <CheckList
-            legend="Unités (pour les rôles à périmètre « unités »)"
+            legend={t("usr.legendUnits")}
             idPrefix="unit"
             items={units
               .filter((u) => !u.archived_at)
@@ -534,7 +539,7 @@ function UserDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={close}>
-            Annuler
+            {t("common.cancel")}
           </Button>
           <Button onClick={submit} disabled={save.isPending}>
             {save.isPending && <Loader2 className="animate-spin" />}
@@ -548,6 +553,7 @@ function UserDialog({
 
 /** Invitation par lot : chaque employé en poste, avec une adresse e-mail, reçoit un accès « employé ». */
 function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const invite = useServerFn(inviteEmployees);
   const redirectTo =
@@ -562,12 +568,12 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
     mutationFn: () => invite({ data: { dryRun: false, redirectTo } }),
     onSuccess: (r) => {
       queryClient.invalidateQueries({ queryKey: adminUsersQuery.queryKey });
-      toast.success(`${r.invited + r.linked} accès donné(s).`, {
+      toast.success(t("usr.accessGiven", { n: r.invited + r.linked }), {
         description: r.stoppedEarly
-          ? "Limite d'e-mails atteinte : relancez plus tard pour le reste."
+          ? t("usr.rateLimit")
           : r.failed.length > 0
-            ? `${r.failed.length} fiche(s) à vérifier.`
-            : "Les employés reçoivent un e-mail pour choisir leur mot de passe.",
+            ? t("usr.toCheck", { n: r.failed.length })
+            : t("usr.emailsSoon"),
       });
     },
     onError: (e) => toast.error(dbErrorMessage(e)),
@@ -579,41 +585,39 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Inviter les employés</DialogTitle>
+          <DialogTitle>{t("usr.2")}</DialogTitle>
           <DialogDescription>
-            Chaque employé en poste qui a une adresse e-mail (professionnelle de préférence) reçoit
-            une invitation. Il ne verra que ses propres informations.
+            {t("usr.10")}
           </DialogDescription>
         </DialogHeader>
         {preview.isLoading && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Calcul en cours…
+            <Loader2 className="size-4 animate-spin" /> {t("usr.11")}
           </p>
         )}
         {preview.error && (
-          <p className="text-sm text-destructive">Impossible de préparer l'invitation.</p>
+          <p className="text-sm text-destructive">{t("usr.12")}</p>
         )}
         {p && !r && (
           <ul className="space-y-1 text-sm">
             <li>
-              <strong>{p.eligible}</strong> employé(s) vont recevoir une invitation.
+              {t("usr.willInvite", { n: p.eligible })}
             </li>
-            <li className="text-muted-foreground">{p.alreadyLinked} ont déjà un accès.</li>
+            <li className="text-muted-foreground">{t("usr.alreadyLinked", { n: p.alreadyLinked })}</li>
             <li className="text-muted-foreground">
-              {p.noEmail} n'ont pas d'adresse e-mail valide (à compléter sur leur fiche).
+              {t("usr.noValidEmail", { n: p.noEmail })}
             </li>
           </ul>
         )}
         {r && (
           <div className="space-y-2 text-sm" role="status">
             <p>
-              <strong>{r.invited}</strong> invitation(s) envoyée(s)
-              {r.linked > 0 && `, ${r.linked} compte(s) existant(s) relié(s)`}.
+              {t("usr.invitationsSent", { n: r.invited })}
+              {r.linked > 0 && t("usr.linkedExisting", { n: r.linked })}.
             </p>
             {r.stoppedEarly && (
               <p className="text-destructive">
-                Limite d'e-mails atteinte. Relancez plus tard : seuls les employés restants seront
-                invités.
+                {t("usr.13")}
               </p>
             )}
             {r.failed.length > 0 && (
@@ -629,15 +633,14 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            {r ? "Fermer" : "Annuler"}
+            {r ? t("common.close") : t("common.cancel")}
           </Button>
           {!r && (
             <Button
               disabled={!p || p.eligible === 0 || send.isPending}
               onClick={() => send.mutate()}
             >
-              {send.isPending && <Loader2 className="animate-spin" />} Envoyer {p?.eligible ?? 0}{" "}
-              invitation(s)
+              {send.isPending && <Loader2 className="animate-spin" />} {t("usr.send", { n: p?.eligible ?? 0 })}
             </Button>
           )}
         </DialogFooter>

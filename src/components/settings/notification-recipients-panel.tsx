@@ -15,9 +15,11 @@ import { dbErrorMessage } from "@/lib/referentials";
 import { ROLE_LABELS, type AppRole } from "@/lib/roles";
 import { ErrorState } from "@/components/states";
 import { Loading, useRefRights } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 /** Qui reçoit quelle alerte dans la cloche. Une ligne cochée = un destinataire ; décocher archive la ligne (rien n'est supprimé). */
 export function NotificationRecipientsPanel() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const { canEdit } = useRefRights();
   const { data, isLoading, error, refetch } = useQuery(recipientsQuery);
@@ -52,16 +54,12 @@ export function NotificationRecipientsPanel() {
   return (
     <section className="rounded-lg border bg-card">
       <header className="border-b px-5 py-4">
-        <h2 className="text-lg font-bold">Destinataires des alertes</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Cochez les rôles qui reçoivent chaque alerte dans leur cloche. Un manager ne reçoit que
-          les alertes de son équipe. Les changements s'appliquent à la prochaine production
-          quotidienne des alertes.
-        </p>
+        <h2 className="text-lg font-bold">{t("nrp.1")}</h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t("nrp.2")}</p>
       </header>
       {!canEdit && (
         <p className="flex items-center gap-2 border-b bg-muted px-5 py-2.5 text-sm text-muted-foreground">
-          <Lock className="size-4" /> Lecture seule avec votre rôle.
+          <Lock className="size-4" /> {t("idt.37")}
         </p>
       )}
       {isLoading ? (
@@ -76,7 +74,7 @@ export function NotificationRecipientsPanel() {
             <thead className="border-b text-left text-muted-foreground">
               <tr>
                 <th scope="col" className="px-5 py-2 font-medium">
-                  Alerte
+                  {t("fol.alert")}
                 </th>
                 {RECIPIENT_ROLES.map((r) => (
                   <th key={r} scope="col" className="px-3 py-2 text-center font-medium">

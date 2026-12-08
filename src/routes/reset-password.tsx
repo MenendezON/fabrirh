@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/seo";
+import { trText, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reset-password")({
   head: () =>
@@ -34,6 +35,7 @@ const schema = z
   });
 
 function ResetPasswordPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [status, setStatus] = useState<"checking" | "ready" | "invalid">("checking");
   const isInvite = typeof window !== "undefined" && window.location.hash.includes("type=invite");
@@ -59,7 +61,7 @@ function ResetPasswordPage() {
       );
       return;
     }
-    toast.success("Mot de passe enregistré.");
+    toast.success(t("rst.2"));
     navigate({ to: "/accueil", replace: true });
   }
 
@@ -74,17 +76,15 @@ function ResetPasswordPage() {
 
       {status === "checking" && (
         <p className="mt-8 flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Vérification du lien…
+          <Loader2 className="size-4 animate-spin" /> {t("rst.3")}
         </p>
       )}
 
       {status === "invalid" && (
         <div className="mt-8 space-y-4">
-          <p className="rounded-md border bg-card p-4 text-sm">
-            Ce lien est invalide ou a expiré. Demandez un nouveau lien depuis la page de connexion.
-          </p>
+          <p className="rounded-md border bg-card p-4 text-sm">{t("rst.4")}</p>
           <Button asChild variant="outline" className="w-full">
-            <Link to="/auth">Aller à la connexion</Link>
+            <Link to="/auth">{t("rst.5")}</Link>
           </Button>
         </div>
       )}
@@ -92,7 +92,7 @@ function ResetPasswordPage() {
       {status === "ready" && (
         <form onSubmit={form.handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
           <div className="space-y-2">
-            <Label htmlFor="password">Mot de passe</Label>
+            <Label htmlFor="password">{t("auth.password")}</Label>
             <Input
               id="password"
               type="password"
@@ -100,18 +100,20 @@ function ResetPasswordPage() {
               {...form.register("password")}
             />
             {errors.password && (
-              <p className="text-sm text-destructive">{errors.password.message}</p>
+              <p className="text-sm text-destructive">{trText(errors.password.message ?? "")}</p>
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirm">Confirmation</Label>
+            <Label htmlFor="confirm">{t("rst.6")}</Label>
             <Input
               id="confirm"
               type="password"
               autoComplete="new-password"
               {...form.register("confirm")}
             />
-            {errors.confirm && <p className="text-sm text-destructive">{errors.confirm.message}</p>}
+            {errors.confirm && (
+              <p className="text-sm text-destructive">{trText(errors.confirm.message ?? "")}</p>
+            )}
           </div>
           <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="animate-spin" />}

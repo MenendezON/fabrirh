@@ -74,7 +74,14 @@ function UsersContent() {
   const exportTable: ExportTable | null = users
     ? {
         name: "utilisateurs",
-        headers: [t("usr.colName"), t("usr.colEmail"), t("usr.colRoles"), t("usr.colScope"), t("usr.colAccount"), t("usr.colCreated")],
+        headers: [
+          t("usr.colName"),
+          t("usr.colEmail"),
+          t("usr.colRoles"),
+          t("usr.colScope"),
+          t("usr.colAccount"),
+          t("usr.colCreated"),
+        ],
         rows: users.map((u) => [
           u.fullName || null,
           u.email,
@@ -199,7 +206,9 @@ function UserItem({ user }: { user: AdminUser }) {
           <span className="truncate">{user.fullName || user.email}</span>
           {isMe && <Badge variant="secondary">{t("usr.5")}</Badge>}
           {!active && (
-            <Badge variant="outline">{user.roles.length ? t("usr.disabled") : t("usr.noRole")}</Badge>
+            <Badge variant="outline">
+              {user.roles.length ? t("usr.disabled") : t("usr.noRole")}
+            </Badge>
           )}
         </p>
         <p className="truncate text-sm text-muted-foreground">{user.email}</p>
@@ -475,12 +484,12 @@ function UserDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? t("usr.3") : t("usr.editTitle", { name: user?.fullName || user?.email || "" })}
+            {mode === "create"
+              ? t("usr.3")
+              : t("usr.editTitle", { name: user?.fullName || user?.email || "" })}
           </DialogTitle>
           <DialogDescription>
-            {mode === "create"
-              ? t("usr.descCreate")
-              : t("usr.descEdit")}
+            {mode === "create" ? t("usr.descCreate") : t("usr.descEdit")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -586,27 +595,21 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("usr.2")}</DialogTitle>
-          <DialogDescription>
-            {t("usr.10")}
-          </DialogDescription>
+          <DialogDescription>{t("usr.10")}</DialogDescription>
         </DialogHeader>
         {preview.isLoading && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" /> {t("usr.11")}
           </p>
         )}
-        {preview.error && (
-          <p className="text-sm text-destructive">{t("usr.12")}</p>
-        )}
+        {preview.error && <p className="text-sm text-destructive">{t("usr.12")}</p>}
         {p && !r && (
           <ul className="space-y-1 text-sm">
-            <li>
-              {t("usr.willInvite", { n: p.eligible })}
-            </li>
-            <li className="text-muted-foreground">{t("usr.alreadyLinked", { n: p.alreadyLinked })}</li>
+            <li>{t("usr.willInvite", { n: p.eligible })}</li>
             <li className="text-muted-foreground">
-              {t("usr.noValidEmail", { n: p.noEmail })}
+              {t("usr.alreadyLinked", { n: p.alreadyLinked })}
             </li>
+            <li className="text-muted-foreground">{t("usr.noValidEmail", { n: p.noEmail })}</li>
           </ul>
         )}
         {r && (
@@ -615,11 +618,7 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
               {t("usr.invitationsSent", { n: r.invited })}
               {r.linked > 0 && t("usr.linkedExisting", { n: r.linked })}.
             </p>
-            {r.stoppedEarly && (
-              <p className="text-destructive">
-                {t("usr.13")}
-              </p>
-            )}
+            {r.stoppedEarly && <p className="text-destructive">{t("usr.13")}</p>}
             {r.failed.length > 0 && (
               <ul className="list-disc pl-5 text-destructive">
                 {r.failed.slice(0, 10).map((f) => (
@@ -640,7 +639,8 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
               disabled={!p || p.eligible === 0 || send.isPending}
               onClick={() => send.mutate()}
             >
-              {send.isPending && <Loader2 className="animate-spin" />} {t("usr.send", { n: p?.eligible ?? 0 })}
+              {send.isPending && <Loader2 className="animate-spin" />}{" "}
+              {t("usr.send", { n: p?.eligible ?? 0 })}
             </Button>
           )}
         </DialogFooter>

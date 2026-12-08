@@ -38,6 +38,7 @@ import { logError, userMessage } from "@/lib/log";
 import { sitesQuery } from "@/lib/referentials";
 import { settingsQuery } from "@/lib/settings";
 import { useCurrentUser } from "@/lib/roles";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/api-cles")({
   head: () => ({
@@ -49,21 +50,21 @@ export const Route = createFileRoute("/_authenticated/api-cles")({
 const STATUS_LABEL = { active: "Active", expired: "Expirée", revoked: "Révoquée" } as const;
 
 function Page() {
+  const { t } = useI18n();
   const { data: user, isLoading } = useCurrentUser();
   if (isLoading) return <LoadingState />;
   if (user?.role !== "admin_it")
     return (
       <div className="mx-auto max-w-md rounded-lg border bg-card p-8 text-center">
-        <h1 className="text-xl font-bold">Accès réservé</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          La gestion de l'API est réservée à l'administrateur IT.
-        </p>
+        <h1 className="text-xl font-bold">{t("auth.eyebrow")}</h1>
+        <p className="mt-3 text-sm text-muted-foreground">{t("ak.1")}</p>
       </div>
     );
   return <ApiAdmin />;
 }
 
 function ApiAdmin() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const list = useServerFn(listApiClients);
   const calls = useServerFn(listApiCalls);
@@ -77,7 +78,7 @@ function ApiAdmin() {
   const revokeMut = useMutation({
     mutationFn: (id: string) => revoke({ data: { id } }),
     onSuccess: () => {
-      toast.success("Clé révoquée.");
+      toast.success(t("ak.2"));
       void qc.invalidateQueries({ queryKey: ["api"] });
     },
     onError: (e) => {
@@ -90,36 +91,33 @@ function ApiAdmin() {
   return (
     <>
       <PageHeader
-        eyebrow="Administration"
-        title="API et clés d'accès"
-        description="Donnez à la paie, au pointage ou à une autre application un accès en lecture seule, limité à un niveau de données."
+        eyebrow={t("nav.group.admin")}
+        title={t("ak.3")}
+        description={t("ak.4")}
         actions={
           <Button onClick={() => setCreating(true)}>
-            <Plus /> Nouvelle clé
+            <Plus /> {t("ak.5")}
           </Button>
         }
       />
 
       <section className="mb-6 rounded-lg border bg-card p-5 text-sm">
-        <h2 className="font-semibold">Utilisation</h2>
+        <h2 className="font-semibold">{t("ak.6")}</h2>
         <p className="mt-2 text-muted-foreground">
-          Adresse de base : <code>{base}/api/v1</code> — ressources : <code>/employees</code>,{" "}
-          <code>/employees/&#123;matricule&#125;</code>, <code>/contracts</code> (niveau 2 et plus).
-          Documentation complète : <code>docs/api.md</code>.
+          {t("ak.7")} <code>{base}/api/v1</code> {t("ak.8")} <code>/employees</code>,{" "}
+          <code>/employees/&#123;matricule&#125;</code>, <code>/contracts</code> {t("ak.9")}{" "}
+          <code>docs/api.md</code>.
         </p>
         <pre className="mt-3 overflow-x-auto rounded bg-muted p-3 text-xs">{`curl -H "Authorization: Bearer fms_xxxxxxxx_…" "${base}/api/v1/employees?presence=actifs&per_page=100"`}</pre>
       </section>
 
-      <section aria-label="Clés" className="rounded-lg border bg-card">
+      <section aria-label={t("ak.10")} className="rounded-lg border bg-card">
         {clients.isLoading ? (
           <LoadingState />
         ) : clients.error ? (
           <ErrorState error={clients.error} onRetry={() => clients.refetch()} />
         ) : !clients.data?.length ? (
-          <EmptyState
-            title="Aucune clé d'API"
-            hint="Créez une clé par application (paie, pointage…)."
-          />
+          <EmptyState title={t("ak.11")} hint={t("ak.12")} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -172,7 +170,7 @@ function ApiAdmin() {
                               ) && revokeMut.mutate(c.id)
                             }
                           >
-                            Révoquer
+                            {t("ak.13")}
                           </Button>
                         )}
                       </td>
@@ -185,14 +183,14 @@ function ApiAdmin() {
         )}
       </section>
 
-      <section aria-label="Journal des appels" className="mt-6 rounded-lg border bg-card">
-        <h2 className="border-b px-4 py-3 font-semibold">100 derniers appels</h2>
+      <section aria-label={t("ak.14")} className="mt-6 rounded-lg border bg-card">
+        <h2 className="border-b px-4 py-3 font-semibold">{t("ak.15")}</h2>
         {log.isLoading ? (
           <LoadingState />
         ) : log.error ? (
           <ErrorState error={log.error} onRetry={() => log.refetch()} />
         ) : !log.data?.length ? (
-          <EmptyState title="Aucun appel pour le moment" />
+          <EmptyState title={t("ak.16")} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -250,10 +248,10 @@ function ApiAdmin() {
             <Button
               variant="outline"
               size="icon"
-              aria-label="Copier la clé"
+              aria-label={t("ak.17")}
               onClick={() =>
                 shown &&
-                navigator.clipboard.writeText(shown.key).then(() => toast.success("Clé copiée."))
+                navigator.clipboard.writeText(shown.key).then(() => toast.success(t("ak.18")))
               }
             >
               <Copy />
@@ -274,6 +272,7 @@ function CreateDialog({
   onOpenChange: (o: boolean) => void;
   onCreated: (name: string, key: string) => void;
 }) {
+  const { t } = useI18n();
   const create = useServerFn(createApiClient);
   const sites = useQuery({ ...sitesQuery, enabled: open });
   const [name, setName] = useState("");
@@ -315,8 +314,8 @@ function CreateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nouvelle clé d'API</DialogTitle>
-          <DialogDescription>Une clé par application. Lecture seule.</DialogDescription>
+          <DialogTitle>{t("ak.19")}</DialogTitle>
+          <DialogDescription>{t("ak.20")}</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-3"
@@ -325,24 +324,24 @@ function CreateDialog({
             mut.mutate();
           }}
         >
-          <FormRow label="Application">
+          <FormRow label={t("ak.21")}>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Paie, Pointage…"
+              placeholder={t("ak.22")}
               required
               minLength={2}
               maxLength={80}
             />
           </FormRow>
-          <FormRow label="Description (facultatif)">
+          <FormRow label={t("doc.16")}>
             <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               maxLength={300}
             />
           </FormRow>
-          <FormRow label="Niveau d'accès">
+          <FormRow label={t("ak.23")}>
             <SelectInput
               value={level}
               onChange={(v) => setLevel(v as ApiLevel)}
@@ -352,21 +351,21 @@ function CreateDialog({
           <p className="text-xs text-muted-foreground">
             {LEVEL_INFO[level].description} Exemple : {LEVEL_INFO[level].example}.
           </p>
-          <FormRow label="Limiter à un site (facultatif)">
+          <FormRow label={t("ak.24")}>
             <SelectInput
               value={siteId}
               onChange={setSiteId}
-              emptyLabel="Tous les sites"
+              emptyLabel={t("emp.allSites")}
               options={(sites.data ?? [])
                 .filter((s) => !s.archived_at)
                 .map((s) => ({ value: s.id, label: s.name }))}
             />
           </FormRow>
-          <FormRow label="Expire le (facultatif)">
+          <FormRow label={t("ak.25")}>
             <Input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
           </FormRow>
           <Button type="submit" disabled={mut.isPending || name.trim().length < 2 || !!expiryError}>
-            <KeyRound /> Créer la clé
+            <KeyRound /> {t("ak.26")}
           </Button>
         </form>
       </DialogContent>

@@ -169,8 +169,6 @@ function tally(labels: Array<string | null>, empty: string): Slice[] {
     .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, "fr"));
 }
 
-
-
 export function periodKey(iso: string, kind: PeriodKind): string {
   return kind === "mois" ? iso.slice(0, 7) : iso.slice(0, 4);
 }
@@ -271,7 +269,9 @@ export function buildDashboard(
       tr("dsh.noContract"),
     ),
     byGender: tally(
-      active.map((p) => (p.gender === "F" ? tr("dsh.women") : p.gender === "M" ? tr("dsh.men") : null)),
+      active.map((p) =>
+        p.gender === "F" ? tr("dsh.women") : p.gender === "M" ? tr("dsh.men") : null,
+      ),
       tr("dsh.unspecified"),
     ),
     bySite: tally(

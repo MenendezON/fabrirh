@@ -11,23 +11,22 @@ import { formatDateTime } from "@/lib/format";
 import { dbErrorMessage } from "@/lib/referentials";
 import { SETTING_BOUNDS, settingsQuery, type Setting } from "@/lib/settings";
 import { Loading, useRefRights } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 export function BusinessSettingsPanel() {
+  const { t } = useI18n();
   const { data: settings, isLoading } = useQuery(settingsQuery);
   const { canEdit } = useRefRights();
 
   return (
     <section className="rounded-lg border bg-card">
       <header className="border-b px-5 py-4">
-        <h2 className="text-lg font-bold">Paramètres métier</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Ces valeurs alimentent les calculs de l'application. Toute modification est tracée dans
-          l'historique.
-        </p>
+        <h2 className="text-lg font-bold">{t("bsp.1")}</h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t("bsp.2")}</p>
       </header>
       {!canEdit && (
         <p className="flex items-center gap-2 border-b bg-muted px-5 py-2.5 text-sm text-muted-foreground">
-          <Lock className="size-4" /> Lecture seule avec votre rôle.
+          <Lock className="size-4" /> {t("idt.37")}
         </p>
       )}
       {isLoading ? (

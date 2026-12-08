@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { LegalFooter } from "@/components/legal-layout";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/seo";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -35,19 +37,16 @@ function Index() {
       </header>
       <main id="contenu" className="flex flex-1 items-center px-6 pb-16 sm:px-12">
         <div className="max-w-2xl">
-          <p className="eyebrow text-sidebar-muted">Outil interne · ressources humaines</p>
+          <p className="eyebrow text-sidebar-muted">{t("ix.1")}</p>
           <h1 className="mt-5 text-4xl font-extrabold leading-[1.02] sm:text-6xl">
-            Le suivi du personnel,
+            {t("ix.2")}
             <br />
-            sans le classeur.
+            {t("ix.3")}
           </h1>
-          <p className="mt-6 max-w-lg text-lg text-sidebar-muted">
-            Sébikotane, Sindia et Dakar réunis dans un seul outil, accessible depuis le bureau ou le
-            téléphone.
-          </p>
+          <p className="mt-6 max-w-lg text-lg text-sidebar-muted">{t("ix.4")}</p>
           <Button asChild variant="signal" size="lg" className="mt-10">
             <Link to="/auth">
-              Se connecter <ArrowRight />
+              {t("auth.signIn")} <ArrowRight />
             </Link>
           </Button>
         </div>

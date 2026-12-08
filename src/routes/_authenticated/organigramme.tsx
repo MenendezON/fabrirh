@@ -43,7 +43,11 @@ function OrgChartPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader eyebrow={t("nav.group.people")} title={t("nav.orgChart")} description={t("org.desc")} />
+      <PageHeader
+        eyebrow={t("nav.group.people")}
+        title={t("nav.orgChart")}
+        description={t("org.desc")}
+      />
       <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="w-full sm:max-w-xs">
           <FormRow label={t("emp.site")}>
@@ -70,9 +74,7 @@ function OrgChartPage() {
         <p className="py-12 text-center text-destructive">{t("org.1")}</p>
       ) : chart.total === 0 ? (
         <p className="rounded-lg border bg-card px-5 py-12 text-center text-muted-foreground">
-          {site
-            ? t("org.noneSite")
-            : t("org.noneScope")}
+          {site ? t("org.noneSite") : t("org.noneScope")}
         </p>
       ) : (
         <div className="space-y-3">

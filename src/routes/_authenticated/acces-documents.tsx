@@ -13,13 +13,17 @@ import { fullName } from "@/lib/employees";
 import { formatDateTime } from "@/lib/format";
 import type { ExportTable } from "@/lib/table-export";
 import { documentTypesQuery } from "@/lib/referentials";
+import { useI18n, trText, translated } from "@/lib/i18n";
 
 const DESCRIPTION =
   "Qui a consulté ou téléchargé quel document, et quand. Chaque ouverture est enregistrée avant la remise du fichier.";
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const ACTIONS: Record<string, string> = { view: "Consultation", download: "Téléchargement" };
+const ACTIONS: Record<string, string> = translated({
+  view: "Consultation",
+  download: "Téléchargement",
+});
 
 type Search = { page?: number; user?: string; action?: string; from?: string; to?: string };
 
@@ -55,6 +59,7 @@ export const Route = createFileRoute("/_authenticated/acces-documents")({
 });
 
 function AccessLogContent() {
+  const { t } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const page = search.page ?? 1;
@@ -123,13 +128,21 @@ function AccessLogContent() {
 
   const exportTable: ExportTable = {
     name: "acces-aux-documents",
-    headers: ["Date", "Utilisateur", "Action", "Type de document", "Fichier", "Version", "Employé"],
+    headers: [
+      "Date",
+      "Utilisateur",
+      "Action",
+      "Type de document",
+      "Fichier",
+      "Version",
+      "Employé",
+    ].map(trText),
     rows: rows.map((r) => [
       formatDateTime(r.at),
-      names.get(r.user_id) ?? "Utilisateur inconnu",
+      names.get(r.user_id) ?? trText("Utilisateur inconnu"),
       ACTIONS[r.action] ?? r.action,
       r.documents
-        ? (types.find((t) => t.id === r.documents?.document_type_id)?.name ?? "Document")
+        ? (types.find((t) => t.id === r.documents?.document_type_id)?.name ?? trText("Document"))
         : "Document non accessible",
       r.documents?.file_name ?? null,
       r.documents?.version ?? null,
@@ -140,18 +153,18 @@ function AccessLogContent() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        eyebrow="Traçabilité"
-        title="Accès aux documents"
-        description={DESCRIPTION}
+        eyebrow={t("jrn.1")}
+        title={t("nav.documentAccess")}
+        description={trText(DESCRIPTION)}
         actions={<ExportButtons table={exportTable} pageOnly />}
       />
       <div className="mb-6 grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
         <UserFilter value={search.user ?? ""} users={users} onChange={(v) => set({ user: v })} />
-        <FormRow label="Action">
+        <FormRow label={t("lbl.33")}>
           <SelectInput
             value={search.action ?? ""}
             onChange={(v) => set({ action: v })}
-            emptyLabel="Toutes les actions"
+            emptyLabel={t("jrn.4")}
             options={Object.entries(ACTIONS).map(([value, label]) => ({ value, label }))}
           />
         </FormRow>
@@ -160,17 +173,17 @@ function AccessLogContent() {
 
       {isLoading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Chargement…
+          <Loader2 className="size-4 animate-spin" /> {t("shell.loading")}
         </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          Impossible de charger le journal des accès.
+          {t("acd.1")}
         </p>
       )}
       {data && rows.length === 0 && (
         <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
-          Aucun accès pour ces filtres.
+          {t("acd.2")}
         </p>
       )}
       {rows.length > 0 && (
@@ -178,7 +191,7 @@ function AccessLogContent() {
           <table className="w-full text-sm">
             <thead className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                {["Date", "Utilisateur", "Action", "Document", "Employé"].map((h) => (
+                {["Date", "Utilisateur", "Action", "Document", "Employé"].map(trText).map((h) => (
                   <th key={h} scope="col" className="px-4 py-3 font-medium">
                     {h}
                   </th>
@@ -189,7 +202,9 @@ function AccessLogContent() {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-3 font-mono text-xs">{formatDateTime(r.at)}</td>
-                  <td className="px-4 py-3">{names.get(r.user_id) ?? "Utilisateur inconnu"}</td>
+                  <td className="px-4 py-3">
+                    {names.get(r.user_id) ?? trText("Utilisateur inconnu")}
+                  </td>
                   <td className="px-4 py-3">
                     <Badge variant={r.action === "download" ? "secondary" : "outline"}>
                       {ACTIONS[r.action] ?? r.action}
@@ -207,7 +222,7 @@ function AccessLogContent() {
                         </span>
                       </>
                     ) : (
-                      <span className="text-muted-foreground">Document non accessible</span>
+                      <span className="text-muted-foreground">{t("acd.3")}</span>
                     )}
                   </td>
                   <td className="px-4 py-3">

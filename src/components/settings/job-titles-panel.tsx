@@ -32,8 +32,10 @@ import {
   useRefRights,
   useUsage,
 } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 export function JobTitlesPanel() {
+  const { t } = useI18n();
   const { data: titles = [], isLoading } = useQuery(jobTitlesQuery);
   const { data: aliases = [] } = useQuery(aliasesQuery);
   const rights = useRefRights();
@@ -54,8 +56,8 @@ export function JobTitlesPanel() {
 
   return (
     <Panel
-      title="Postes et alias"
-      description="Un alias est une autre appellation du même poste (utile à l'import de données existantes)."
+      title={t("jtp.1")}
+      description={t("jtp.2")}
       count={rows.length}
       showArchived={showArchived}
       onShowArchived={setShowArchived}
@@ -65,16 +67,16 @@ export function JobTitlesPanel() {
       {isLoading ? (
         <Loading />
       ) : rows.length === 0 ? (
-        <EmptyRow>Aucun poste.</EmptyRow>
+        <EmptyRow>{t("jtp.3")}</EmptyRow>
       ) : (
         <ul className="divide-y">
-          {rows.map((t) => {
-            const list = activeAliases(t.id);
+          {rows.map((jt) => {
+            const list = activeAliases(jt.id);
             return (
-              <RowShell key={t.id} muted={!!t.archived_at}>
+              <RowShell key={jt.id} muted={!!jt.archived_at}>
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2 font-medium">
-                    {t.name} {t.archived_at && <ArchivedBadge />}
+                    {jt.name} {jt.archived_at && <ArchivedBadge />}
                   </span>
                   {list.length > 0 && (
                     <span className="mt-1 flex flex-wrap gap-1.5">
@@ -87,23 +89,23 @@ export function JobTitlesPanel() {
                   )}
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
-                  {!t.archived_at && (
-                    <Button variant="ghost" size="sm" onClick={() => setAliasFor(t.id)}>
-                      <Tags /> Alias
+                  {!jt.archived_at && (
+                    <Button variant="ghost" size="sm" onClick={() => setAliasFor(jt.id)}>
+                      <Tags /> {t("lbl.19")}
                     </Button>
                   )}
-                  {rights.canEdit && !t.archived_at && (
-                    <Button variant="ghost" size="sm" onClick={() => open(t)}>
-                      <Pencil /> Modifier
+                  {rights.canEdit && !jt.archived_at && (
+                    <Button variant="ghost" size="sm" onClick={() => open(jt)}>
+                      <Pencil /> {t("common.edit")}
                     </Button>
                   )}
                   {rights.canArchive && (
                     <ArchiveControl
-                      archived={!!t.archived_at}
-                      itemName={t.name}
-                      usage={usage.get(t.id)}
+                      archived={!!jt.archived_at}
+                      itemName={jt.name}
+                      usage={usage.get(jt.id)}
                       pending={setArchived.isPending}
-                      onChange={(archived) => setArchived.mutate({ id: t.id, archived })}
+                      onChange={(archived) => setArchived.mutate({ id: jt.id, archived })}
                     />
                   )}
                 </span>
@@ -129,7 +131,7 @@ export function JobTitlesPanel() {
         }
       >
         <Field
-          label="Intitulé"
+          label={t("jtp.4")}
           hint={
             editing !== "new"
               ? "Le renommage s'applique à tous les dossiers rattachés à ce poste."
@@ -139,7 +141,7 @@ export function JobTitlesPanel() {
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex. Soudeur"
+            placeholder={t("jtp.5")}
             autoFocus
           />
         </Field>
@@ -162,6 +164,7 @@ function AliasesDialog({
   aliases: JobTitleAlias[];
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const rights = useRefRights();
   const { save, setArchived } = useRefMutations("job_title_aliases", "Alias");
   const [alias, setAlias] = useState("");
@@ -171,10 +174,7 @@ function AliasesDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Alias — {title?.name}</DialogTitle>
-          <DialogDescription>
-            Un alias est unique parmi les alias actifs, quel que soit le poste, sans distinction de
-            casse.
-          </DialogDescription>
+          <DialogDescription>{t("jtp.6")}</DialogDescription>
         </DialogHeader>
         {rights.canCreate && (
           <form
@@ -191,16 +191,16 @@ function AliasesDialog({
             <Input
               value={alias}
               onChange={(e) => setAlias(e.target.value)}
-              placeholder="Nouvel alias"
-              aria-label="Nouvel alias"
+              placeholder={t("jtp.7")}
+              aria-label={t("jtp.7")}
             />
             <Button type="submit" disabled={!normalize(alias) || save.isPending}>
-              Ajouter
+              {t("common.add")}
             </Button>
           </form>
         )}
         {aliases.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun alias.</p>
+          <p className="text-sm text-muted-foreground">{t("jtp.8")}</p>
         ) : (
           <ul className="divide-y rounded-md border">
             {aliases.map((a) => (

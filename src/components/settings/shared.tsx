@@ -33,6 +33,7 @@ import {
   describeUsage,
   type Usage,
 } from "@/lib/referentials";
+import { useI18n } from "@/lib/i18n";
 
 export type RefTable =
   | "sites"
@@ -144,6 +145,7 @@ export function Panel({
   addLabel?: string;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <section className="rounded-lg border bg-card">
       <header className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -157,7 +159,7 @@ export function Panel({
         <div className="flex items-center gap-4">
           <Label className="flex items-center gap-2 text-sm font-normal text-muted-foreground">
             <Switch checked={showArchived} onCheckedChange={onShowArchived} />
-            Archivés
+            {t("shr.1")}
           </Label>
           {onAdd && (
             <Button size="sm" onClick={onAdd}>
@@ -176,9 +178,10 @@ export function EmptyRow({ children }: { children: ReactNode }) {
 }
 
 export function ArchivedBadge() {
+  const { t } = useI18n();
   return (
     <Badge variant="outline" className="text-muted-foreground">
-      Archivé
+      {t("emp.statusArchived")}
     </Badge>
   );
 }
@@ -202,12 +205,13 @@ export function ArchiveControl({
   pending: boolean;
   onChange: (archived: boolean) => void;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   if (archived) {
     return (
       <Button variant="ghost" size="sm" disabled={pending} onClick={() => onChange(false)}>
-        <RotateCcw /> Restaurer
+        <RotateCcw /> {t("common.restore")}
       </Button>
     );
   }
@@ -220,7 +224,7 @@ export function ArchiveControl({
         title={blockedReason}
         onClick={() => setOpen(true)}
       >
-        <Archive /> Archiver
+        <Archive /> {t("common.archive")}
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
@@ -233,14 +237,14 @@ export function ArchiveControl({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 onChange(true);
                 setOpen(false);
               }}
             >
-              Archiver
+              {t("common.archive")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -266,6 +270,7 @@ export function FormDialog({
   onSubmit: () => void;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -282,7 +287,7 @@ export function FormDialog({
           {children}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={submitDisabled || pending}>
               {pending && <Loader2 className="animate-spin" />}
@@ -314,9 +319,10 @@ export function Field({
 }
 
 export function Loading() {
+  const { t } = useI18n();
   return (
     <div className="flex justify-center px-5 py-10 text-muted-foreground">
-      <Loader2 className="animate-spin" aria-label="Chargement" />
+      <Loader2 className="animate-spin" aria-label={t("shr.2")} />
     </div>
   );
 }

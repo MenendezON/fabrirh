@@ -77,9 +77,7 @@ function RequestsPage() {
   });
 
   if (!canReview) {
-    return (
-      <p className="py-12 text-center text-muted-foreground">{t("dco.1")}</p>
-    );
+    return <p className="py-12 text-center text-muted-foreground">{t("dco.1")}</p>;
   }
 
   const pending = (data ?? []).filter((r) => r.status === "pending");
@@ -87,10 +85,7 @@ function RequestsPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader
-        title={t("nav.contactRequests")}
-        description={t("dco.2")}
-      />
+      <PageHeader title={t("nav.contactRequests")} description={t("dco.2")} />
       {isLoading && <p className="text-muted-foreground">{t("shell.loading")}</p>}
       {error && <p className="text-destructive">{t("dco.3")}</p>}
 
@@ -109,7 +104,9 @@ function RequestsPage() {
                 params={{ employeeId: r.employee_id }}
                 className="font-semibold hover:underline"
               >
-                {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : t("dco.employee")}
+                {r.employees
+                  ? `${r.employees.first_names} ${r.employees.last_name}`
+                  : t("dco.employee")}
               </Link>
               <span className="text-xs text-muted-foreground">{formatDate(r.created_at)}</span>
             </div>
@@ -162,7 +159,9 @@ function RequestsPage() {
                 className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
               >
                 <span>
-                  {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : t("dco.employee")}{" "}
+                  {r.employees
+                    ? `${r.employees.first_names} ${r.employees.last_name}`
+                    : t("dco.employee")}{" "}
                   · <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
                 </span>
                 <Badge variant="outline">{REQUEST_STATUS_LABELS[r.status] ?? r.status}</Badge>

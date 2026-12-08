@@ -176,11 +176,7 @@ function DashboardPage() {
           {canSalary && <SalaryPanel data={data} canExport={canExport} />}
           <div className="grid gap-6 lg:grid-cols-2">
             <DistributionChart title={t("dsh.6")} slices={data.byStatus} canExport={canExport} />
-            <DistributionChart
-              title={t("dsh.7")}
-              slices={data.byContract}
-              canExport={canExport}
-            />
+            <DistributionChart title={t("dsh.7")} slices={data.byContract} canExport={canExport} />
             <DistributionChart title={t("dsh.8")} slices={data.byGender} canExport={canExport} />
             <DistributionChart title={t("dsh.9")} slices={data.bySite} canExport={canExport} />
             <DistributionChart
@@ -252,9 +248,7 @@ function KpiGrid({ data, canSalary }: { data: Dashboard; canSalary: boolean }) {
           ) || "—"
         }
       />
-      {!canSalary && (
-        <Tile label={t("dsh.16")} value={t("dsh.notVisible")} hint={t("dsh.17")} />
-      )}
+      {!canSalary && <Tile label={t("dsh.16")} value={t("dsh.notVisible")} hint={t("dsh.17")} />}
     </section>
   );
 }
@@ -277,11 +271,7 @@ function SalaryPanel({ data, canExport }: { data: Dashboard; canExport: boolean 
   };
   return (
     <section aria-label={t("dsh.16")} className="rounded-lg border bg-card">
-      <PanelHeader
-        title={t("dsh.18")}
-        table={table}
-        canExport={canExport && !!s}
-      />
+      <PanelHeader title={t("dsh.18")} table={table} canExport={canExport && !!s} />
       {s ? (
         <div className="grid grid-cols-2 divide-x divide-y sm:grid-cols-4 sm:divide-y-0">
           <Stat label={t("dsh.19")} value={formatFCFA(s.mean)} />
@@ -290,9 +280,7 @@ function SalaryPanel({ data, canExport }: { data: Dashboard; canExport: boolean 
           <Stat label={t("dsh.22")} value={formatFCFA(s.max)} />
         </div>
       ) : (
-        <p className="px-5 py-6 text-sm text-muted-foreground">
-          {t("dsh.23")}
-        </p>
+        <p className="px-5 py-6 text-sm text-muted-foreground">{t("dsh.23")}</p>
       )}
     </section>
   );
@@ -426,7 +414,10 @@ function DistributionChart({
           </ResponsiveContainer>
         </div>
       )}
-      <DataTable headers={[t("dsh.category"), t("dsh.headcount")]} rows={slices.map((s) => [s.label, s.value])} />
+      <DataTable
+        headers={[t("dsh.category"), t("dsh.headcount")]}
+        rows={slices.map((s) => [s.label, s.value])}
+      />
     </section>
   );
 }
@@ -471,7 +462,13 @@ function FlowsChart({
               radius={[4, 4, 0, 0]}
               maxBarSize={18}
             />
-            <Bar dataKey="exits" name={t("dsh.exits")} fill={RED} radius={[4, 4, 0, 0]} maxBarSize={18} />
+            <Bar
+              dataKey="exits"
+              name={t("dsh.exits")}
+              fill={RED}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={18}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

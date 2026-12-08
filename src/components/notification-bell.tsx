@@ -29,11 +29,7 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={
-            unread > 0
-              ? tn("nbl.unread", unread)
-              : t("nbl.1")
-          }
+          aria-label={unread > 0 ? tn("nbl.unread", unread) : t("nbl.1")}
           className={`relative rounded-md p-2 ${inverted ? "hover:bg-sidebar-accent" : "hover:bg-muted"}`}
         >
           <Bell className="size-5" />
@@ -60,9 +56,7 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
           </Button>
         </div>
         {isError ? (
-          <p className="px-4 py-6 text-sm text-destructive">
-            {t("nbl.3")}
-          </p>
+          <p className="px-4 py-6 text-sm text-destructive">{t("nbl.3")}</p>
         ) : rows.length === 0 ? (
           <p className="px-4 py-6 text-sm text-muted-foreground">{t("nbl.4")}</p>
         ) : (

@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { MarkdownLite } from "@/lib/markdown-lite";
 import guide from "../../../docs/guide-utilisation.md?raw";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/aide")({
   head: () => ({
@@ -16,15 +17,16 @@ export const Route = createFileRoute("/_authenticated/aide")({
 });
 
 function GuidePage() {
+  const { t } = useI18n();
   return (
     <>
       <PageHeader
-        eyebrow="Aide"
-        title="Guide d'utilisation"
-        description="Accessible à tous les utilisateurs connectés."
+        eyebrow={t("nav.group.help")}
+        title={t("nav.guide")}
+        description={t("ai.1")}
         actions={
           <Button variant="outline" onClick={() => window.print()}>
-            Imprimer
+            {t("ai.2")}
           </Button>
         }
       />

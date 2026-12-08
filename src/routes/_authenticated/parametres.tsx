@@ -13,6 +13,7 @@ import { SitesPanel } from "@/components/settings/sites-panel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePermissions } from "@/lib/permissions";
 import type { AppRole } from "@/lib/roles";
+import { useI18n, trText } from "@/lib/i18n";
 
 const SETTINGS_ROLES: AppRole[] = ["admin_it", "drh"];
 
@@ -37,7 +38,7 @@ function SettingsPage() {
   return (
     <RequireRole
       roles={SETTINGS_ROLES}
-      message="Cette page est réservée à l'administrateur IT et au DRH."
+      message={trText("Cette page est réservée à l'administrateur IT et au DRH.")}
     >
       <SettingsContent />
     </RequireRole>
@@ -45,22 +46,29 @@ function SettingsPage() {
 }
 
 function SettingsContent() {
+  const { t } = useI18n();
   const { can } = usePermissions();
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader eyebrow="Référentiels" title="Paramètres RH" description={DESCRIPTION} />
+      <PageHeader
+        eyebrow={t("parametres.1")}
+        title={t("nav.hrSettings")}
+        description={trText(DESCRIPTION)}
+      />
       <Tabs defaultValue="sites">
         <TabsList className="mb-6 h-auto flex-wrap justify-start">
-          <TabsTrigger value="sites">Sites</TabsTrigger>
-          <TabsTrigger value="organisation">Organisation</TabsTrigger>
-          <TabsTrigger value="postes">Postes</TabsTrigger>
-          <TabsTrigger value="categories">Catégories</TabsTrigger>
-          <TabsTrigger value="motifs">Motifs de sortie</TabsTrigger>
-          <TabsTrigger value="documents">Documents</TabsTrigger>
-          <TabsTrigger value="regles">Règles métier</TabsTrigger>
-          <TabsTrigger value="alertes">Alertes</TabsTrigger>
-          {can("audit", "view") && <TabsTrigger value="historique">Historique</TabsTrigger>}
+          <TabsTrigger value="sites">{t("parametres.2")}</TabsTrigger>
+          <TabsTrigger value="organisation">{t("parametres.3")}</TabsTrigger>
+          <TabsTrigger value="postes">{t("parametres.4")}</TabsTrigger>
+          <TabsTrigger value="categories">{t("parametres.5")}</TabsTrigger>
+          <TabsTrigger value="motifs">{t("parametres.6")}</TabsTrigger>
+          <TabsTrigger value="documents">{t("fiche.tab.documents")}</TabsTrigger>
+          <TabsTrigger value="regles">{t("parametres.7")}</TabsTrigger>
+          <TabsTrigger value="alertes">{t("parametres.8")}</TabsTrigger>
+          {can("audit", "view") && (
+            <TabsTrigger value="historique">{t("fiche.tab.history")}</TabsTrigger>
+          )}
         </TabsList>
         <TabsContent value="sites">
           <SitesPanel />

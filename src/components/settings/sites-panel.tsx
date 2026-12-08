@@ -17,8 +17,10 @@ import {
   useRefMutations,
   useRefRights,
 } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 export function SitesPanel() {
+  const { t } = useI18n();
   const { data, isLoading } = useQuery(sitesQuery);
   const rights = useRefRights();
   const { save, setArchived } = useRefMutations("sites", "Site");
@@ -34,8 +36,8 @@ export function SitesPanel() {
 
   return (
     <Panel
-      title="Sites"
-      description="Lieux de travail rattachables aux employés."
+      title={t("parametres.2")}
+      description={t("sit.1")}
       count={rows.length}
       showArchived={showArchived}
       onShowArchived={setShowArchived}
@@ -45,7 +47,7 @@ export function SitesPanel() {
       {isLoading ? (
         <Loading />
       ) : rows.length === 0 ? (
-        <EmptyRow>Aucun site.</EmptyRow>
+        <EmptyRow>{t("sit.2")}</EmptyRow>
       ) : (
         <ul className="divide-y">
           {rows.map((s) => (
@@ -56,7 +58,7 @@ export function SitesPanel() {
               <span className="flex items-center gap-1">
                 {rights.canEdit && !s.archived_at && (
                   <Button variant="ghost" size="sm" onClick={() => open(s)}>
-                    <Pencil /> Modifier
+                    <Pencil /> {t("common.edit")}
                   </Button>
                 )}
                 {rights.canArchive && (
@@ -88,11 +90,11 @@ export function SitesPanel() {
           )
         }
       >
-        <Field label="Nom du site">
+        <Field label={t("sit.3")}>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex. Sébikotane"
+            placeholder={t("sit.4")}
             autoFocus
           />
         </Field>

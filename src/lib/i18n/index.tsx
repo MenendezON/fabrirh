@@ -166,3 +166,12 @@ export function trText(text: string | undefined): string {
   }
   return text;
 }
+
+/** Table de libellés français dont chaque valeur est traduite à la lecture (voir `trText`). */
+export function translated<T extends Record<string, string>>(table: T): T {
+  const out = {} as Record<string, string>;
+  for (const k of Object.keys(table)) {
+    Object.defineProperty(out, k, { enumerable: true, get: () => trText(table[k]) });
+  }
+  return out as T;
+}

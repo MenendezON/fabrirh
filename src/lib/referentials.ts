@@ -1,4 +1,4 @@
-import { labelMap, tr } from "@/lib/i18n";
+import { labelMap, tr, translated } from "@/lib/i18n";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -254,7 +254,7 @@ export const REFERENTIAL_TABLES = [
   "settings",
 ] as const;
 
-export const TABLE_LABELS: Record<string, string> = {
+export const TABLE_LABELS: Record<string, string> = translated({
   sites: "Site",
   org_units: "Unité organisationnelle",
   job_titles: "Poste",
@@ -263,9 +263,9 @@ export const TABLE_LABELS: Record<string, string> = {
   exit_reasons: "Motif de sortie",
   document_types: "Type de document",
   settings: "Paramètre métier",
-};
+});
 
-export const FIELD_LABELS: Record<string, string> = {
+export const FIELD_LABELS: Record<string, string> = translated({
   name: "Nom",
   code: "Code",
   alias: "Alias",
@@ -279,7 +279,7 @@ export const FIELD_LABELS: Record<string, string> = {
   sort_order: "Ordre",
   archived_at: "Archivage",
   value: "Valeur",
-};
+});
 
 // ---------- Lecture du journal ----------
 
@@ -306,15 +306,15 @@ export function recordLabel(data: unknown): string {
 
 function formatAuditValue(v: unknown): string {
   if (v === null || v === undefined || v === "") return "—";
-  if (typeof v === "boolean") return v ? "Oui" : "Non";
+  if (typeof v === "boolean") return v ? tr("common.yes") : tr("common.no");
   return String(v);
 }
 
 /** Phrases lisibles décrivant une entrée du journal (création, archivage, modifications de champs). */
 export function summarizeChange(e: AuditEntry): string[] {
   const subject = recordLabel(e.new_data) || recordLabel(e.old_data);
-  if (e.action === "INSERT") return [`Création de « ${subject} »`];
-  if (e.action === "DELETE") return [`Suppression de « ${subject} »`];
+  if (e.action === "INSERT") return [tr("aud.rCreated", { s: subject })];
+  if (e.action === "DELETE") return [tr("aud.rDeleted", { s: subject })];
 
   const oldD = asRecord(e.old_data);
   const newD = asRecord(e.new_data);
@@ -323,15 +323,21 @@ export function summarizeChange(e: AuditEntry): string[] {
     if (IGNORED_FIELDS.has(field)) continue;
     if (field === "archived_at") {
       lines.push(
-        newD["archived_at"] ? `Archivage de « ${subject} »` : `Restauration de « ${subject} »`,
+        newD["archived_at"]
+          ? tr("aud.rArchived", { s: subject })
+          : tr("aud.rRestored", { s: subject }),
       );
     } else if (REFERENCE_FIELDS.has(field)) {
-      lines.push(`${FIELD_LABELS[field] ?? field} modifié`);
+      lines.push(tr("aud.rFieldChanged", { label: FIELD_LABELS[field] ?? field }));
     } else {
       lines.push(
-        `${FIELD_LABELS[field] ?? field} : ${formatAuditValue(oldD[field])} → ${formatAuditValue(newD[field])}`,
+        tr("aud.rFieldDiff", {
+          label: FIELD_LABELS[field] ?? field,
+          from: formatAuditValue(oldD[field]),
+          to: formatAuditValue(newD[field]),
+        }),
       );
     }
   }
-  return lines.length ? lines : ["Mise à jour"];
+  return lines.length ? lines : [tr("aud.rUpdate")];
 }

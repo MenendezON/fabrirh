@@ -4,7 +4,8 @@ import { ArrowRight, History, SlidersHorizontal, Users } from "lucide-react";
 
 import { PageHeader } from "@/components/app-shell";
 import { usePermission } from "@/lib/permissions";
-import { ROLE_LABELS, useCurrentUser } from "@/lib/roles";
+import { useCurrentUser } from "@/lib/roles";
+import { useI18n } from "@/lib/i18n";
 import { settingsQuery } from "@/lib/settings";
 import { formatDate } from "@/lib/format";
 
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_authenticated/accueil")({
 });
 
 function HomePage() {
+  const { t } = useI18n();
   const { data: user } = useCurrentUser();
   const { data: settings } = useQuery(settingsQuery);
   const isAdmin = usePermission("users", "view");
@@ -38,18 +40,18 @@ function HomePage() {
     <div className="mx-auto max-w-5xl">
       <PageHeader
         eyebrow={formatDate(new Date())}
-        title={firstName ? `Bonjour ${firstName}` : "Bonjour"}
-        description={user?.role ? `Connecté en tant que ${ROLE_LABELS[user.role]}.` : ""}
+        title={firstName ? t("home.hello", { name: firstName }) : t("home.helloNoName")}
+        description={user?.role ? t("home.connectedAs", { role: t(`role.${user.role}`) }) : ""}
       />
 
       <section className="rounded-lg border bg-card">
         <div className="flex items-center justify-between border-b px-5 py-4">
-          <h2 className="text-base font-semibold">Paramètres métier en vigueur</h2>
+          <h2 className="text-base font-semibold">{t("home.settingsTitle")}</h2>
           <Link
             to="/parametres"
             className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
           >
-            Détails <ArrowRight className="size-4" />
+            {t("home.details")} <ArrowRight className="size-4" />
           </Link>
         </div>
         <dl className="grid grid-cols-2 divide-x divide-y sm:grid-cols-3">
@@ -70,20 +72,20 @@ function HomePage() {
           <QuickLink
             to="/utilisateurs"
             icon={Users}
-            title="Utilisateurs"
-            text="Inviter et attribuer les rôles"
+            title={t("home.users")}
+            text={t("home.usersText")}
           />
           <QuickLink
             to="/parametres"
             icon={SlidersHorizontal}
-            title="Paramètres"
-            text="Ajuster les règles métier"
+            title={t("home.settings")}
+            text={t("home.settingsText")}
           />
           <QuickLink
             to="/journal"
             icon={History}
-            title="Journal d'audit"
-            text="Tracer chaque modification"
+            title={t("home.audit")}
+            text={t("home.auditText")}
           />
         </section>
       )}

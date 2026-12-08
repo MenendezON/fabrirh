@@ -34,6 +34,12 @@ export function translate(lang: Lang, key: MessageKey, params?: Params): string 
   );
 }
 
+/** Langue courante, pour les textes produits hors composant (messages d'erreur, libellés, notifications). */
+let currentLang: Lang = DEFAULT_LANG;
+export const getLang = () => currentLang;
+/** Traduction hors composant : suit la langue choisie. Dans un composant, préférez `useI18n().t`. */
+export const tr = (key: MessageKey, params?: Params) => translate(currentLang, key, params);
+
 type I18n = {
   lang: Lang;
   setLang: (lang: Lang) => void;
@@ -66,6 +72,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    currentLang = lang;
     document.documentElement.lang = lang;
   }, [lang]);
 
@@ -78,6 +85,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  currentLang = lang;
   const value = useMemo<I18n>(
     () => ({ lang, setLang, t: (key, params) => translate(lang, key, params) }),
     [lang, setLang],

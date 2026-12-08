@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 /**
  * Journalisation des erreurs côté navigateur.
  * - Tout est écrit dans la console avec un préfixe filtrable ([FMS]).
@@ -29,18 +30,15 @@ export function logError(scope: string, error: unknown, context?: Record<string,
 }
 
 /** Message affichable à l'utilisateur : français, sans détail technique. */
-export function userMessage(
-  error: unknown,
-  fallback = "Une erreur est survenue. Réessayez.",
-): string {
+export function userMessage(error: unknown, fallback = tr("err.userFallback")): string {
   const msg = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   if (!msg) return fallback;
   if (/failed to fetch|network|load failed/i.test(msg))
-    return "Connexion impossible. Vérifiez votre réseau puis réessayez.";
+    return tr("err.network");
   if (/jwt|not authenticated|session/i.test(msg))
-    return "Votre session a expiré. Reconnectez-vous.";
+    return tr("err.session");
   if (/row-level security|permission denied/i.test(msg))
-    return "Vous n'avez pas le droit d'effectuer cette action.";
+    return tr("err.noRight");
   // Les messages en français levés par la base (triggers) sont montrés tels quels.
   return /[àâéèêëîïôùûç]|doit|obligatoire|déjà|impossible/i.test(msg) ? msg : fallback;
 }

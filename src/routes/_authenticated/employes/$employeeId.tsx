@@ -28,7 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { CONTRACT_LABELS, type ContractType } from "@/lib/employee-schemas";
+import type { ContractType } from "@/lib/employee-schemas";
 import {
   employeeKey,
   employeeQuery,
@@ -38,9 +38,10 @@ import {
   type FicheTab,
 } from "@/lib/employees";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { usePermissions } from "@/lib/permissions";
 import { useCurrentUser } from "@/lib/roles";
-import { dbErrorMessage, STATUS_LABELS } from "@/lib/referentials";
+import { dbErrorMessage } from "@/lib/referentials";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -58,6 +59,7 @@ export const Route = createFileRoute("/_authenticated/employes/$employeeId")({
 });
 
 function FichePage() {
+  const { t } = useI18n();
   const { employeeId } = Route.useParams();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -82,7 +84,7 @@ function FichePage() {
       return archived;
     },
     onSuccess: (archived) => {
-      toast.success(archived ? "Dossier archivé." : "Dossier restauré.");
+      toast.success(archived ? t("fiche.archived") : t("fiche.restored"));
       queryClient.invalidateQueries({ queryKey: employeeKey(employeeId) });
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       setConfirmArchive(false);
@@ -95,7 +97,7 @@ function FichePage() {
       to="/employes"
       className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
     >
-      <ArrowLeft className="size-4" /> Retour à la liste
+      <ArrowLeft className="size-4" /> {t("fiche.backToList")}
     </Link>
   );
 
@@ -104,7 +106,7 @@ function FichePage() {
       <div className="mx-auto max-w-5xl">
         {back}
         <p className="rounded-lg border bg-card px-5 py-12 text-center text-muted-foreground">
-          Dossier introuvable, ou hors de votre périmètre d'accès.
+          {t("fiche.notFound")}
         </p>
       </div>
     );
@@ -114,7 +116,7 @@ function FichePage() {
       <div className="mx-auto max-w-5xl">
         {back}
         <p className="rounded-lg border bg-card px-5 py-12 text-center text-destructive">
-          Impossible de charger ce dossier.
+          {t("fiche.loadError")}
         </p>
       </div>
     );
@@ -123,7 +125,7 @@ function FichePage() {
     return (
       <div className="mx-auto max-w-5xl">
         {back}
-        <p className="py-12 text-center text-muted-foreground">Chargement…</p>
+        <p className="py-12 text-center text-muted-foreground">{t("common.loading")}</p>
       </div>
     );
   }
@@ -163,20 +165,22 @@ function FichePage() {
             </p>
             <p className="mt-2 flex flex-wrap items-center gap-2">
               {archived ? (
-                <Badge variant="outline">Archivé</Badge>
+                <Badge variant="outline">{t("emp.statusArchived")}</Badge>
               ) : exited ? (
                 <Badge variant="secondary">
-                  Sorti{current?.exit_date ? ` le ${formatDate(current.exit_date)}` : ""}
+                  {current?.exit_date
+                    ? t("emp.statusLeftOn", { date: formatDate(current.exit_date) })
+                    : t("emp.statusLeft")}
                 </Badge>
               ) : (
-                <Badge>En poste</Badge>
+                <Badge>{t("emp.active")}</Badge>
               )}
               {current?.contract_type && (
                 <Badge variant="secondary">
-                  {CONTRACT_LABELS[current.contract_type as ContractType]}
+                  {t(`contract.${current.contract_type as ContractType}`)}
                 </Badge>
               )}
-              {current?.status && <Badge variant="outline">{STATUS_LABELS[current.status]}</Badge>}
+              {current?.status && <Badge variant="outline">{t(`status.${current.status}`)}</Badge>}
             </p>
           </div>
         </div>
@@ -190,7 +194,7 @@ function FichePage() {
               onClick={() => (archived ? archive.mutate(false) : setConfirmArchive(true))}
             >
               {archived ? <RotateCcw /> : <Archive />}{" "}
-              {archived ? "Restaurer le dossier" : "Archiver le dossier"}
+              {archived ? t("fiche.restoreBtn") : t("fiche.archiveBtn")}
             </Button>
           )}
         </div>
@@ -204,13 +208,15 @@ function FichePage() {
         }
       >
         <TabsList className="mb-6 h-auto flex-wrap justify-start">
-          <TabsTrigger value="identite">Identité</TabsTrigger>
-          <TabsTrigger value="poste">Poste</TabsTrigger>
-          <TabsTrigger value="contrats">Contrats et sortie</TabsTrigger>
-          <TabsTrigger value="remuneration">Rémunération</TabsTrigger>
-          <TabsTrigger value="documents">Documents</TabsTrigger>
-          {can("reviews", "view") && <TabsTrigger value="appreciations">Appréciations</TabsTrigger>}
-          <TabsTrigger value="historique">Historique</TabsTrigger>
+          <TabsTrigger value="identite">{t("fiche.tab.identity")}</TabsTrigger>
+          <TabsTrigger value="poste">{t("fiche.tab.assignment")}</TabsTrigger>
+          <TabsTrigger value="contrats">{t("fiche.tab.contracts")}</TabsTrigger>
+          <TabsTrigger value="remuneration">{t("fiche.tab.compensation")}</TabsTrigger>
+          <TabsTrigger value="documents">{t("fiche.tab.documents")}</TabsTrigger>
+          {can("reviews", "view") && (
+            <TabsTrigger value="appreciations">{t("fiche.tab.reviews")}</TabsTrigger>
+          )}
+          <TabsTrigger value="historique">{t("fiche.tab.history")}</TabsTrigger>
         </TabsList>
         <TabsContent value="identite">
           <IdentityTab ctx={ctx} />
@@ -225,24 +231,24 @@ function FichePage() {
           {can("compensation", "view") ? (
             <CompensationTab ctx={ctx} />
           ) : (
-            <NoAccess title="Rémunération" />
+            <NoAccess title={t("fiche.tab.compensation")} />
           )}
         </TabsContent>
         <TabsContent value="documents">
           {can("documents", "view") || can("confidential_documents", "view") ? (
             <DocumentsTab ctx={ctx} />
           ) : (
-            <NoAccess title="Documents" />
+            <NoAccess title={t("fiche.tab.documents")} />
           )}
         </TabsContent>
         <TabsContent value="appreciations">
-          {can("reviews", "view") ? <ReviewsTab ctx={ctx} /> : <NoAccess title="Appréciations" />}
+          {can("reviews", "view") ? <ReviewsTab ctx={ctx} /> : <NoAccess title={t("fiche.tab.reviews")} />}
         </TabsContent>
         <TabsContent value="historique">
           {can("audit", "view") ? (
             <HistoryTab ctx={ctx} />
           ) : (
-            <NoAccess title="Historique du dossier" />
+            <NoAccess title={t("fiche.historyTitle")} />
           )}
         </TabsContent>
       </Tabs>
@@ -250,15 +256,16 @@ function FichePage() {
       <AlertDialog open={confirmArchive} onOpenChange={setConfirmArchive}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Archiver ce dossier ?</AlertDialogTitle>
+            <AlertDialogTitle>{t("fiche.archiveQ")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Le dossier de {fullName(record)} disparaît des listes par défaut et ne peut plus être
-              modifié, mais toutes ses données sont conservées. Vous pourrez le restaurer.
+              {t("fiche.archiveText", { name: fullName(record) })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={() => archive.mutate(true)}>Archiver</AlertDialogAction>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => archive.mutate(true)}>
+              {t("common.archive")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -267,11 +274,12 @@ function FichePage() {
 }
 
 function NoAccess({ title }: { title: string }) {
+  const { t } = useI18n();
   return (
     <Section title={title}>
       <Empty>
         <span className="inline-flex items-center gap-2">
-          <Lock className="size-4" /> Votre rôle n'a pas accès à cet onglet.
+          <Lock className="size-4" /> {t("fiche.noTabAccess")}
         </span>
       </Empty>
     </Section>

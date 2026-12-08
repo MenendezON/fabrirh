@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -132,15 +133,15 @@ export const normalize = (s: string) => s.trim().replace(/\s+/g, " ");
 export function dbErrorMessage(error: unknown): string {
   const e = error as { code?: string; message?: string } | null;
   if (e?.code === "23505")
-    return "Cette valeur existe déjà (la casse est ignorée, archivés compris).";
-  if (e?.code === "42501") return "Action non autorisée pour votre rôle.";
-  if (e?.code === "23P01") return "Cette période chevauche une période existante.";
-  if (e?.code === "23503") return "Cet élément est référencé ailleurs ou n'existe plus.";
-  if (e?.code === "23514") return "Une valeur saisie ne respecte pas les règles de gestion.";
+    return tr("err.duplicate");
+  if (e?.code === "42501") return tr("err.forbidden");
+  if (e?.code === "23P01") return tr("err.overlap");
+  if (e?.code === "23503") return tr("err.referenced");
+  if (e?.code === "23514") return tr("err.rule");
   // Les règles métier de la base (RAISE EXCEPTION) sont rédigées en français.
   if (e?.code === "P0001" && e.message) return e.message;
-  if (e?.message?.includes("row-level security")) return "Action non autorisée pour votre rôle.";
-  return "L'opération a échoué.";
+  if (e?.message?.includes("row-level security")) return tr("err.forbidden");
+  return tr("err.generic");
 }
 
 // ---------- Requêtes ----------

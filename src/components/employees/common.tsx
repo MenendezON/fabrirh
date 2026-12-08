@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { employeeKey } from "@/lib/employees";
+import { useI18n } from "@/lib/i18n";
 import { dbErrorMessage } from "@/lib/referentials";
 
 const NONE = "__none__";
@@ -53,7 +54,7 @@ export function SelectInput({
   value,
   onChange,
   options,
-  placeholder = "Choisir…",
+  placeholder,
   emptyLabel,
   invalid,
 }: {
@@ -65,10 +66,11 @@ export function SelectInput({
   emptyLabel?: string;
   invalid?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <Select value={value} onValueChange={(v) => onChange(v === NONE ? "" : v)}>
       <SelectTrigger id={id} aria-invalid={invalid}>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder ?? t("common.choose")} />
       </SelectTrigger>
       <SelectContent>
         {emptyLabel && <SelectItem value={NONE}>{emptyLabel}</SelectItem>}
@@ -139,16 +141,17 @@ export function ReadOnlyNotice({ children }: { children: ReactNode }) {
 export function SubmitButton({
   pending,
   disabled,
-  children = "Enregistrer",
+  children,
 }: {
   pending: boolean;
   disabled?: boolean;
   children?: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Button type="submit" disabled={pending || disabled}>
       {pending && <Loader2 className="animate-spin" />}
-      {children}
+      {children ?? t("common.save")}
     </Button>
   );
 }

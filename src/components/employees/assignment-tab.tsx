@@ -32,6 +32,7 @@ import {
   useEmployeeMutation,
 } from "./common";
 import type { FicheContext } from "./fiche-context";
+import { useI18n } from "@/lib/i18n";
 
 export function AssignmentTab({ ctx }: { ctx: FicheContext }) {
   return (
@@ -43,6 +44,7 @@ export function AssignmentTab({ ctx }: { ctx: FicheContext }) {
 }
 
 function AssignmentsSection({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const canView = ctx.can("assignments", "view");
   const canCreate = ctx.can("assignments", "create") && !ctx.record.archived_at;
@@ -73,45 +75,45 @@ function AssignmentsSection({ ctx }: { ctx: FicheContext }) {
 
   return (
     <Section
-      title="Poste et affectations"
-      description="L'affectation la plus récente est l'affectation en cours ; la précédente est clôturée automatiquement."
+      title={t("asg.1")}
+      description={t("asg.2")}
       actions={
         canCreate ? (
           <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus /> Nouvelle affectation
+            <Plus /> {t("asg.3")}
           </Button>
         ) : undefined
       }
     >
       <InfoGrid
         items={[
-          { label: "Poste", value: cur?.job_title_name },
-          { label: "Unité", value: cur?.org_unit_name },
-          { label: "Catégorie", value: cur?.category_code },
-          { label: "Statut professionnel", value: cur?.status ? STATUS_LABELS[cur.status] : null },
+          { label: t("emp.job"), value: cur?.job_title_name },
+          { label: t("emp.unit"), value: cur?.org_unit_name },
+          { label: t("emp.category"), value: cur?.category_code },
+          { label: t("emp.proStatus"), value: cur?.status ? STATUS_LABELS[cur.status] : null },
           {
-            label: "En poste depuis",
+            label: t("asg.4"),
             value: cur?.assignment_start ? formatDate(cur.assignment_start) : null,
           },
         ]}
       />
       {canView && (
         <div className="border-t">
-          <h3 className="px-5 pt-4 text-sm font-bold">Historique</h3>
+          <h3 className="px-5 pt-4 text-sm font-bold">{t("fiche.tab.history")}</h3>
           {isLoading ? (
-            <Empty>Chargement…</Empty>
+            <Empty>{t("shell.loading")}</Empty>
           ) : rows.length === 0 ? (
-            <Empty>Aucune affectation enregistrée.</Empty>
+            <Empty>{t("asg.5")}</Empty>
           ) : (
             <div className="overflow-x-auto px-2 pb-3">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
-                    <th className="px-3 py-2 font-medium">Période</th>
-                    <th className="px-3 py-2 font-medium">Poste</th>
-                    <th className="px-3 py-2 font-medium">Unité</th>
-                    <th className="px-3 py-2 font-medium">Cat.</th>
-                    <th className="px-3 py-2 font-medium">Statut</th>
+                    <th className="px-3 py-2 font-medium">{t("asg.6")}</th>
+                    <th className="px-3 py-2 font-medium">{t("emp.job")}</th>
+                    <th className="px-3 py-2 font-medium">{t("emp.unit")}</th>
+                    <th className="px-3 py-2 font-medium">{t("asg.7")}</th>
+                    <th className="px-3 py-2 font-medium">{t("common.status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -154,6 +156,7 @@ function AssignmentDialog({
   onOpenChange: (o: boolean) => void;
   previousStart: string | null;
 }) {
+  const { t } = useI18n();
   const { data: units = [] } = useQuery(orgUnitsQuery);
   const { data: titles = [] } = useQuery(jobTitlesQuery);
   const { data: categories = [] } = useQuery(categoriesQuery);
@@ -185,7 +188,7 @@ function AssignmentDialog({
       if (error) throw error;
     },
     {
-      success: "Affectation enregistrée.",
+      success: t("asg.8"),
       onDone: () => {
         onOpenChange(false);
         reset();
@@ -208,10 +211,10 @@ function AssignmentDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nouvelle affectation</DialogTitle>
+          <DialogTitle>{t("asg.3")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4" noValidate>
-          <FormRow label="Unité" error={errors.orgUnitId?.message}>
+          <FormRow label={t("emp.unit")} error={errors.orgUnitId?.message}>
             <Controller
               control={control}
               name="orgUnitId"
@@ -219,14 +222,14 @@ function AssignmentDialog({
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Choisir une unité"
+                  placeholder={t("asg.9")}
                   options={unitOptions}
                   invalid={!!errors.orgUnitId}
                 />
               )}
             />
           </FormRow>
-          <FormRow label="Poste" error={errors.jobTitleId?.message}>
+          <FormRow label={t("emp.job")} error={errors.jobTitleId?.message}>
             <Controller
               control={control}
               name="jobTitleId"
@@ -234,7 +237,7 @@ function AssignmentDialog({
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Choisir un poste"
+                  placeholder={t("asg.10")}
                   options={titles
                     .filter((t) => !t.archived_at)
                     .map((t) => ({ value: t.id, label: t.name }))}
@@ -244,7 +247,7 @@ function AssignmentDialog({
             />
           </FormRow>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow label="Catégorie" error={errors.categoryId?.message}>
+            <FormRow label={t("emp.category")} error={errors.categoryId?.message}>
               <Controller
                 control={control}
                 name="categoryId"
@@ -257,8 +260,8 @@ function AssignmentDialog({
                       const cat = categories.find((c) => c.id === v);
                       if (cat && getValues("status") === "") setValue("status", cat.default_status);
                     }}
-                    placeholder="Choisir une catégorie"
-                    emptyLabel="Aucune"
+                    placeholder={t("asg.11")}
+                    emptyLabel={t("asg.12")}
                     options={categories
                       .filter((c) => !c.archived_at)
                       .map((c) => ({ value: c.id, label: c.code }))}
@@ -266,7 +269,7 @@ function AssignmentDialog({
                 )}
               />
             </FormRow>
-            <FormRow label="Statut professionnel" error={errors.status?.message}>
+            <FormRow label={t("emp.proStatus")} error={errors.status?.message}>
               <Controller
                 control={control}
                 name="status"
@@ -274,8 +277,8 @@ function AssignmentDialog({
                   <SelectInput
                     value={field.value}
                     onChange={field.onChange}
-                    placeholder="Choisir un statut"
-                    emptyLabel="Non renseigné"
+                    placeholder={t("asg.13")}
+                    emptyLabel={t("idt.18")}
                     options={Object.entries(STATUS_LABELS).map(([value, label]) => ({
                       value,
                       label,
@@ -286,11 +289,11 @@ function AssignmentDialog({
             </FormRow>
           </div>
           <FormRow
-            label="Date de début"
+            label={t("ctt.19")}
             htmlFor="assignment-start"
             error={errors.startDate?.message}
             hint={
-              previousStart ? `Doit être postérieure au ${formatDate(previousStart)}.` : undefined
+              previousStart ? t("asg.after", { date: formatDate(previousStart) }) : undefined
             }
           >
             <Input
@@ -302,7 +305,7 @@ function AssignmentDialog({
           </FormRow>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
+              {t("common.cancel")}
             </Button>
             <SubmitButton pending={save.isPending} />
           </div>
@@ -313,6 +316,7 @@ function AssignmentDialog({
 }
 
 function SitesSection({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const canEdit = ctx.can("employees", "edit") && !ctx.record.archived_at;
   const { data: sites = [] } = useQuery(sitesQuery);
   const [toAdd, setToAdd] = useState("");
@@ -339,7 +343,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
       if (error) throw error;
     },
     {
-      success: "Site ajouté.",
+      success: t("asg.14"),
       errorMessages: { "23505": "Ce site est déjà rattaché à l'employé." },
       onDone: () => setToAdd(""),
     },
@@ -363,7 +367,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
         .eq("id", linkId);
       if (error) throw error;
     },
-    { success: "Site principal modifié." },
+    { success: t("asg.15") },
   );
 
   const remove = useEmployeeMutation(
@@ -375,7 +379,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
         .eq("id", linkId);
       if (error) throw error;
     },
-    { success: "Site retiré." },
+    { success: t("asg.16") },
   );
 
   const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? "Site inconnu";
@@ -383,19 +387,19 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
 
   return (
     <Section
-      title="Sites de travail"
-      description="Le site principal sert au filtrage et aux statistiques."
+      title={t("asg.17")}
+      description={t("asg.18")}
     >
       {isLoading ? (
-        <Empty>Chargement…</Empty>
+        <Empty>{t("shell.loading")}</Empty>
       ) : links.length === 0 ? (
-        <Empty>Aucun site rattaché.</Empty>
+        <Empty>{t("asg.19")}</Empty>
       ) : (
         <ul className="divide-y">
           {links.map((l) => (
             <li key={l.id} className="flex items-center justify-between gap-3 px-5 py-3">
               <span className="flex items-center gap-2 font-medium">
-                {siteName(l.site_id)} {l.is_primary && <Badge>Principal</Badge>}
+                {siteName(l.site_id)} {l.is_primary && <Badge>{t("asg.20")}</Badge>}
               </span>
               {canEdit && (
                 <span className="flex items-center gap-1">
@@ -406,7 +410,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
                       disabled={makePrimary.isPending}
                       onClick={() => makePrimary.mutate(l.id)}
                     >
-                      <Star /> Rendre principal
+                      <Star /> {t("asg.21")}
                     </Button>
                   )}
                   <Button
@@ -415,12 +419,12 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
                     disabled={remove.isPending || (l.is_primary && links.length > 1)}
                     title={
                       l.is_primary && links.length > 1
-                        ? "Désignez d'abord un autre site principal."
+                        ? t("asg.makeMainFirst")
                         : undefined
                     }
                     onClick={() => remove.mutate(l.id)}
                   >
-                    <X /> Retirer
+                    <X /> {t("asg.22")}
                   </Button>
                 </span>
               )}
@@ -431,7 +435,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
       {canEdit && available.length > 0 && (
         <div className="flex items-end gap-2 border-t px-5 py-4">
           <div className="flex-1">
-            <FormRow label="Ajouter un site">
+            <FormRow label={t("asg.23")}>
               <SelectInput
                 value={toAdd}
                 onChange={setToAdd}
@@ -440,7 +444,7 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
             </FormRow>
           </div>
           <Button disabled={!toAdd || add.isPending} onClick={() => add.mutate(toAdd)}>
-            Ajouter
+            {t("common.add")}
           </Button>
         </div>
       )}

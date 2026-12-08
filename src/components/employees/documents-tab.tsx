@@ -38,10 +38,12 @@ import { settingsQuery } from "@/lib/settings";
 import { ArchiveControl } from "@/components/settings/shared";
 import { Empty, FormRow, Section, SelectInput, SubmitButton, useEmployeeMutation } from "./common";
 import type { FicheContext } from "./fiche-context";
+import { useI18n } from "@/lib/i18n";
 
 type Preview = { doc: DocumentRecord; url: string } | null;
 
 export function DocumentsTab({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const [upload, setUpload] = useState<{ replacing: DocumentRecord | null } | null>(null);
   const [preview, setPreview] = useState<Preview>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export function DocumentsTab({ ctx }: { ctx: FicheContext }) {
         .in("id", ids);
       if (error) throw error;
     },
-    { success: "Document archivé." },
+    { success: t("doc.1") },
   );
 
   /** L'accès passe toujours par la fonction serveur : droits, journal, puis URL signée de 60 s. */
@@ -110,7 +112,7 @@ export function DocumentsTab({ ctx }: { ctx: FicheContext }) {
           disabled={opening !== null}
           onClick={() => open(d, "view")}
         >
-          <Eye /> Aperçu
+          <Eye /> {t("doc.2")}
         </Button>
       )}
       <Button
@@ -119,27 +121,27 @@ export function DocumentsTab({ ctx }: { ctx: FicheContext }) {
         disabled={opening !== null}
         onClick={() => open(d, "download")}
       >
-        <Download /> Télécharger
+        <Download /> {t("doc.3")}
       </Button>
     </>
   );
 
   return (
     <Section
-      title="Documents"
-      description="Les documents confidentiels ne sont visibles que des rôles habilités. Chaque ouverture ou téléchargement est tracé."
+      title={t("fiche.tab.documents")}
+      description={t("doc.4")}
       actions={
         canCreate ? (
           <Button size="sm" onClick={() => setUpload({ replacing: null })}>
-            <Plus /> Ajouter un document
+            <Plus /> {t("doc.5")}
           </Button>
         ) : undefined
       }
     >
       {isLoading ? (
-        <Empty>Chargement…</Empty>
+        <Empty>{t("shell.loading")}</Empty>
       ) : groups.length === 0 ? (
-        <Empty>Aucun document.</Empty>
+        <Empty>{t("doc.6")}</Empty>
       ) : (
         <ul className="divide-y">
           {groups.map((g) => (
@@ -197,6 +199,7 @@ function DocumentItem({
   onReplace: () => void;
   archiveControl: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const [showOlder, setShowOlder] = useState(false);
   const d = group.current;
   return (
@@ -208,9 +211,9 @@ function DocumentItem({
             <span className="flex flex-wrap items-center gap-2 font-medium">
               {typeName}
               <Badge variant="outline">Version {d.version}</Badge>
-              {confidential && <Badge variant="secondary">Confidentiel</Badge>}
-              {state === "expired" && <Badge variant="destructive">Expiré</Badge>}
-              {state === "soon" && <Badge variant="outline">Expire bientôt</Badge>}
+              {confidential && <Badge variant="secondary">{t("ctt.27")}</Badge>}
+              {state === "expired" && <Badge variant="destructive">{t("doc.7")}</Badge>}
+              {state === "soon" && <Badge variant="outline">{t("doc.8")}</Badge>}
             </span>
             <span className="block truncate text-sm text-muted-foreground">
               {d.file_name} · {formatSize(d.size_bytes)}
@@ -226,7 +229,7 @@ function DocumentItem({
           {actionsFor(d)}
           {canReplace && (
             <Button variant="ghost" size="sm" onClick={onReplace}>
-              <RefreshCw /> Remplacer
+              <RefreshCw /> {t("doc.9")}
             </Button>
           )}
           {group.older.length > 0 && (
@@ -252,7 +255,7 @@ function DocumentItem({
             >
               <span className="min-w-0 truncate text-muted-foreground">
                 <span className="font-medium text-foreground">Version {o.version}</span> ·{" "}
-                {o.file_name} · déposée le {formatDate(o.created_at)}
+                {o.file_name} · {t("doc.uploadedOn", { date: formatDate(o.created_at) })}
               </span>
               <span className="flex shrink-0 items-center gap-1">{actionsFor(o)}</span>
             </li>
@@ -264,33 +267,33 @@ function DocumentItem({
 }
 
 function PreviewDialog({ preview, onClose }: { preview: Preview; onClose: () => void }) {
+  const { t } = useI18n();
   const doc = preview?.doc;
   return (
     <Dialog open={preview !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle className="truncate">{doc?.file_name ?? "Aperçu"}</DialogTitle>
+          <DialogTitle className="truncate">{doc?.file_name ?? t("doc.preview")}</DialogTitle>
         </DialogHeader>
         {preview && doc && (
           <div className="max-h-[75vh] overflow-auto bg-muted">
             {doc.mime_type === "application/pdf" ? (
               <iframe
-                title={`Aperçu de ${doc.file_name}`}
+                title={t("doc.previewOf", { name: doc.file_name })}
                 src={preview.url}
                 className="h-[70vh] w-full border-0 bg-background"
               />
             ) : (
               <img
                 src={preview.url}
-                alt={`Aperçu de ${doc.file_name}`}
+                alt={t("doc.previewOf", { name: doc.file_name })}
                 className="mx-auto max-h-[70vh] object-contain"
               />
             )}
           </div>
         )}
         <p className="text-xs text-muted-foreground">
-          Le lien de l'aperçu expire au bout de 60 secondes ; rouvrez le document si l'affichage
-          s'interrompt.
+          {t("doc.linkExpires")}
         </p>
       </DialogContent>
     </Dialog>
@@ -310,6 +313,7 @@ function UploadDialog({
   canStd: boolean;
   canConf: boolean;
 }) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const { data: types = [] } = useQuery(documentTypesQuery);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -350,7 +354,7 @@ function UploadDialog({
       .upload(path, file, { contentType: file.type, upsert: false });
     if (upload.error) {
       setBusy(false);
-      toast.error("Le dépôt du fichier a échoué. Vérifiez vos droits et votre connexion.");
+      toast.error(t("doc.10"));
       return;
     }
     const typeId = replacing ? replacing.document_type_id : v.documentTypeId;
@@ -377,12 +381,14 @@ function UploadDialog({
       await supabase.storage.from(DOCUMENT_BUCKET).remove([path]);
       toast.error(
         (error as { code?: string }).code === "23505" && replacing
-          ? "Ce document a déjà été remplacé par une autre version. Actualisez la page."
+          ? t("doc.replacedAlready")
           : dbErrorMessage(error),
       );
       return;
     }
-    toast.success(replacing ? `Version ${nextVersion(replacing)} déposée.` : "Document ajouté.");
+    toast.success(
+      replacing ? t("doc.versionAdded", { n: nextVersion(replacing) }) : t("doc.added"),
+    );
     queryClient.invalidateQueries({ queryKey: employeeKey(ctx.id) });
     close();
   }
@@ -406,7 +412,7 @@ function UploadDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {replacing ? `Remplacer : ${replacedTypeName}` : "Ajouter un document"}
+            {replacing ? t("doc.replaceTitle", { name: replacedTypeName ?? "" }) : t("doc.addTitle")}
           </DialogTitle>
         </DialogHeader>
         {replacing && (
@@ -417,7 +423,7 @@ function UploadDialog({
         )}
         <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           {!replacing && (
-            <FormRow label="Type de document" error={errors.documentTypeId?.message}>
+            <FormRow label={t("doc.11")} error={errors.documentTypeId?.message}>
               <Controller
                 control={control}
                 name="documentTypeId"
@@ -433,10 +439,10 @@ function UploadDialog({
             </FormRow>
           )}
           <FormRow
-            label="Fichier"
+            label={t("doc.12")}
             htmlFor="doc-file"
             error={fileError ?? undefined}
-            hint="PDF, JPEG ou PNG — 10 Mo au maximum."
+            hint={t("doc.13")}
           >
             <Input
               id="doc-file"
@@ -448,14 +454,14 @@ function UploadDialog({
           </FormRow>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormRow
-              label="Date du document"
+              label={t("doc.14")}
               htmlFor="doc-date"
               error={errors.documentDate?.message}
             >
               <Input id="doc-date" type="date" {...register("documentDate")} />
             </FormRow>
             <FormRow
-              label="Expiration (facultatif)"
+              label={t("doc.15")}
               htmlFor="doc-expiry"
               error={errors.expiresOn?.message}
             >
@@ -463,23 +469,23 @@ function UploadDialog({
             </FormRow>
           </div>
           <FormRow
-            label="Description (facultatif)"
+            label={t("doc.16")}
             htmlFor="doc-description"
             error={errors.description?.message}
-            hint="500 caractères au plus. Ne saisissez pas d'information sensible."
+            hint={t("doc.17")}
           >
             <Input
               id="doc-description"
-              placeholder="Ex. Avenant de renouvellement signé"
+              placeholder={t("doc.18")}
               maxLength={500}
               {...register("description")}
             />
           </FormRow>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={close}>
-              Annuler
+              {t("common.cancel")}
             </Button>
-            <SubmitButton pending={busy}>{replacing ? "Remplacer" : "Déposer"}</SubmitButton>
+            <SubmitButton pending={busy}>{replacing ? t("doc.replace") : t("doc.upload")}</SubmitButton>
           </div>
         </form>
       </DialogContent>

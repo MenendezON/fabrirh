@@ -1,3 +1,4 @@
+import { tr, trn } from "@/lib/i18n";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -21,16 +22,16 @@ export function addDays(date: string, days: number): string {
 
 /** « 3 ans et 2 mois », « 45 jours »… pour un nombre de jours restants. */
 export function remainingLabel(days: number): string {
-  if (days < 0) return `échu depuis ${-days} jour${-days > 1 ? "s" : ""}`;
-  if (days === 0) return "aujourd'hui";
-  if (days < 61) return `${days} jour${days > 1 ? "s" : ""}`;
+  if (days < 0) return trn("rem.overdue", -days);
+  if (days === 0) return tr("rem.today");
+  if (days < 61) return trn("rem.days", days);
   const months = Math.floor(days / 30.4375);
   const years = Math.floor(months / 12);
   const rest = months % 12;
-  if (years === 0) return `${months} mois`;
+  if (years === 0) return tr("rem.months", { n: months });
   return rest === 0
-    ? `${years} an${years > 1 ? "s" : ""}`
-    : `${years} an${years > 1 ? "s" : ""} et ${rest} mois`;
+    ? trn("rem.years", years)
+    : trn("rem.yearsMonths", years, { y: years, m: rest });
 }
 
 // ---------- Création, renouvellement, conversion ----------
@@ -232,17 +233,17 @@ export function describeNotification(n: Pick<NotificationRow, "kind" | "payload"
   switch (n.kind) {
     case "contract_ending":
       return {
-        title: "Fin de contrat à venir",
+        title: tr("not.contractEnding"),
         detail:
-          [who, days !== null ? `dans ${remainingLabel(days)}` : null]
+          [who, days !== null ? tr("not.in", { when: remainingLabel(days) }) : null]
             .filter(Boolean)
             .join(" — ") || null,
       };
     case "retirement_upcoming":
       return {
-        title: "Départ à la retraite proche",
+        title: tr("not.retirement"),
         detail:
-          [who, days !== null ? `dans ${remainingLabel(days)}` : null]
+          [who, days !== null ? tr("not.in", { when: remainingLabel(days) }) : null]
             .filter(Boolean)
             .join(" — ") || null,
       };
@@ -252,17 +253,17 @@ export function describeNotification(n: Pick<NotificationRow, "kind" | "payload"
         days === null
           ? null
           : days < 0
-            ? `expiré (${remainingLabel(days)})`
-            : `expire dans ${remainingLabel(days)}`;
+            ? tr("not.expired", { when: remainingLabel(days) })
+            : tr("not.expiresIn", { when: remainingLabel(days) });
       return {
-        title: "Document bientôt expiré",
+        title: tr("not.docExpiring"),
         detail: [who, type, when].filter(Boolean).join(" — ") || null,
       };
     }
     case "contract_to_regularize":
-      return { title: "Contrat à régulariser", detail: who };
+      return { title: tr("not.regularize"), detail: who };
     default:
-      return { title: str("title") ?? "Notification", detail: str("message") };
+      return { title: str("title") ?? tr("not.default"), detail: str("message") };
   }
 }
 

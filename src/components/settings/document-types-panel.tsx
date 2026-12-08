@@ -25,8 +25,10 @@ import {
   useRefMutations,
   useRefRights,
 } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 export function DocumentTypesPanel() {
+  const { t } = useI18n();
   const { data, isLoading } = useQuery(documentTypesQuery);
   const rights = useRefRights();
   const { save, setArchived } = useRefMutations("document_types", "Type de document");
@@ -52,8 +54,8 @@ export function DocumentTypesPanel() {
 
   return (
     <Panel
-      title="Types de documents"
-      description="Un type confidentiel restreint l'accès aux documents concernés."
+      title={t("dty.1")}
+      description={t("dty.2")}
       count={rows.length}
       showArchived={showArchived}
       onShowArchived={setShowArchived}
@@ -63,7 +65,7 @@ export function DocumentTypesPanel() {
       {isLoading ? (
         <Loading />
       ) : rows.length === 0 ? (
-        <EmptyRow>Aucun type de document.</EmptyRow>
+        <EmptyRow>{t("dty.3")}</EmptyRow>
       ) : (
         <ul className="divide-y">
           {rows.map((d) => (
@@ -73,7 +75,7 @@ export function DocumentTypesPanel() {
                   {d.name}
                   {d.confidentiality === "confidential" && (
                     <Badge variant="secondary" className="gap-1">
-                      <Lock className="size-3" /> Confidentiel
+                      <Lock className="size-3" /> {t("ctt.27")}
                     </Badge>
                   )}
                   {d.archived_at && <ArchivedBadge />}
@@ -87,7 +89,7 @@ export function DocumentTypesPanel() {
               <span className="flex items-center gap-1">
                 {rights.canEdit && !d.archived_at && (
                   <Button variant="ghost" size="sm" onClick={() => open(d)}>
-                    <Pencil /> Modifier
+                    <Pencil /> {t("common.edit")}
                   </Button>
                 )}
                 {rights.canArchive && (
@@ -124,43 +126,40 @@ export function DocumentTypesPanel() {
           )
         }
       >
-        <Field label="Libellé">
+        <Field label={t("dty.4")}>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex. Attestation de travail"
+            placeholder={t("dty.5")}
             autoFocus
           />
         </Field>
-        <Field label="Confidentialité">
+        <Field label={t("lbl.22")}>
           <Select value={confidentiality} onValueChange={setConfidentiality}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="standard">Standard</SelectItem>
-              <SelectItem value="confidential">Confidentiel</SelectItem>
+              <SelectItem value="standard">{t("dty.6")}</SelectItem>
+              <SelectItem value="confidential">{t("ctt.27")}</SelectItem>
             </SelectContent>
           </Select>
         </Field>
-        <Field
-          label="Durée de conservation (mois)"
-          hint="Laisser vide pour une conservation non limitée."
-        >
+        <Field label={t("dty.7")} hint={t("dty.8")}>
           <Input
             type="number"
             inputMode="numeric"
-            placeholder="Ex. 10"
+            placeholder={t("orgt.9")}
             min={1}
             value={retention}
             onChange={(e) => setRetention(e.target.value)}
           />
         </Field>
-        <Field label="Ordre d'affichage">
+        <Field label={t("orgt.8")}>
           <Input
             type="number"
             inputMode="numeric"
-            placeholder="Ex. 10"
+            placeholder={t("orgt.9")}
             value={order}
             onChange={(e) => setOrder(e.target.value)}
           />

@@ -71,9 +71,7 @@ export function NewEmployeeDialog({
   const { control, register, handleSubmit, reset, formState } = form;
   const errors = formState.errors;
 
-  useFormDraft(form, DRAFT_KEY, open, () =>
-    toast.info("Brouillon restauré : votre saisie précédente a été retrouvée."),
-  );
+  useFormDraft(form, DRAFT_KEY, open, () => toast.info(t("nwe.1")));
 
   const create = useMutation({
     mutationFn: async (v: EmployeeForm) => {
@@ -95,11 +93,10 @@ export function NewEmployeeDialog({
       return { id: data.id, siteLinked };
     },
     onSuccess: ({ id, siteLinked }) => {
-      toast.success("Dossier créé.", {
-        description: "Ajoutez maintenant le poste, le contrat et les documents depuis sa fiche.",
+      toast.success(t("nwe.2"), {
+        description: t("nwe.3"),
       });
-      if (!siteLinked)
-        toast.warning("Le site n'a pas pu être rattaché : ajoutez-le depuis l'onglet Poste.");
+      if (!siteLinked) toast.warning(t("nwe.4"));
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       onOpenChange(false);
       reset(EMPTY);
@@ -146,33 +143,33 @@ export function NewEmployeeDialog({
               aria-readonly="true"
             />
           </FormRow>
-          <FormRow label="Site principal">
+          <FormRow label={t("lbl.35")}>
             <SelectInput
               value={siteId}
               onChange={setSiteId}
-              emptyLabel="Aucun pour l'instant"
+              emptyLabel={t("nwe.5")}
               options={sites
                 .filter((s) => !s.archived_at)
                 .map((s) => ({ value: s.id, label: s.name }))}
             />
           </FormRow>
-          <FormRow label="Nom" htmlFor="n-last" error={errors.lastName?.message}>
+          <FormRow label={t("common.name")} htmlFor="n-last" error={errors.lastName?.message}>
             <Input
               id="n-last"
               aria-invalid={!!errors.lastName}
-              placeholder="Ex. Diop"
+              placeholder={t("idt.16")}
               {...register("lastName")}
             />
           </FormRow>
-          <FormRow label="Prénoms" htmlFor="n-first" error={errors.firstNames?.message}>
+          <FormRow label={t("idt.3")} htmlFor="n-first" error={errors.firstNames?.message}>
             <Input
               id="n-first"
               aria-invalid={!!errors.firstNames}
-              placeholder="Ex. Awa Fatou"
+              placeholder={t("idt.17")}
               {...register("firstNames")}
             />
           </FormRow>
-          <FormRow label="Genre" error={errors.gender?.message}>
+          <FormRow label={t("idt.4")} error={errors.gender?.message}>
             <Controller
               control={control}
               name="gender"
@@ -180,13 +177,13 @@ export function NewEmployeeDialog({
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  emptyLabel="Non renseigné"
+                  emptyLabel={t("idt.18")}
                   options={GENDERS.map((g) => ({ value: g, label: GENDER_LABELS[g] }))}
                 />
               )}
             />
           </FormRow>
-          <FormRow label="Date de naissance" htmlFor="n-birth" error={errors.birthDate?.message}>
+          <FormRow label={t("idt.5")} htmlFor="n-birth" error={errors.birthDate?.message}>
             <Input
               id="n-birth"
               type="date"
@@ -194,10 +191,10 @@ export function NewEmployeeDialog({
               {...register("birthDate")}
             />
           </FormRow>
-          <FormRow label="Lieu de naissance" htmlFor="n-place" error={errors.birthPlace?.message}>
-            <Input id="n-place" placeholder="Ex. Dakar" {...register("birthPlace")} />
+          <FormRow label={t("idt.6")} htmlFor="n-place" error={errors.birthPlace?.message}>
+            <Input id="n-place" placeholder={t("idt.19")} {...register("birthPlace")} />
           </FormRow>
-          <FormRow label="Situation familiale" error={errors.maritalStatus?.message}>
+          <FormRow label={t("idt.7")} error={errors.maritalStatus?.message}>
             <Controller
               control={control}
               name="maritalStatus"
@@ -205,17 +202,13 @@ export function NewEmployeeDialog({
                 <SelectInput
                   value={field.value}
                   onChange={field.onChange}
-                  emptyLabel="Non renseignée"
+                  emptyLabel={t("idt.20")}
                   options={MARITAL_STATUS.map((s) => ({ value: s, label: MARITAL_LABELS[s] }))}
                 />
               )}
             />
           </FormRow>
-          <FormRow
-            label="Enfants à charge"
-            htmlFor="n-children"
-            error={errors.childrenCount?.message}
-          >
+          <FormRow label={t("idt.8")} htmlFor="n-children" error={errors.childrenCount?.message}>
             <Input
               id="n-children"
               inputMode="numeric"
@@ -224,7 +217,7 @@ export function NewEmployeeDialog({
               {...register("childrenCount")}
             />
           </FormRow>
-          <FormRow label="Téléphone" htmlFor="n-phone" error={errors.phone?.message}>
+          <FormRow label={t("idt.9")} htmlFor="n-phone" error={errors.phone?.message}>
             <Input
               id="n-phone"
               type="tel"
@@ -233,26 +226,26 @@ export function NewEmployeeDialog({
               {...register("phone")}
             />
           </FormRow>
-          <FormRow label="E-mail personnel" htmlFor="n-email" error={errors.email?.message}>
+          <FormRow label={t("idt.10")} htmlFor="n-email" error={errors.email?.message}>
             <Input
               id="n-email"
               type="email"
               aria-invalid={!!errors.email}
-              placeholder="prenom.nom@exemple.sn"
+              placeholder={t("nwe.6")}
               {...register("email")}
             />
           </FormRow>
           <FormRow
-            label="E-mail professionnel"
+            label={t("idt.11")}
             htmlFor="n-proemail"
             error={errors.professionalEmail?.message}
-            hint="Facultatif."
+            hint={t("idt.21")}
           >
             <Input
               id="n-proemail"
               type="email"
               aria-invalid={!!errors.professionalEmail}
-              placeholder="prenom.nom@fabrimetal.sn"
+              placeholder={t("nwe.7")}
               {...register("professionalEmail")}
             />
           </FormRow>
@@ -265,19 +258,19 @@ export function NewEmployeeDialog({
                   value={field.value}
                   onChange={field.onChange}
                   placeholder={t("newEmployee.chooseCountry")}
-                  emptyLabel="Non renseignée"
+                  emptyLabel={t("idt.20")}
                   options={countryOptions(lang)}
                 />
               )}
             />
           </FormRow>
           <div className="sm:col-span-2">
-            <FormRow label="Adresse" htmlFor="n-address" error={errors.address?.message}>
-              <Input id="n-address" placeholder="Quartier, rue, ville" {...register("address")} />
+            <FormRow label={t("idt.12")} htmlFor="n-address" error={errors.address?.message}>
+              <Input id="n-address" placeholder={t("idt.22")} {...register("address")} />
             </FormRow>
           </div>
           <div className="sm:col-span-2">
-            <FormRow label="Responsable hiérarchique" error={errors.managerId?.message}>
+            <FormRow label={t("idt.13")} error={errors.managerId?.message}>
               <Controller
                 control={control}
                 name="managerId"
@@ -285,7 +278,7 @@ export function NewEmployeeDialog({
                   <SelectInput
                     value={field.value}
                     onChange={field.onChange}
-                    emptyLabel="Aucun"
+                    emptyLabel={t("common.none")}
                     options={managers.map((m) => ({
                       value: m.employee_id ?? "",
                       label: `${m.last_name} ${m.first_names} (${m.matricule})`,
@@ -297,9 +290,9 @@ export function NewEmployeeDialog({
           </div>
           <div className="flex justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
+              {t("common.cancel")}
             </Button>
-            <SubmitButton pending={create.isPending}>Créer le dossier</SubmitButton>
+            <SubmitButton pending={create.isPending}>{t("nwe.8")}</SubmitButton>
           </div>
         </form>
       </DialogContent>

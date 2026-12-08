@@ -1,3 +1,4 @@
+import { translated } from "@/lib/i18n";
 import { EMPLOYEE_TABLE_LABELS } from "@/lib/employees";
 import {
   TABLE_LABELS as REFERENTIAL_TABLE_LABELS,
@@ -5,7 +6,7 @@ import {
 } from "@/lib/referentials";
 import { ROLE_LABELS, type AppRole } from "@/lib/roles";
 
-export const AUDIT_TABLE_LABELS: Record<string, string> = {
+export const AUDIT_TABLE_LABELS: Record<string, string> = translated({
   ...REFERENTIAL_TABLE_LABELS,
   ...EMPLOYEE_TABLE_LABELS,
   profiles: "Profil utilisateur",
@@ -17,15 +18,15 @@ export const AUDIT_TABLE_LABELS: Record<string, string> = {
   notifications: "Notification",
   document_access_log: "Accès à un document",
   auth_users: "Compte (authentification)",
-};
+});
 
-export const AUDIT_ACTION_LABELS: Record<string, string> = {
+export const AUDIT_ACTION_LABELS: Record<string, string> = translated({
   INSERT: "Création",
   UPDATE: "Modification",
   DELETE: "Suppression",
-};
+});
 
-const FIELD_LABELS: Record<string, string> = {
+const FIELD_LABELS: Record<string, string> = translated({
   ...REFERENTIAL_FIELD_LABELS,
   full_name: "Nom",
   email: "E-mail",
@@ -54,7 +55,7 @@ const FIELD_LABELS: Record<string, string> = {
   read_at: "Lecture",
   action: "Action",
   resource: "Ressource",
-};
+});
 
 const TECHNICAL = new Set([
   "id",

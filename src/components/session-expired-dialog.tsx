@@ -13,12 +13,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { notifySessionExpired, onSessionExpired } from "@/lib/session-expiry";
+import { useI18n } from "@/lib/i18n";
 
 /**
  * Session expirée : on le dit, on rassure (les saisies en cours sont gardées dans l'onglet)
  * et on ramène à la connexion puis à la page d'origine.
  */
 export function SessionExpiredDialog() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -49,15 +51,11 @@ export function SessionExpiredDialog() {
     <AlertDialog open={open}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Votre session a expiré</AlertDialogTitle>
-          <AlertDialogDescription>
-            Pour protéger les données du personnel, vous devez vous reconnecter. Ce que vous étiez
-            en train de saisir a été conservé dans cet onglet : vous le retrouverez après la
-            connexion.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("sed.1")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("sed.2")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogAction onClick={() => void back()}>Me reconnecter</AlertDialogAction>
+          <AlertDialogAction onClick={() => void back()}>{t("sed.3")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

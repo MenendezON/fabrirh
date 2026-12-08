@@ -32,6 +32,8 @@ import {
   STATUS_OPTIONS,
 } from "@/lib/referentials";
 import { downloadTableXlsx } from "@/lib/table-export";
+import { fr as frMessages } from "@/lib/i18n/fr";
+import { useI18n } from "@/lib/i18n";
 
 /** Bouton « Importer » : modèle de fichier + contrôle (simulation) local du fichier. Aucune écriture en base. */
 export function ImportDialog({
@@ -41,6 +43,7 @@ export function ImportDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const { t } = useI18n();
   const sites = useQuery({ ...sitesQuery, enabled: open });
   const units = useQuery({ ...orgUnitsQuery, enabled: open });
   const titles = useQuery({ ...jobTitlesQuery, enabled: open });
@@ -61,7 +64,7 @@ export function ImportDialog({
       const { rows, missing } = await readImportFile(file);
       if (missing.length)
         throw new Error(`Colonnes obligatoires absentes : ${missing.join(", ")}.`);
-      if (rows.length === 0) throw new Error("Le fichier ne contient aucune ligne.");
+      if (rows.length === 0) throw new Error(t("imp.1"));
       const ident = (names: string[]) => buildMapping(names.map((n) => ({ raw: n, canonical: n })));
       const dep = (units.data ?? [])
         .filter((u) => u.type === "departement" && !u.archived_at)
@@ -78,8 +81,12 @@ export function ImportDialog({
         jobTitles: ident(jt),
         categories: ident(ca),
         exitReasons: ident(er),
+        // Le modèle d'import est en français : on accepte les libellés français et ceux de la langue active.
         statusMapping: buildMapping(
-          STATUS_OPTIONS.map((s) => ({ raw: STATUS_LABELS[s], canonical: s })),
+          STATUS_OPTIONS.flatMap((s) => [
+            { raw: frMessages[`status.${s}` as keyof typeof frMessages], canonical: s },
+            { raw: STATUS_LABELS[s], canonical: s },
+          ]),
         ),
         categoryStatus: new Map(),
         known: {
@@ -106,30 +113,25 @@ export function ImportDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Importer des données</DialogTitle>
-          <DialogDescription>
-            Une ligne par contrat, feuille « Contrats ». Le fichier est d'abord contrôlé ici, sans
-            rien enregistrer.
-          </DialogDescription>
+          <DialogTitle>{t("imp.2")}</DialogTitle>
+          <DialogDescription>{t("imp.3")}</DialogDescription>
         </DialogHeader>
 
         <section className="space-y-2 rounded-lg border p-4">
-          <h3 className="text-sm font-semibold">1. Télécharger le modèle</h3>
-          <p className="text-sm text-muted-foreground">
-            Colonnes, exemples et consignes (feuille « Instructions »).
-          </p>
+          <h3 className="text-sm font-semibold">{t("imp.4")}</h3>
+          <p className="text-sm text-muted-foreground">{t("imp.5")}</p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => downloadImportTemplate("xlsx")}>
-              <FileSpreadsheet /> Modèle Excel
+              <FileSpreadsheet /> {t("imp.6")}
             </Button>
             <Button variant="outline" size="sm" onClick={() => downloadImportTemplate("csv")}>
-              <Download /> Modèle CSV
+              <Download /> {t("imp.7")}
             </Button>
           </div>
         </section>
 
         <section className="space-y-2 rounded-lg border p-4">
-          <h3 className="text-sm font-semibold">2. Contrôler votre fichier</h3>
+          <h3 className="text-sm font-semibold">{t("imp.8")}</h3>
           <input
             ref={input}
             type="file"
@@ -153,11 +155,9 @@ export function ImportDialog({
                 <strong>{result.file}</strong> : {result.plan.rowCount} ligne(s),{" "}
                 {result.plan.employees.length} employé(s).{" "}
                 {result.plan.blocking ? (
-                  <span className="font-medium text-destructive">
-                    Anomalies bloquantes à corriger.
-                  </span>
+                  <span className="font-medium text-destructive">{t("imp.9")}</span>
                 ) : (
-                  <span className="font-medium">Aucune anomalie bloquante.</span>
+                  <span className="font-medium">{t("imp.10")}</span>
                 )}
               </p>
               {counts.length > 0 && (
@@ -181,15 +181,12 @@ export function ImportDialog({
                     })
                   }
                 >
-                  <Download /> Rapport d'anomalies (.xlsx)
+                  <Download /> {t("imp.11")}
                 </Button>
               )}
             </div>
           )}
-          <p className="text-xs text-muted-foreground">
-            L'enregistrement en base (exécution transactionnelle) sera activé une fois la fonction
-            d'import fournie avec l'application.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("imp.12")}</p>
         </section>
       </DialogContent>
     </Dialog>

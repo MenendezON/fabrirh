@@ -11,6 +11,7 @@ import {
   type ChartNode,
 } from "@/lib/org-chart";
 import { ORG_TYPE_LABELS, orgUnitsQuery, sitesQuery } from "@/lib/referentials";
+import { useI18n } from "@/lib/i18n";
 
 const DESCRIPTION = "Unités de l'entreprise et collaborateurs en poste, filtrables par site.";
 
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/organigramme")({
 });
 
 function OrgChartPage() {
+  const { t, tn } = useI18n();
   const { site = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: units = [], isLoading: unitsLoading } = useQuery(orgUnitsQuery);
@@ -41,14 +43,18 @@ function OrgChartPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader eyebrow="Personnel" title="Organigramme" description={DESCRIPTION} />
+      <PageHeader
+        eyebrow={t("nav.group.people")}
+        title={t("nav.orgChart")}
+        description={t("org.desc")}
+      />
       <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="w-full sm:max-w-xs">
-          <FormRow label="Site">
+          <FormRow label={t("emp.site")}>
             <SelectInput
               value={site}
               onChange={(v) => navigate({ search: v ? { site: v } : {}, replace: true })}
-              emptyLabel="Tous les sites"
+              emptyLabel={t("emp.allSites")}
               options={sites
                 .filter((s) => !s.archived_at)
                 .map((s) => ({ value: s.id, label: s.name }))}
@@ -57,20 +63,18 @@ function OrgChartPage() {
         </div>
         <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
           <Users className="size-4" />
-          {chart.total} collaborateur{chart.total > 1 ? "s" : ""} en poste
-          {siteName ? ` à ${siteName}` : ""}
+          {tn("org.count", chart.total)}
+          {siteName ? t("org.atSite", { site: siteName }) : ""}
         </p>
       </div>
 
       {isLoading || unitsLoading ? (
-        <p className="py-12 text-center text-muted-foreground">Chargement…</p>
+        <p className="py-12 text-center text-muted-foreground">{t("shell.loading")}</p>
       ) : error ? (
-        <p className="py-12 text-center text-destructive">Impossible de charger l'organigramme.</p>
+        <p className="py-12 text-center text-destructive">{t("org.1")}</p>
       ) : chart.total === 0 ? (
         <p className="rounded-lg border bg-card px-5 py-12 text-center text-muted-foreground">
-          {site
-            ? "Aucun collaborateur en poste sur ce site."
-            : "Aucun collaborateur dans votre périmètre."}
+          {site ? t("org.noneSite") : t("org.noneScope")}
         </p>
       ) : (
         <div className="space-y-3">
@@ -80,7 +84,7 @@ function OrgChartPage() {
           {chart.unassigned.length > 0 && (
             <section className="rounded-lg border bg-card">
               <h2 className="border-b px-5 py-3 text-sm font-bold">
-                Sans unité active{" "}
+                {t("org.noUnit")}{" "}
                 <span className="font-normal text-muted-foreground">
                   ({chart.unassigned.length})
                 </span>
@@ -95,6 +99,7 @@ function OrgChartPage() {
 }
 
 function UnitNode({ node }: { node: ChartNode }) {
+  useI18n();
   return (
     <details
       open={node.depth < 2}
@@ -125,6 +130,7 @@ function UnitNode({ node }: { node: ChartNode }) {
 }
 
 function Members({ members }: { members: ChartMember[] }) {
+  const { t } = useI18n();
   return (
     <ul className="grid gap-px border-t bg-border sm:grid-cols-2">
       {members.map((m) => (
@@ -149,11 +155,11 @@ function Members({ members }: { members: ChartMember[] }) {
               <span className="flex items-center gap-1.5 truncate text-sm font-medium">
                 {m.name}
                 {m.isManager && (
-                  <Crown className="size-3.5 shrink-0 text-primary" aria-label="Responsable" />
+                  <Crown className="size-3.5 shrink-0 text-primary" aria-label={t("org.2")} />
                 )}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
-                {m.jobTitle ?? "Poste non renseigné"}
+                {m.jobTitle ?? t("org.noJob")}
                 {m.siteName ? ` · ${m.siteName}` : ""}
               </span>
             </span>

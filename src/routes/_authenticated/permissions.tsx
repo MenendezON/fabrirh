@@ -21,6 +21,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { usePermission } from "@/lib/permissions";
 import { dbErrorMessage } from "@/lib/referentials";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/permissions")({
   head: () => ({
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/_authenticated/permissions")({
 const NONE = "none";
 
 function MatrixPage() {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const canEdit = usePermission("users", "edit");
   const { data, isLoading, error } = useQuery(matrixQuery);
@@ -79,7 +81,7 @@ function MatrixPage() {
       if (res.error) throw res.error;
     },
     onSuccess: () => {
-      toast.success("Permission mise à jour.");
+      toast.success(t("prm.1"));
       queryClient.invalidateQueries({ queryKey: matrixQuery.queryKey });
       queryClient.invalidateQueries({ queryKey: ["my-permissions"] });
     },
@@ -92,16 +94,16 @@ function MatrixPage() {
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader
-        eyebrow="Administration"
-        title="Permissions"
-        description="Droits de chaque rôle sur chaque ressource, avec leur périmètre. La base de données applique ces règles : un changement prend effet à la prochaine actualisation des droits de l'utilisateur."
+        eyebrow={t("nav.group.admin")}
+        title={t("nav.permissions")}
+        description={t("prm.2")}
       />
       {isLoading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Chargement…
+          <Loader2 className="size-4 animate-spin" /> {t("shell.loading")}
         </p>
       )}
-      {error && <p className="text-sm text-destructive">Impossible de charger la matrice.</p>}
+      {error && <p className="text-sm text-destructive">{t("prm.3")}</p>}
       {data && (
         <>
           <dl className="mb-6 grid gap-2 rounded-lg border bg-card p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -123,16 +125,14 @@ function MatrixPage() {
                   <h2 id={`role-${role.id}`} className="text-base font-semibold">
                     {role.label}
                   </h2>
-                  {role.requires_mfa && (
-                    <Badge variant="outline">Double authentification exigée</Badge>
-                  )}
+                  {role.requires_mfa && <Badge variant="outline">{t("prm.4")}</Badge>}
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
                       <tr>
                         <th scope="col" className="px-4 py-2 font-medium">
-                          Ressource
+                          {t("lbl.34")}
                         </th>
                         {ACTIONS.map((a) => (
                           <th key={a} scope="col" className="px-2 py-2 font-medium">
@@ -179,7 +179,7 @@ function MatrixPage() {
                                       })
                                     }
                                   >
-                                    <option value={NONE}>Aucun</option>
+                                    <option value={NONE}>{t("common.none")}</option>
                                     {SCOPES.map((s) => (
                                       <option key={s} value={s}>
                                         {SCOPE_LABELS[s]}

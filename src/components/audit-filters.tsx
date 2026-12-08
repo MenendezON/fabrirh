@@ -1,5 +1,6 @@
 import { FormRow, SelectInput } from "@/components/employees/common";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/lib/i18n";
 
 export type PeriodFilters = {
   user?: string | undefined;
@@ -16,12 +17,13 @@ export function UserFilter({
   users: { id: string; name: string }[];
   onChange: (v: string) => void;
 }) {
+  const { t } = useI18n();
   return (
-    <FormRow label="Utilisateur">
+    <FormRow label={t("lbl.27")}>
       <SelectInput
         value={value}
         onChange={onChange}
-        emptyLabel="Tous les utilisateurs"
+        emptyLabel={t("aud.1")}
         options={users.map((u) => ({ value: u.id, label: u.name }))}
       />
     </FormRow>
@@ -37,9 +39,10 @@ export function PeriodFilter({
   to: string;
   onChange: (patch: { from?: string; to?: string }) => void;
 }) {
+  const { t } = useI18n();
   return (
     <>
-      <FormRow label="Du" htmlFor="audit-from">
+      <FormRow label={t("aud.2")} htmlFor="audit-from">
         <Input
           id="audit-from"
           type="date"
@@ -48,7 +51,7 @@ export function PeriodFilter({
           onChange={(e) => onChange({ from: e.target.value })}
         />
       </FormRow>
-      <FormRow label="Au" htmlFor="audit-to">
+      <FormRow label={t("aud.3")} htmlFor="audit-to">
         <Input
           id="audit-to"
           type="date"
@@ -70,15 +73,19 @@ export function Pager({
   hasNext: boolean;
   onPage: (p: number) => void;
 }) {
+  const { t } = useI18n();
   return (
-    <nav aria-label="Pagination" className="mt-4 flex items-center justify-between text-sm">
+    <nav
+      aria-label={t("emp.pagination")}
+      className="mt-4 flex items-center justify-between text-sm"
+    >
       <button
         type="button"
         className="rounded-md border px-3 py-1.5 enabled:hover:bg-muted disabled:opacity-50"
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
-        Précédent
+        {t("common.previous")}
       </button>
       <span className="text-muted-foreground">Page {page}</span>
       <button
@@ -87,7 +94,7 @@ export function Pager({
         disabled={!hasNext}
         onClick={() => onPage(page + 1)}
       >
-        Suivant
+        {t("common.next")}
       </button>
     </nav>
   );

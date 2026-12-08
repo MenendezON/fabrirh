@@ -38,12 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  CONTRACT_LABELS,
-  CONTRACT_TYPES,
-  todayIso,
-  type ContractType,
-} from "@/lib/employee-schemas";
+import { CONTRACT_TYPES, todayIso, type ContractType } from "@/lib/employee-schemas";
 import {
   buildExportRows,
   downloadCsv,
@@ -67,6 +62,7 @@ import {
   type SortKey,
 } from "@/lib/employees";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { usePermissions } from "@/lib/permissions";
 import { useCurrentUser } from "@/lib/roles";
 import {
@@ -77,7 +73,6 @@ import {
   jobTitlesQuery,
   orgUnitsQuery,
   sitesQuery,
-  STATUS_LABELS,
   STATUS_OPTIONS,
 } from "@/lib/referentials";
 
@@ -96,6 +91,8 @@ export const Route = createFileRoute("/_authenticated/employes/")({
 });
 
 function EmployeesPage() {
+  const { t, tn, lang } = useI18n();
+  const nf = new Intl.NumberFormat(lang === "en" ? "en-GB" : "fr-FR");
   const navigate = useNavigate({ from: Route.fullPath });
   const search = parseListSearch(Route.useSearch());
   const { can, ready } = usePermissions();
@@ -185,13 +182,11 @@ function EmployeesPage() {
         if ((page?.length ?? 0) < 1000) break;
       }
       if (rows.length === 0) {
-        toast.info("Aucune ligne à exporter avec ces filtres.");
+        toast.info(t("emp.noRowsToExport"));
         return;
       }
       if (rows.length > EXPORT_ROW_LIMIT) {
-        toast.error(
-          `Export limité à ${EXPORT_ROW_LIMIT.toLocaleString("fr-FR")} lignes : affinez les filtres.`,
-        );
+        toast.error(t("emp.exportLimit", { n: nf.format(EXPORT_ROW_LIMIT) }));
         return;
       }
       const ids = rows.map((r) => r.employee_id ?? "").filter(Boolean);
@@ -203,11 +198,9 @@ function EmployeesPage() {
       const table = buildExportRows(rows, columns, { metrics, salaries });
       if (kind === "csv") downloadCsv(columns, table);
       else await downloadXlsx(columns, table);
-      toast.success(
-        `${rows.length.toLocaleString("fr-FR")} ligne${rows.length > 1 ? "s" : ""} exportée${rows.length > 1 ? "s" : ""}.`,
-      );
+      toast.success(tn("emp.exported", rows.length, { n: nf.format(rows.length) }));
     } catch {
-      toast.error("L'export a échoué. Réessayez, ou affinez les filtres.");
+      toast.error(t("emp.exportFailed"));
     } finally {
       setExporting(false);
     }
@@ -223,16 +216,17 @@ function EmployeesPage() {
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader
-        eyebrow="Personnel"
-        title="Employés"
-        description={DESCRIPTION}
+        eyebrow={t("emp.eyebrow")}
+        title={t("emp.title")}
+        description={t("emp.description")}
         actions={
           <div className="flex items-center gap-2">
             {canExport && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" disabled={exporting || total === 0}>
-                    {exporting ? <Loader2 className="animate-spin" /> : <Download />} Exporter
+                    {exporting ? <Loader2 className="animate-spin" /> : <Download />}{" "}
+                    {t("common.export")}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -245,12 +239,12 @@ function EmployeesPage() {
             )}
             {canImport && (
               <Button variant="outline" onClick={() => setImportOpen(true)}>
-                <Upload /> Importer
+                <Upload /> {t("common.import")}
               </Button>
             )}
             {canCreate && (
               <Button onClick={() => setNewOpen(true)}>
-                <Plus /> Nouvel employé
+                <Plus /> {t("emp.newEmployee")}
               </Button>
             )}
           </div>
@@ -258,7 +252,7 @@ function EmployeesPage() {
       />
 
       <section
-        aria-label="Recherche et filtres"
+        aria-label={t("emp.searchFilters")}
         className="mb-4 space-y-3 rounded-lg border bg-card p-4"
       >
         <div className="relative">
@@ -266,82 +260,82 @@ function EmployeesPage() {
           <Input
             value={qInput}
             onChange={(e) => setQInput(e.target.value)}
-            placeholder="Rechercher par nom, matricule, poste, unité, e-mail ou téléphone"
+            placeholder={t("emp.searchPlaceholder")}
             className="pl-9"
-            aria-label="Rechercher un employé"
+            aria-label={t("emp.searchLabel")}
             maxLength={100}
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <FormRow label="Présence">
+          <FormRow label={t("emp.presence")}>
             <SelectInput
               value={search.presence}
               onChange={(v) => update({ presence: v as EmployeeListSearch["presence"] })}
               options={[
-                { value: "actifs", label: "En poste" },
-                { value: "sortis", label: "Sortis" },
-                { value: "tous", label: "Tous" },
+                { value: "actifs", label: t("emp.active") },
+                { value: "sortis", label: t("emp.left") },
+                { value: "tous", label: t("emp.everyone") },
               ]}
             />
           </FormRow>
-          <FormRow label="Site">
+          <FormRow label={t("emp.site")}>
             <SelectInput
               value={search.site}
               onChange={(v) => update({ site: v })}
-              emptyLabel="Tous les sites"
+              emptyLabel={t("emp.allSites")}
               options={sites
                 .filter((s) => !s.archived_at)
                 .map((s) => ({ value: s.id, label: s.name }))}
             />
           </FormRow>
-          <FormRow label="Unité" hint="Inclut les sous-unités.">
+          <FormRow label={t("emp.unit")} hint={t("emp.unitHint")}>
             <SelectInput
               value={search.unite}
               onChange={(v) => update({ unite: v })}
-              emptyLabel="Toutes les unités"
+              emptyLabel={t("emp.allUnits")}
               options={unitOptions}
             />
           </FormRow>
-          <FormRow label="Poste">
+          <FormRow label={t("emp.job")}>
             <SelectInput
               value={search.poste}
               onChange={(v) => update({ poste: v })}
-              emptyLabel="Tous les postes"
+              emptyLabel={t("emp.allJobs")}
               options={titles
-                .filter((t) => !t.archived_at)
-                .map((t) => ({ value: t.id, label: t.name }))}
+                .filter((jt) => !jt.archived_at)
+                .map((jt) => ({ value: jt.id, label: jt.name }))}
             />
           </FormRow>
-          <FormRow label="Catégorie">
+          <FormRow label={t("emp.category")}>
             <SelectInput
               value={search.categorie}
               onChange={(v) => update({ categorie: v })}
-              emptyLabel="Toutes"
+              emptyLabel={t("emp.allFem")}
               options={categories
                 .filter((c) => !c.archived_at)
                 .map((c) => ({ value: c.id, label: c.code }))}
             />
           </FormRow>
-          <FormRow label="Statut professionnel">
+          <FormRow label={t("emp.proStatus")}>
             <SelectInput
               value={search.statut}
               onChange={(v) => update({ statut: v })}
-              emptyLabel="Tous"
-              options={STATUS_OPTIONS.map((s) => ({ value: s, label: STATUS_LABELS[s] }))}
+              emptyLabel={t("common.all")}
+              options={STATUS_OPTIONS.map((s) => ({ value: s, label: t(`status.${s}`) }))}
             />
           </FormRow>
-          <FormRow label="Type de contrat">
+          <FormRow label={t("emp.contractType")}>
             <SelectInput
               value={search.contrat}
               onChange={(v) => update({ contrat: v })}
-              emptyLabel="Tous"
-              options={CONTRACT_TYPES.map((t) => ({ value: t, label: CONTRACT_LABELS[t] }))}
+              emptyLabel={t("common.all")}
+              options={CONTRACT_TYPES.map((c) => ({ value: c, label: t(`contract.${c}`) }))}
             />
           </FormRow>
           <div className="flex items-end justify-between gap-3 pb-1">
             <Label className="flex items-center gap-2 font-normal text-muted-foreground">
               <Switch checked={search.archives} onCheckedChange={(v) => update({ archives: v })} />
-              Dossiers archivés
+              {t("emp.archived")}
             </Label>
             {filtersActive && (
               <Button
@@ -349,7 +343,7 @@ function EmployeesPage() {
                 size="sm"
                 onClick={() => navigate({ search: {}, replace: true })}
               >
-                <X /> Réinitialiser
+                <X /> {t("common.reset")}
               </Button>
             )}
           </div>
@@ -361,21 +355,26 @@ function EmployeesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <SortHead label="Matricule" k="matricule" search={search} onSort={update} />
-                <SortHead label="Employé" k="nom" search={search} onSort={update} />
-                <SortHead label="Poste" k="poste" search={search} onSort={update} />
-                <SortHead label="Unité" k="unite" search={search} onSort={update} />
-                <SortHead label="Site" k="site" search={search} onSort={update} />
-                <SortHead label="Contrat" k="contrat" search={search} onSort={update} />
-                <TableHead>Ancienneté</TableHead>
-                <TableHead>Situation</TableHead>
+                <SortHead
+                  label={t("emp.matricule")}
+                  k="matricule"
+                  search={search}
+                  onSort={update}
+                />
+                <SortHead label={t("emp.employee")} k="nom" search={search} onSort={update} />
+                <SortHead label={t("emp.job")} k="poste" search={search} onSort={update} />
+                <SortHead label={t("emp.unit")} k="unite" search={search} onSort={update} />
+                <SortHead label={t("emp.site")} k="site" search={search} onSort={update} />
+                <SortHead label={t("emp.contract")} k="contrat" search={search} onSort={update} />
+                <TableHead>{t("emp.seniority")}</TableHead>
+                <TableHead>{t("emp.situation")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading || !ready ? (
                 <TableRow>
                   <TableCell colSpan={8} className="px-4 py-6">
-                    <ListSkeleton label="Chargement de la liste" />
+                    <ListSkeleton label={t("emp.loadingList")} />
                   </TableCell>
                 </TableRow>
               ) : error ? (
@@ -383,7 +382,7 @@ function EmployeesPage() {
                   <TableCell colSpan={8} className="p-4">
                     <ErrorState
                       error={error}
-                      title="Impossible de charger la liste"
+                      title={t("emp.loadError")}
                       onRetry={() => void refetch()}
                     />
                   </TableCell>
@@ -397,10 +396,7 @@ function EmployeesPage() {
                         onClear={() => navigate({ search: {}, replace: true })}
                       />
                     ) : (
-                      <EmptyState
-                        title="Aucun employé dans votre périmètre"
-                        hint="Les dossiers que vous avez le droit de voir apparaîtront ici. Si c'est inattendu, vérifiez votre périmètre avec l'administrateur IT."
-                      />
+                      <EmptyState title={t("emp.emptyTitle")} hint={t("emp.emptyHint")} />
                     )}
                   </TableCell>
                 </TableRow>
@@ -418,19 +414,21 @@ function EmployeesPage() {
         </div>
         <footer className="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:flex-row">
           <p className="text-muted-foreground" aria-live="polite">
-            {total === 0 ? "0 résultat" : `${from}–${to} sur ${total.toLocaleString("fr-FR")}`}
+            {total === 0
+              ? t("emp.zeroResults")
+              : t("emp.range", { from, to, total: nf.format(total) })}
           </p>
-          <nav aria-label="Pagination" className="flex items-center gap-2">
+          <nav aria-label={t("emp.pagination")} className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               disabled={search.page <= 1}
               onClick={() => update({ page: search.page - 1 }, false)}
             >
-              Précédent
+              {t("common.previous")}
             </Button>
             <span className="px-2 text-muted-foreground">
-              Page {Math.min(search.page, pageCount)} sur {pageCount}
+              {t("emp.pageOf", { page: Math.min(search.page, pageCount), count: pageCount })}
             </span>
             <Button
               variant="outline"
@@ -438,7 +436,7 @@ function EmployeesPage() {
               disabled={search.page >= pageCount}
               onClick={() => update({ page: search.page + 1 }, false)}
             >
-              Suivant
+              {t("common.next")}
             </Button>
           </nav>
         </footer>
@@ -484,6 +482,7 @@ function EmployeeLine({
   row: EmployeeRow;
   seniority: number | null | undefined;
 }) {
+  const { t } = useI18n();
   const id = r.employee_id ?? "";
   return (
     <TableRow className={r.archived_at ? "opacity-60" : undefined}>
@@ -509,10 +508,10 @@ function EmployeeLine({
       <TableCell>
         {r.contract_type ? (
           <span className="flex flex-col">
-            <span>{CONTRACT_LABELS[r.contract_type as ContractType]}</span>
+            <span>{t(`contract.${r.contract_type as ContractType}`)}</span>
             {r.contract_type !== "cdi" && r.contract_end && (
               <span className="text-xs text-muted-foreground">
-                jusqu'au {formatDate(r.contract_terminated_on ?? r.contract_end)}
+                {t("emp.until", { date: formatDate(r.contract_terminated_on ?? r.contract_end) })}
               </span>
             )}
           </span>
@@ -523,12 +522,14 @@ function EmployeeLine({
       <TableCell className="whitespace-nowrap">{formatSeniority(seniority)}</TableCell>
       <TableCell>
         {r.archived_at ? (
-          <Badge variant="outline">Archivé</Badge>
+          <Badge variant="outline">{t("emp.statusArchived")}</Badge>
         ) : r.is_active ? (
-          <Badge>En poste</Badge>
+          <Badge>{t("emp.active")}</Badge>
         ) : (
           <Badge variant="secondary">
-            Sorti{r.exit_date ? ` le ${formatDate(r.exit_date)}` : ""}
+            {r.exit_date
+              ? t("emp.statusLeftOn", { date: formatDate(r.exit_date) })
+              : t("emp.statusLeft")}
           </Badge>
         )}
       </TableCell>

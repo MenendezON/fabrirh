@@ -1,3 +1,4 @@
+import { labelMap, tr, type MessageKey } from "@/lib/i18n";
 import { z } from "zod";
 
 import { isCountryCode } from "@/lib/countries";
@@ -114,15 +115,10 @@ export const emptyToNull = (v: string): string | null => (v.trim() === "" ? null
 
 export const GENDERS = ["F", "M"] as const;
 export type Gender = (typeof GENDERS)[number];
-export const GENDER_LABELS: Record<Gender, string> = { F: "Femme", M: "Homme" };
+export const GENDER_LABELS = labelMap("gender", GENDERS);
 
 export const MARITAL_STATUS = ["celibataire", "marie", "divorce", "veuf"] as const;
-export const MARITAL_LABELS: Record<(typeof MARITAL_STATUS)[number], string> = {
-  celibataire: "Célibataire",
-  marie: "Marié(e)",
-  divorce: "Divorcé(e)",
-  veuf: "Veuf / veuve",
-};
+export const MARITAL_LABELS = labelMap("marital", MARITAL_STATUS);
 
 export const employeeSchema = z
   .object({
@@ -242,10 +238,12 @@ export const KINSHIP_OPTIONS = [
 ] as const;
 
 export const ID_DOCUMENT_TYPES = ["cni", "passport", "consular_card"] as const;
-export const ID_DOCUMENT_LABELS: Record<(typeof ID_DOCUMENT_TYPES)[number], string> = {
-  cni: "Carte nationale d'identité",
-  passport: "Passeport",
-  consular_card: "Carte consulaire",
+export const ID_DOCUMENT_LABELS = labelMap("idtype", ID_DOCUMENT_TYPES);
+
+/** Libellé affiché d'un lien de parenté (la valeur enregistrée reste le texte français). */
+export const kinshipLabel = (value: string): string => {
+  const i = (KINSHIP_OPTIONS as readonly string[]).indexOf(value);
+  return i < 0 ? value : tr(`kin.${i}` as MessageKey);
 };
 
 export const sensitiveSchema = z
@@ -353,12 +351,7 @@ export type AssignmentForm = z.infer<ReturnType<typeof assignmentSchema>>;
 
 export const CONTRACT_TYPES = ["cdi", "cdd", "stage", "consultant"] as const;
 export type ContractType = (typeof CONTRACT_TYPES)[number];
-export const CONTRACT_LABELS: Record<ContractType, string> = {
-  cdi: "CDI",
-  cdd: "CDD",
-  stage: "Stage",
-  consultant: "Consultant",
-};
+export const CONTRACT_LABELS = labelMap("contract", CONTRACT_TYPES);
 
 /** `maxMonths` : paramètre « durée maximale d'un contrat à durée déterminée » (null si illisible). */
 export const contractSchema = (maxMonths: number | null) =>

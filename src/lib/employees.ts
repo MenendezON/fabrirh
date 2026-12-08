@@ -1,3 +1,4 @@
+import { tr, translated } from "@/lib/i18n";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -32,8 +33,9 @@ export function formatSeniority(months: number | null | undefined): string {
   const years = Math.floor(months / 12);
   const rest = months % 12;
   const parts = [];
-  if (years > 0) parts.push(`${years} an${years > 1 ? "s" : ""}`);
-  if (rest > 0 || years === 0) parts.push(`${rest} mois`);
+  if (years > 0)
+    parts.push(tr(years > 1 ? "common.yearsShortPlural" : "common.yearsShort", { n: years }));
+  if (rest > 0 || years === 0) parts.push(tr("common.monthsShort", { n: rest }));
   return parts.join(" ");
 }
 
@@ -264,7 +266,7 @@ export const managerOptionsQuery = queryOptions({
 
 // ---------- Journal d'un dossier ----------
 
-export const EMPLOYEE_TABLE_LABELS: Record<string, string> = {
+export const EMPLOYEE_TABLE_LABELS: Record<string, string> = translated({
   employees: "Dossier",
   employee_sensitive: "Données sensibles",
   employee_sites: "Site",
@@ -274,9 +276,9 @@ export const EMPLOYEE_TABLE_LABELS: Record<string, string> = {
   compensation: "Rémunération",
   documents: "Document",
   employee_reviews: "Appréciation",
-};
+});
 
-const EMPLOYEE_FIELD_LABELS: Record<string, string> = {
+const EMPLOYEE_FIELD_LABELS: Record<string, string> = translated({
   matricule: "Matricule",
   last_name: "Nom",
   first_names: "Prénoms",
@@ -322,7 +324,7 @@ const EMPLOYEE_FIELD_LABELS: Record<string, string> = {
   review_date: "Date de l'appréciation",
   rating: "Note",
   comment: "Commentaire",
-};
+});
 
 /** Colonnes dont la valeur n'est qu'un identifiant technique : on signale le changement sans l'afficher. */
 const ID_FIELDS = new Set([
@@ -354,7 +356,7 @@ const rec = (v: unknown): Record<string, unknown> =>
 
 const showValue = (field: string, v: unknown): string => {
   if (v === null || v === undefined || v === "") return "—";
-  if (typeof v === "boolean") return v ? "Oui" : "Non";
+  if (typeof v === "boolean") return v ? tr("common.yes") : tr("common.no");
   if (field.endsWith("_date") || field.endsWith("_on") || field === "end_date") {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));
     if (m) return `${m[3]}/${m[2]}/${m[1]}`;
@@ -378,24 +380,31 @@ export function summarizeEmployeeChange(entry: {
   const newD = rec(entry.new_data);
   const sensitive = entry.table_name === "employee_sensitive";
 
-  if (entry.action === "INSERT") return [`${noun} : création`];
-  if (entry.action === "DELETE") return [`${noun} : suppression`];
+  if (entry.action === "INSERT") return [tr("aud.sCreated", { noun })];
+  if (entry.action === "DELETE") return [tr("aud.sDeleted", { noun })];
 
   const lines: string[] = [];
   for (const field of entry.changed_fields ?? []) {
     if (SKIPPED_FIELDS.has(field)) continue;
     if (field === "archived_at") {
-      lines.push(newD["archived_at"] ? `${noun} : archivé` : `${noun} : restauré`);
+      lines.push(
+        newD["archived_at"] ? tr("aud.sArchived", { noun }) : tr("aud.sRestored", { noun }),
+      );
       continue;
     }
     const label = EMPLOYEE_FIELD_LABELS[field] ?? field;
-    if (sensitive || ID_FIELDS.has(field)) lines.push(`${noun} : ${label} modifié`);
+    if (sensitive || ID_FIELDS.has(field)) lines.push(tr("aud.sFieldChanged", { noun, label }));
     else
       lines.push(
-        `${noun} : ${label} ${showValue(field, oldD[field])} → ${showValue(field, newD[field])}`,
+        tr("aud.sFieldDiff", {
+          noun,
+          label,
+          from: showValue(field, oldD[field]),
+          to: showValue(field, newD[field]),
+        }),
       );
   }
-  return lines.length ? lines : [`${noun} : mise à jour`];
+  return lines.length ? lines : [tr("aud.sUpdated", { noun })];
 }
 
 // ---------- URL propre ----------

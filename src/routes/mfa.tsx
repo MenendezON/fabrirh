@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { mfaCodeError } from "@/lib/mfa";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { pageHead } from "@/lib/seo";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/mfa")({
   validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
@@ -32,6 +33,7 @@ type Step =
   | { kind: "error"; message: string };
 
 function MfaPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const search = Route.useSearch();
@@ -59,7 +61,7 @@ function MfaPage() {
         if (!cancelled)
           setStep({
             kind: "error",
-            message: "Impossible de lire votre configuration de sécurité.",
+            message: t("mfa.1"),
           });
         return;
       }
@@ -80,7 +82,7 @@ function MfaPage() {
       if (enrollError || !enrolled) {
         setStep({
           kind: "error",
-          message: "Impossible de démarrer la configuration. Réessayez dans un instant.",
+          message: t("mfa.2"),
         });
         return;
       }
@@ -117,7 +119,7 @@ function MfaPage() {
     }
     // La session est passée à « aal2 » : on repart de zéro pour recharger rôles et permissions.
     queryClient.clear();
-    toast.success("Vérification réussie.");
+    toast.success(t("mfa.3"));
     navigate({ to: target, replace: true });
   }
 
@@ -131,12 +133,12 @@ function MfaPage() {
     <AuthLayout>
       <div className="mb-6 flex items-center gap-3">
         <ShieldCheck className="size-7 text-primary" />
-        <h1 className="text-2xl font-bold">Vérification en deux étapes</h1>
+        <h1 className="text-2xl font-bold">{t("mfa.4")}</h1>
       </div>
 
       {step.kind === "loading" && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Chargement…
+          <Loader2 className="size-4 animate-spin" /> {t("shell.loading")}
         </p>
       )}
 
@@ -146,27 +148,21 @@ function MfaPage() {
         <form onSubmit={submit} className="space-y-4" noValidate>
           {step.kind === "enroll" ? (
             <div className="space-y-3 text-sm text-muted-foreground">
-              <p>
-                Votre rôle exige une double authentification. Scannez ce code avec une application
-                d'authentification (Google Authenticator, Microsoft Authenticator, Authy…), puis
-                saisissez le code à 6 chiffres affiché.
-              </p>
+              <p>{t("mfa.5")}</p>
               <img
                 src={step.qr}
-                alt="Code QR à scanner"
+                alt={t("mfa.6")}
                 className="mx-auto size-44 rounded-md border bg-white p-2"
               />
               <p className="break-all text-center font-mono text-xs">
-                Saisie manuelle : <span className="select-all">{step.secret}</span>
+                {t("mfa.7")} <span className="select-all">{step.secret}</span>
               </p>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              Saisissez le code à 6 chiffres affiché par votre application d'authentification.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("mfa.8")}</p>
           )}
           <div className="space-y-1.5">
-            <Label htmlFor="mfa-code">Code à 6 chiffres</Label>
+            <Label htmlFor="mfa-code">{t("mfa.9")}</Label>
             <Input
               id="mfa-code"
               inputMode="numeric"
@@ -191,7 +187,7 @@ function MfaPage() {
         onClick={signOut}
         className="mt-6 text-sm text-muted-foreground underline underline-offset-4"
       >
-        Se déconnecter
+        {t("shell.signOut")}
       </button>
     </AuthLayout>
   );

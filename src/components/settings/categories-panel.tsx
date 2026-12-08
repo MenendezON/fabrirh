@@ -32,8 +32,10 @@ import {
   useRefRights,
   useUsage,
 } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 export function CategoriesPanel() {
+  const { t } = useI18n();
   const { data, isLoading } = useQuery(categoriesQuery);
   const rights = useRefRights();
   const usage = useUsage("category_id");
@@ -55,8 +57,8 @@ export function CategoriesPanel() {
 
   return (
     <Panel
-      title="Catégories professionnelles"
-      description="Chaque catégorie propose un statut par défaut lors d'une affectation."
+      title={t("cat.1")}
+      description={t("cat.2")}
       count={rows.length}
       showArchived={showArchived}
       onShowArchived={setShowArchived}
@@ -66,7 +68,7 @@ export function CategoriesPanel() {
       {isLoading ? (
         <Loading />
       ) : rows.length === 0 ? (
-        <EmptyRow>Aucune catégorie.</EmptyRow>
+        <EmptyRow>{t("cat.3")}</EmptyRow>
       ) : (
         <ul className="divide-y">
           {rows.map((c) => (
@@ -82,7 +84,7 @@ export function CategoriesPanel() {
               <span className="flex items-center gap-1">
                 {rights.canEdit && !c.archived_at && (
                   <Button variant="ghost" size="sm" onClick={() => open(c)}>
-                    <Pencil /> Modifier
+                    <Pencil /> {t("common.edit")}
                   </Button>
                 )}
                 {rights.canArchive && (
@@ -115,15 +117,15 @@ export function CategoriesPanel() {
           )
         }
       >
-        <Field label="Code" hint="Unique, sans distinction de casse.">
+        <Field label={t("lbl.18")} hint={t("cat.4")}>
           <Input
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            placeholder="Ex. B2"
+            placeholder={t("cat.5")}
             autoFocus
           />
         </Field>
-        <Field label="Statut par défaut">
+        <Field label={t("lbl.21")}>
           <Select value={status} onValueChange={(v) => setStatus(v as EmployeeStatus)}>
             <SelectTrigger>
               <SelectValue />
@@ -137,11 +139,11 @@ export function CategoriesPanel() {
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Ordre d'affichage">
+        <Field label={t("orgt.8")}>
           <Input
             type="number"
             inputMode="numeric"
-            placeholder="Ex. 10"
+            placeholder={t("orgt.9")}
             value={order}
             onChange={(e) => setOrder(e.target.value)}
           />

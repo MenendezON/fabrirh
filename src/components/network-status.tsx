@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { WifiOff } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 /** Bandeau hors-ligne : jamais d'écran vide sans explication. */
 export function OfflineBanner() {
@@ -33,6 +34,7 @@ const SLOW_AFTER_MS = 3000;
 
 /** Barre de progression fine + message quand une requête dépasse 3 s (au lieu d'un cercle figé). */
 export function SlowNetworkBar() {
+  const { t } = useI18n();
   const busy = useIsFetching() + useIsMutating() > 0;
   const [slow, setSlow] = useState(false);
   const [shown, setShown] = useState(false);
@@ -59,7 +61,7 @@ export function SlowNetworkBar() {
       </div>
       {slow && (
         <p className="mx-auto mt-2 w-fit rounded-md bg-card px-3 py-1 text-xs text-muted-foreground shadow ring-1 ring-border">
-          Connexion lente… le chargement continue, ne quittez pas la page.
+          {t("net.1")}
         </p>
       )}
     </div>

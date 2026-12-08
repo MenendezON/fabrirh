@@ -62,6 +62,7 @@ type NavItem = {
     | "/api-docs"
     | "/documentation";
   labelKey: MessageKey;
+  group: NavGroup;
   icon: LucideIcon;
   roles?: AppRole[];
   /** Visible seulement si le compte est rattaché à une fiche employé. */
@@ -70,19 +71,36 @@ type NavItem = {
   permission?: [Resource, Action];
 };
 
+type NavGroup = "general" | "people" | "contracts" | "admin" | "help";
+const GROUP_ORDER: NavGroup[] = ["general", "people", "contracts", "admin", "help"];
+
 const NAV: NavItem[] = [
-  { to: "/accueil", labelKey: "nav.home", icon: Home },
-  { to: "/mon-profil", labelKey: "nav.profile", icon: UserRound, selfService: true },
+  { to: "/accueil", labelKey: "nav.home", group: "general", icon: Home },
+  {
+    to: "/mon-profil",
+    labelKey: "nav.profile",
+    group: "general",
+    icon: UserRound,
+    selfService: true,
+  },
   {
     to: "/tableau-de-bord",
     labelKey: "nav.dashboards",
+    group: "general",
     icon: ChartColumn,
     permission: ["dashboards", "view"],
   },
-  { to: "/employes", labelKey: "nav.employees", icon: Users, permission: ["employees", "view"] },
+  {
+    to: "/employes",
+    labelKey: "nav.employees",
+    group: "people",
+    icon: Users,
+    permission: ["employees", "view"],
+  },
   {
     to: "/demandes-coordonnees",
     labelKey: "nav.contactRequests",
+    group: "people",
     icon: ClipboardCheck,
     permission: ["employees", "edit"],
   },
@@ -95,57 +113,83 @@ const NAV: NavItem[] = [
   {
     to: "/demandes-acces",
     labelKey: "nav.accessRequests",
+    group: "people",
     icon: UserPlus,
     permission: ["users", "create"],
   },
   {
     to: "/organigramme",
     labelKey: "nav.orgChart",
+    group: "people",
     icon: Network,
     permission: ["employees", "view"],
   },
   {
     to: "/contrats/echeances",
     labelKey: "nav.contractEnds",
+    group: "contracts",
     icon: CalendarClock,
     permission: ["contracts", "view"],
   },
   {
     to: "/contrats/retraites",
     labelKey: "nav.retirements",
+    group: "contracts",
     icon: Hourglass,
     permission: ["contracts", "view"],
   },
   {
     to: "/contrats/a-regulariser",
     labelKey: "nav.toRegularize",
+    group: "contracts",
     icon: TriangleAlert,
     permission: ["contracts", "view"],
   },
   {
     to: "/parametres",
     labelKey: "nav.hrSettings",
+    group: "admin",
     icon: SlidersHorizontal,
     roles: ["admin_it", "drh"],
   },
-  { to: "/utilisateurs", labelKey: "nav.users", icon: Users, permission: ["users", "view"] },
+  {
+    to: "/utilisateurs",
+    labelKey: "nav.users",
+    group: "admin",
+    icon: Users,
+    permission: ["users", "view"],
+  },
   {
     to: "/permissions",
     labelKey: "nav.permissions",
+    group: "admin",
     icon: ShieldCheck,
     permission: ["users", "view"],
   },
-  { to: "/journal", labelKey: "nav.auditLog", icon: History, permission: ["audit", "view"] },
+  {
+    to: "/journal",
+    labelKey: "nav.auditLog",
+    group: "admin",
+    icon: History,
+    permission: ["audit", "view"],
+  },
   {
     to: "/acces-documents",
     labelKey: "nav.documentAccess",
+    group: "admin",
     icon: FileSearch,
     permission: ["audit", "view"],
   },
-  { to: "/api-cles", labelKey: "nav.apiKeys", icon: KeyRound, roles: ["admin_it"] },
-  { to: "/api-docs", labelKey: "nav.apiDocs", icon: FileCode, roles: ["admin_it"] },
-  { to: "/documentation", labelKey: "nav.documentation", icon: FileText, roles: ["admin_it"] },
-  { to: "/aide", labelKey: "nav.guide", icon: BookOpen },
+  { to: "/api-cles", labelKey: "nav.apiKeys", group: "admin", icon: KeyRound, roles: ["admin_it"] },
+  { to: "/api-docs", labelKey: "nav.apiDocs", group: "admin", icon: FileCode, roles: ["admin_it"] },
+  {
+    to: "/documentation",
+    labelKey: "nav.documentation",
+    group: "admin",
+    icon: FileText,
+    roles: ["admin_it"],
+  },
+  { to: "/aide", labelKey: "nav.guide", group: "help", icon: BookOpen },
 ];
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -165,22 +209,33 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="border-b border-sidebar-border px-5 py-5">
         <BrandName inverted />
       </div>
-      <nav className="flex-1 space-y-1 px-3 py-5" aria-label={t("nav.main")}>
-        {items.map(({ to, labelKey, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            onClick={onNavigate}
-            className="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            activeProps={{
-              className:
-                "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_3px_0_0_var(--sidebar-primary)]",
-            }}
-          >
-            <Icon className="size-4" />
-            {t(labelKey)}
-          </Link>
-        ))}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label={t("nav.main")}>
+        {GROUP_ORDER.map((group) => {
+          const groupItems = items.filter((item) => item.group === group);
+          if (groupItems.length === 0) return null;
+          return (
+            <div key={group}>
+              <p className="eyebrow mb-1.5 px-3 text-sidebar-muted/70">{t(`nav.group.${group}`)}</p>
+              <div className="space-y-0.5">
+                {groupItems.map(({ to, labelKey, icon: Icon }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    onClick={onNavigate}
+                    className="group flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    activeProps={{
+                      className:
+                        "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_3px_0_0_var(--sidebar-primary)]",
+                    }}
+                  >
+                    <Icon className="size-4" />
+                    {t(labelKey)}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </nav>
       <div className="border-t border-sidebar-border p-4">
         {user && (
@@ -191,7 +246,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </p>
           </div>
         )}
-        <LanguageSwitcher inverted className="mb-3 ml-1" />
         <button
           type="button"
           onClick={signOut}
@@ -231,6 +285,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-sidebar px-4 py-3 text-sidebar-foreground lg:hidden">
           <BrandName inverted />
           <div className="flex items-center gap-1">
+            <LanguageSwitcher inverted />
             <NotificationBell inverted />
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -250,7 +305,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <div className="sticky top-0 z-20 hidden items-center justify-end border-b bg-background px-8 py-2 lg:flex">
-          <NotificationBell />
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <NotificationBell />
+          </div>
         </div>
 
         <main id="contenu" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-8 sm:py-10">

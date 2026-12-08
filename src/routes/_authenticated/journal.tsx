@@ -17,6 +17,7 @@ import {
 } from "@/lib/audit-view";
 import { formatDateTime } from "@/lib/format";
 import type { ExportTable } from "@/lib/table-export";
+import { useI18n, trText } from "@/lib/i18n";
 
 const DESCRIPTION =
   "Chaque création, modification ou archivage est enregistré automatiquement. Le journal est en lecture seule.";
@@ -62,6 +63,7 @@ export const Route = createFileRoute("/_authenticated/journal")({
 });
 
 function useUserNames() {
+  const { t } = useI18n();
   return useQuery({
     queryKey: ["audit", "users"],
     staleTime: 60_000,
@@ -77,6 +79,7 @@ function useUserNames() {
 }
 
 function JournalContent() {
+  const { t } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const page = search.page ?? 1;
@@ -122,9 +125,11 @@ function JournalContent() {
   // Une ligne par champ modifié (ou une seule ligne si l'entrée n'a pas de détail).
   const exportTable: ExportTable = {
     name: "journal-audit",
-    headers: ["Date", "Utilisateur", "Élément", "Action", "Champ", "Avant", "Après"],
+    headers: ["Date", "Utilisateur", "Élément", "Action", "Champ", "Avant", "Après"].map(trText),
     rows: entries.flatMap((e) => {
-      const who = e.created_by ? (names.get(e.created_by) ?? "Utilisateur inconnu") : "Système";
+      const who = e.created_by
+        ? (names.get(e.created_by) ?? trText("Utilisateur inconnu"))
+        : trText("Système");
       const head = [
         formatDateTime(e.created_at),
         who,
@@ -141,28 +146,28 @@ function JournalContent() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        eyebrow="Traçabilité"
-        title="Journal d'audit"
-        description={DESCRIPTION}
+        eyebrow={t("jrn.1")}
+        title={t("nav.auditLog")}
+        description={trText(DESCRIPTION)}
         actions={<ExportButtons table={exportTable} pageOnly />}
       />
       <div className="mb-6 grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
         <UserFilter value={search.user ?? ""} users={users} onChange={(v) => set({ user: v })} />
-        <FormRow label="Élément">
+        <FormRow label={t("jrn.2")}>
           <SelectInput
             value={search.table ?? ""}
             onChange={(v) => set({ table: v })}
-            emptyLabel="Tous les éléments"
+            emptyLabel={t("jrn.3")}
             options={Object.entries(AUDIT_TABLE_LABELS)
               .sort((a, b) => a[1].localeCompare(b[1], "fr"))
               .map(([value, label]) => ({ value, label }))}
           />
         </FormRow>
-        <FormRow label="Action">
+        <FormRow label={t("lbl.33")}>
           <SelectInput
             value={search.action ?? ""}
             onChange={(v) => set({ action: v })}
-            emptyLabel="Toutes les actions"
+            emptyLabel={t("jrn.4")}
             options={Object.entries(AUDIT_ACTION_LABELS).map(([value, label]) => ({
               value,
               label,
@@ -174,17 +179,17 @@ function JournalContent() {
 
       {isLoading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Chargement…
+          <Loader2 className="size-4 animate-spin" /> {t("shell.loading")}
         </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          Impossible de charger le journal.
+          {t("jrn.5")}
         </p>
       )}
       {data && entries.length === 0 && (
         <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
-          Aucune entrée pour ces filtres.
+          {t("jrn.6")}
         </p>
       )}
       {entries.length > 0 && (
@@ -198,7 +203,9 @@ function JournalContent() {
                     {formatDateTime(e.created_at)}
                   </p>
                   <p className="mt-1 truncate">
-                    {e.created_by ? (names.get(e.created_by) ?? "Utilisateur inconnu") : "Système"}
+                    {e.created_by
+                      ? (names.get(e.created_by) ?? trText("Utilisateur inconnu"))
+                      : trText("Système")}
                   </p>
                 </div>
                 <div className="min-w-0">
@@ -212,9 +219,9 @@ function JournalContent() {
                     <table className="mt-2 w-full text-sm">
                       <thead className="sr-only">
                         <tr>
-                          <th scope="col">Champ</th>
-                          <th scope="col">Avant</th>
-                          <th scope="col">Après</th>
+                          <th scope="col">{t("jrn.7")}</th>
+                          <th scope="col">{t("jrn.8")}</th>
+                          <th scope="col">{t("jrn.9")}</th>
                         </tr>
                       </thead>
                       <tbody>

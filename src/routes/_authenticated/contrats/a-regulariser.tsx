@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { contractAlertsQuery, toRegularize } from "@/lib/contracts";
 import { CONTRACT_LABELS } from "@/lib/employee-schemas";
 import { fullName } from "@/lib/employees";
+import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import type { ExportTable } from "@/lib/table-export";
 import { orgUnitsQuery, sitesQuery } from "@/lib/referentials";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/contrats/a-regulariser")({
 });
 
 function ToRegularizePage() {
+  const { t, tn } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: alerts, error } = useQuery(contractAlertsQuery);
@@ -47,7 +49,15 @@ function ToRegularizePage() {
 
   const exportTable: ExportTable | null = rows && {
     name: "contrats-a-regulariser",
-    headers: ["Matricule", "Employé", "Contrat", "Échu le", "Jours de retard", "Site", "Unité"],
+    headers: [
+      t("fol.matricule"),
+      t("fol.employee"),
+      t("fol.contract"),
+      t("fol.expiredOn"),
+      t("fol.lateDays"),
+      t("fol.site"),
+      t("fol.unit"),
+    ],
     rows: rows.map((r) => [
       r.matricule,
       fullName(r),
@@ -61,8 +71,8 @@ function ToRegularizePage() {
 
   return (
     <FollowupShell
-      title={TITLE}
-      description={DESCRIPTION}
+      title={t("fol.tab.regularize")}
+      description={t("fol.reg.desc")}
       search={search}
       onSearch={(next) => navigate({ search: next, replace: true })}
       count={rows?.length ?? null}
@@ -70,12 +80,19 @@ function ToRegularizePage() {
     >
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          Impossible de charger les contrats.
+          {t("fol.loadContracts")}
         </p>
       ) : (
         <FollowupTable
-          headers={["Employé", "Contrat", "Échu le", "Retard", "Site", "Unité"]}
-          empty="Aucun contrat à régulariser."
+          headers={[
+            t("fol.employee"),
+            t("fol.contract"),
+            t("fol.expiredOn"),
+            t("fol.late"),
+            t("fol.site"),
+            t("fol.unit"),
+          ]}
+          empty={t("fol.reg.empty")}
           rows={
             rows?.map((r) => [
               <PersonCell key="p" row={r} />,
@@ -84,8 +101,7 @@ function ToRegularizePage() {
               </Badge>,
               r.contract_end ? formatDate(r.contract_end) : "—",
               <Badge key="d" variant="destructive">
-                {Math.abs(r.days_remaining ?? 0)} jour
-                {Math.abs(r.days_remaining ?? 0) > 1 ? "s" : ""}
+                {tn("fol.dayCount", Math.abs(r.days_remaining ?? 0))}
               </Badge>,
               siteName(r.primary_site_id),
               unitName(r.org_unit_id),

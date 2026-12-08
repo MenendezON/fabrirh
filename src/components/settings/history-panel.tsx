@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDateTime } from "@/lib/format";
 import { REFERENTIAL_TABLES, summarizeChange, TABLE_LABELS } from "@/lib/referentials";
 import { EmptyRow, Loading } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 const ACTION_LABELS: Record<string, string> = {
   INSERT: "Création",
@@ -14,6 +15,7 @@ const ACTION_LABELS: Record<string, string> = {
 const LIMIT = 200;
 
 export function HistoryPanel() {
+  const { t } = useI18n();
   const { data, isLoading, error } = useQuery({
     queryKey: ["ref-history"],
     queryFn: async () => {
@@ -37,7 +39,7 @@ export function HistoryPanel() {
   return (
     <section className="rounded-lg border bg-card">
       <header className="border-b px-5 py-4">
-        <h2 className="text-lg font-bold">Historique des modifications</h2>
+        <h2 className="text-lg font-bold">{t("hsp.1")}</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
           Chaque création, modification et archivage est enregistré automatiquement. Les {LIMIT}{" "}
           dernières entrées sont affichées.
@@ -46,11 +48,9 @@ export function HistoryPanel() {
       {isLoading ? (
         <Loading />
       ) : error ? (
-        <p className="px-5 py-8 text-center text-sm text-destructive">
-          Impossible de charger l'historique.
-        </p>
+        <p className="px-5 py-8 text-center text-sm text-destructive">{t("hsp.2")}</p>
       ) : data && data.entries.length === 0 ? (
-        <EmptyRow>Aucune modification enregistrée.</EmptyRow>
+        <EmptyRow>{t("hst.2")}</EmptyRow>
       ) : (
         <ol className="divide-y">
           {data?.entries.map((e) => (

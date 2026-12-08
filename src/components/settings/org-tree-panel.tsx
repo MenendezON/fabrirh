@@ -37,12 +37,14 @@ import {
   useRefRights,
   useUsage,
 } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 const ROOT = "__root__";
 
 type Draft = { id?: string; name: string; type: OrgUnitType; parentId: string; order: string };
 
 export function OrgTreePanel() {
+  const { t } = useI18n();
   const { data: units = [], isLoading } = useQuery(orgUnitsQuery);
   const rights = useRefRights();
   const usage = useUsage("org_unit_id");
@@ -101,8 +103,8 @@ export function OrgTreePanel() {
 
   return (
     <Panel
-      title="Arbre organisationnel"
-      description="Directions, départements, services et équipes. Une unité ne s'archive qu'une fois ses sous-unités archivées."
+      title={t("orgt.1")}
+      description={t("orgt.2")}
       count={nodes.length}
       showArchived={showArchived}
       onShowArchived={setShowArchived}
@@ -112,7 +114,7 @@ export function OrgTreePanel() {
       {isLoading ? (
         <Loading />
       ) : nodes.length === 0 ? (
-        <EmptyRow>Aucune unité.</EmptyRow>
+        <EmptyRow>{t("orgt.3")}</EmptyRow>
       ) : (
         <ul className="divide-y">
           {nodes.map((n) => {
@@ -140,12 +142,12 @@ export function OrgTreePanel() {
                 <span className="flex shrink-0 items-center gap-1">
                   {rights.canCreate && !archived && allowedChildTypes(n.type).length > 0 && (
                     <Button variant="ghost" size="sm" onClick={() => openNew(n.id)}>
-                      <Plus /> Sous-unité
+                      <Plus /> {t("orgt.4")}
                     </Button>
                   )}
                   {rights.canEdit && !archived && (
                     <Button variant="ghost" size="sm" onClick={() => openEdit(n)}>
-                      <Pencil /> Modifier
+                      <Pencil /> {t("common.edit")}
                     </Button>
                   )}
                   {rights.canArchive && (
@@ -197,21 +199,21 @@ export function OrgTreePanel() {
       >
         {draft && (
           <>
-            <Field label="Nom">
+            <Field label={t("common.name")}>
               <Input
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                placeholder="Ex. Direction de la production"
+                placeholder={t("orgt.5")}
                 autoFocus
               />
             </Field>
-            <Field label="Unité parente">
+            <Field label={t("lbl.20")}>
               <Select value={draft.parentId} onValueChange={changeParent}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ROOT}>Aucune (niveau supérieur)</SelectItem>
+                  <SelectItem value={ROOT}>{t("orgt.6")}</SelectItem>
                   {parentOptions.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {"— ".repeat(p.depth)}
@@ -221,10 +223,7 @@ export function OrgTreePanel() {
                 </SelectContent>
               </Select>
             </Field>
-            <Field
-              label="Type"
-              hint="Une sous-unité est toujours d'un niveau inférieur à son parent."
-            >
+            <Field label={t("ctt.11")} hint={t("orgt.7")}>
               <Select
                 value={draft.type}
                 onValueChange={(v) => setDraft({ ...draft, type: v as OrgUnitType })}
@@ -241,11 +240,11 @@ export function OrgTreePanel() {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Ordre d'affichage">
+            <Field label={t("orgt.8")}>
               <Input
                 type="number"
                 inputMode="numeric"
-                placeholder="Ex. 10"
+                placeholder={t("orgt.9")}
                 value={draft.order}
                 onChange={(e) => setDraft({ ...draft, order: e.target.value })}
               />

@@ -1,3 +1,4 @@
+import { labelMap } from "@/lib/i18n";
 import { z } from "zod";
 
 import { optionalUuid, REQUIRED } from "@/lib/employee-schemas";
@@ -7,19 +8,15 @@ export type ReviewRecord = Database["public"]["Tables"]["employee_reviews"]["Row
 
 export const REVIEW_KINDS = ["contract", "performance", "other"] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
-export const REVIEW_KIND_LABELS: Record<ReviewKind, string> = {
-  contract: "Appréciation de contrat",
-  performance: "Évaluation de performance",
-  other: "Autre",
-};
+export const REVIEW_KIND_LABELS = labelMap("rev.kind", REVIEW_KINDS);
 
-export const RATING_LABELS: Record<number, string> = {
-  1: "Insuffisant",
-  2: "À améliorer",
-  3: "Satisfaisant",
-  4: "Très bien",
-  5: "Excellent",
-};
+export const RATING_LABELS: Record<number, string> = labelMap("rev.rating", [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+] as const) as unknown as Record<number, string>;
 
 export const reviewSchema = z.object({
   kind: z.string().refine((v) => (REVIEW_KINDS as readonly string[]).includes(v), REQUIRED),

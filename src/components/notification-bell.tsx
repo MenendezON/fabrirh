@@ -10,8 +10,10 @@ import {
   unreadCount,
 } from "@/lib/contracts";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
+  const { t, tn } = useI18n();
   const queryClient = useQueryClient();
   const { data: rows = [], isError } = useQuery(notificationsQuery);
   const unread = unreadCount(rows);
@@ -27,11 +29,7 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={
-            unread > 0
-              ? `Notifications : ${unread} non lue${unread > 1 ? "s" : ""}`
-              : "Notifications"
-          }
+          aria-label={unread > 0 ? tn("nbl.unread", unread) : t("nbl.1")}
           className={`relative rounded-md p-2 ${inverted ? "hover:bg-sidebar-accent" : "hover:bg-muted"}`}
         >
           <Bell className="size-5" />
@@ -47,22 +45,20 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
-          <p className="text-sm font-semibold">Notifications</p>
+          <p className="text-sm font-semibold">{t("nbl.1")}</p>
           <Button
             variant="ghost"
             size="sm"
             disabled={unread === 0 || markRead.isPending}
             onClick={() => markRead.mutate(unreadIds)}
           >
-            Tout marquer comme lu
+            {t("nbl.2")}
           </Button>
         </div>
         {isError ? (
-          <p className="px-4 py-6 text-sm text-destructive">
-            Impossible de charger les notifications.
-          </p>
+          <p className="px-4 py-6 text-sm text-destructive">{t("nbl.3")}</p>
         ) : rows.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-muted-foreground">Aucune notification.</p>
+          <p className="px-4 py-6 text-sm text-muted-foreground">{t("nbl.4")}</p>
         ) : (
           <ul className="max-h-96 divide-y overflow-y-auto">
             {rows.map((n) => {
@@ -78,7 +74,7 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
                   >
                     <span className="flex items-center gap-2 font-medium">
                       {isUnread && (
-                        <span className="size-2 shrink-0 bg-primary" aria-label="Non lue" />
+                        <span className="size-2 shrink-0 bg-primary" aria-label={t("nbl.5")} />
                       )}
                       {title}
                     </span>

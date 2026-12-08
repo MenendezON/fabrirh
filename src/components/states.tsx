@@ -4,12 +4,14 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useI18n } from "@/lib/i18n";
 import { userMessage } from "@/lib/log";
 
-export function LoadingState({ label = "Chargement…" }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
     <div role="status" className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-      <Loader2 className="size-4 animate-spin" aria-hidden /> {label}
+      <Loader2 className="size-4 animate-spin" aria-hidden /> {label ?? t("common.loading")}
     </div>
   );
 }
@@ -17,22 +19,23 @@ export function LoadingState({ label = "Chargement…" }: { label?: string }) {
 export function ErrorState({
   error,
   onRetry,
-  title = "Impossible de charger les données",
+  title,
 }: {
   error?: unknown;
   onRetry?: () => void;
   title?: string;
 }) {
+  const { t } = useI18n();
   return (
     <div role="alert" className="rounded-lg border border-destructive/40 bg-card p-6">
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 size-5 text-destructive" aria-hidden />
         <div>
-          <p className="font-medium">{title}</p>
+          <p className="font-medium">{title ?? t("state.loadError")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{userMessage(error)}</p>
           {onRetry && (
             <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
-              Réessayer
+              {t("common.retry")}
             </Button>
           )}
         </div>
@@ -61,13 +64,9 @@ export function EmptyState({
 }
 
 /** Squelette de liste : la page garde sa forme pendant l'attente, ce qui paraît plus court qu'un cercle. */
-export function ListSkeleton({
-  rows = 6,
-  label = "Chargement…",
-}: {
-  rows?: number;
-  label?: string;
-}) {
+export function ListSkeleton({ rows = 6, label: labelProp }: { rows?: number; label?: string }) {
+  const { t } = useI18n();
+  const label = labelProp ?? t("common.loading");
   return (
     <div role="status" aria-label={label} className="space-y-3 py-2">
       {Array.from({ length: rows }, (_, i) => (
@@ -87,33 +86,31 @@ export function ListSkeleton({
 /** Aucun résultat : on explique pourquoi et on propose quoi faire ensuite. */
 export function NoResults({
   query,
-  suggestions = [
-    "Vérifiez l'orthographe (nom, prénom ou matricule).",
-    "Essayez un seul mot, ou une partie du matricule.",
-    "Retirez un ou plusieurs filtres.",
-  ],
+  suggestions,
   onClear,
-  clearLabel = "Effacer la recherche et les filtres",
+  clearLabel,
 }: {
   query?: string;
   suggestions?: string[];
   onClear?: () => void;
   clearLabel?: string;
 }) {
+  const { t } = useI18n();
+  const tips = suggestions ?? [t("state.sugg1"), t("state.sugg2"), t("state.sugg3")];
   return (
     <div className="mx-auto flex max-w-md flex-col items-center py-10 text-center">
       <SearchX className="size-6 text-muted-foreground" aria-hidden />
       <p className="mt-3 font-medium">
-        {query ? `Aucun résultat pour « ${query} »` : "Aucun résultat avec ces critères"}
+        {query ? t("state.noResultsFor", { q: query }) : t("state.noResults")}
       </p>
       <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-        {suggestions.map((s) => (
+        {tips.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ul>
       {onClear && (
         <Button variant="outline" size="sm" className="mt-4" onClick={onClear}>
-          {clearLabel}
+          {clearLabel ?? t("state.clearAll")}
         </Button>
       )}
     </div>
@@ -122,26 +119,25 @@ export function NoResults({
 
 /** Accès refusé : dit pourquoi, et propose un chemin de retour. */
 export function PermissionDenied({
-  title = "Accès réservé",
+  title,
   reason,
   backTo = "/accueil",
-  backLabel = "Retour à l'accueil",
+  backLabel,
 }: {
   title?: string;
   reason: string;
   backTo?: "/accueil" | "/employes";
   backLabel?: string;
 }) {
+  const { t } = useI18n();
   return (
     <div role="alert" className="mx-auto max-w-md rounded-lg border bg-card p-8 text-center">
       <Lock className="mx-auto size-6 text-muted-foreground" aria-hidden />
-      <h1 className="mt-3 text-xl font-bold">{title}</h1>
+      <h1 className="mt-3 text-xl font-bold">{title ?? t("state.restricted")}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{reason}</p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Si vous pensez que c'est une erreur, demandez l'accès à l'administrateur IT.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("state.askAdmin")}</p>
       <Button asChild className="mt-5">
-        <Link to={backTo}>{backLabel}</Link>
+        <Link to={backTo}>{backLabel ?? t("state.backHome")}</Link>
       </Button>
     </div>
   );

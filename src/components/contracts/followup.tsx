@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
+import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/app-shell";
 import { FormRow, SelectInput } from "@/components/employees/common";
 import { ExportButtons } from "@/components/export-buttons";
@@ -44,10 +45,9 @@ export function matchesFollowup(
 }
 
 const TABS = [
-  { to: "/contrats/echeances", label: "Fins de contrat à venir" },
-  { to: "/contrats/essai", label: "Périodes d'essai" },
-  { to: "/contrats/retraites", label: "Suivi des retraites" },
-  { to: "/contrats/a-regulariser", label: "À régulariser" },
+  { to: "/contrats/echeances", label: "fol.tab.upcoming" },
+  { to: "/contrats/retraites", label: "fol.tab.retire" },
+  { to: "/contrats/a-regulariser", label: "fol.tab.regularize" },
 ] as const;
 
 export function FollowupShell({
@@ -68,43 +68,44 @@ export function FollowupShell({
   exportTable?: ExportTable | null;
   children: ReactNode;
 }) {
+  const { t, tn } = useI18n();
   const { data: sites = [] } = useQuery(sitesQuery);
   const { data: units = [] } = useQuery(orgUnitsQuery);
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader eyebrow="Contrats et sorties" title={title} description={description} />
-      <nav aria-label="Suivi des contrats" className="mb-6 flex flex-wrap gap-2">
-        {TABS.map((t) => (
+      <PageHeader eyebrow={t("fol.eyebrow")} title={title} description={description} />
+      <nav aria-label={t("fol.nav")} className="mb-6 flex flex-wrap gap-2">
+        {TABS.map((tab) => (
           <Link
-            key={t.to}
-            to={t.to}
+            key={tab.to}
+            to={tab.to}
             search={search}
             className="rounded-md border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted"
             activeProps={{
               className: "border-primary bg-primary text-primary-foreground hover:bg-primary",
             }}
           >
-            {t.label}
+            {t(tab.label)}
           </Link>
         ))}
       </nav>
       <div className="mb-6 grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-end">
-        <FormRow label="Site">
+        <FormRow label={t("emp.site")}>
           <SelectInput
             value={search.site ?? ""}
             onChange={(v) => onSearch(withField(search, "site", v))}
-            emptyLabel="Tous les sites"
+            emptyLabel={t("emp.allSites")}
             options={sites
               .filter((s) => !s.archived_at)
               .map((s) => ({ value: s.id, label: s.name }))}
           />
         </FormRow>
-        <FormRow label="Unité">
+        <FormRow label={t("emp.unit")}>
           <SelectInput
             value={search.unit ?? ""}
             onChange={(v) => onSearch(withField(search, "unit", v))}
-            emptyLabel="Toutes les unités"
+            emptyLabel={t("emp.allUnits")}
             options={units
               .filter((u) => !u.archived_at)
               .sort((a, b) => a.name.localeCompare(b.name, "fr"))
@@ -113,7 +114,7 @@ export function FollowupShell({
         </FormRow>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {count === null ? "Chargement…" : `${count} résultat${count > 1 ? "s" : ""}`}
+            {count === null ? t("common.loading") : tn("fol.results", count)}
           </p>
           <ExportButtons table={exportTable} />
         </div>
@@ -157,7 +158,8 @@ export function FollowupTable({
   empty: string;
   rows: ReactNode[][] | null;
 }) {
-  if (rows === null) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  const { t } = useI18n();
+  if (rows === null) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   if (rows.length === 0)
     return (
       <p className="rounded-lg border bg-card px-5 py-8 text-center text-sm text-muted-foreground">

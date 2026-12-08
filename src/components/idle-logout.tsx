@@ -21,6 +21,7 @@ import {
   secondsLeft,
 } from "@/lib/idle";
 import { settingsQuery } from "@/lib/settings";
+import { useI18n } from "@/lib/i18n";
 
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart", "wheel"] as const;
 
@@ -46,6 +47,7 @@ function writeLast(at: number) {
  * un onglet repousse l'échéance des autres. Un avertissement précède la déconnexion.
  */
 export function IdleLogout() {
+  const { t } = useI18n();
   const { mfaRequired, loading, signOut } = useAuth();
   const { data: settings } = useQuery(settingsQuery);
   const idleMs = idleMinutesFromSettings(settings) * 60_000;
@@ -117,15 +119,15 @@ export function IdleLogout() {
     <AlertDialog open={left !== null}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Toujours là ?</AlertDialogTitle>
+          <AlertDialogTitle>{t("idl.1")}</AlertDialogTitle>
           <AlertDialogDescription>
             Sans activité de votre part, vous serez déconnecté dans {left ?? 0} seconde
             {(left ?? 0) > 1 ? "s" : ""} pour protéger les données du personnel.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => void signOut()}>Me déconnecter</AlertDialogCancel>
-          <AlertDialogAction onClick={touch}>Rester connecté</AlertDialogAction>
+          <AlertDialogCancel onClick={() => void signOut()}>{t("idl.2")}</AlertDialogCancel>
+          <AlertDialogAction onClick={touch}>{t("idl.3")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

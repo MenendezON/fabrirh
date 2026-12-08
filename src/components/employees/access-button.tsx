@@ -9,12 +9,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { accessErrorMessage } from "@/lib/access-requests";
 import { usePermission } from "@/lib/permissions";
 import { inviteEmployees } from "@/lib/users.functions";
+import { useI18n } from "@/lib/i18n";
 
 /**
  * Sur la fiche : indique si l'employé a un compte. Sans compte : l'admin IT le crée directement ;
  * la DRH / les gestionnaires RH envoient une demande à l'admin IT.
  */
 export function AccessButton({ employeeId }: { employeeId: string }) {
+  const { t } = useI18n();
   const canCreate = usePermission("users", "create");
   const canRequest = usePermission("employees", "edit");
   const queryClient = useQueryClient();
@@ -59,17 +61,17 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
       }),
     onSuccess: (r) => {
       if (r.invited + r.linked > 0) {
-        toast.success("Accès donné.", {
-          description: "L'employé reçoit un e-mail pour choisir son mot de passe.",
+        toast.success(t("acb.1"), {
+          description: t("acb.2"),
         });
         queryClient.invalidateQueries({ queryKey: accountKey });
         queryClient.invalidateQueries({ queryKey: requestKey });
       } else if (r.noEmail > 0) {
-        toast.error("Cette fiche n'a pas d'adresse e-mail valide.", {
-          description: "Complétez l'e-mail dans l'onglet Identité, puis réessayez.",
+        toast.error(t("acb.3"), {
+          description: t("acb.4"),
         });
       } else {
-        toast.error(r.failed[0]?.reason ?? "Aucun accès créé.");
+        toast.error(r.failed[0]?.reason ?? t("acc.noneCreated"));
       }
     },
     onError: (e) => toast.error(accessErrorMessage(e)),
@@ -81,7 +83,7 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Demande envoyée à l'administrateur IT.");
+      toast.success(t("acb.5"));
       queryClient.invalidateQueries({ queryKey: requestKey });
     },
     onError: (e) => toast.error(accessErrorMessage(e)),
@@ -93,7 +95,7 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Demande annulée.");
+      toast.success(t("acb.6"));
       queryClient.invalidateQueries({ queryKey: requestKey });
     },
     onError: (e) => toast.error(accessErrorMessage(e)),
@@ -101,7 +103,7 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
 
   if (accountError) return null; // fiche hors périmètre ou session incomplète : rien à proposer
   if (hasAccount === undefined) return null;
-  if (hasAccount) return <Badge variant="secondary">Accès à l'application</Badge>;
+  if (hasAccount) return <Badge variant="secondary">{t("acb.7")}</Badge>;
   if (canCreate) {
     return (
       <Button variant="outline" size="sm" disabled={give.isPending} onClick={() => give.mutate()}>
@@ -109,18 +111,18 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
       </Button>
     );
   }
-  if (!canRequest) return <Badge variant="outline">Sans accès</Badge>;
+  if (!canRequest) return <Badge variant="outline">{t("acb.8")}</Badge>;
   if (pending) {
     return (
       <div className="flex items-center gap-2">
-        <Badge variant="outline">Demande d'accès en attente</Badge>
+        <Badge variant="outline">{t("acb.9")}</Badge>
         <Button
           variant="ghost"
           size="sm"
           disabled={cancel.isPending}
           onClick={() => cancel.mutate(pending)}
         >
-          Annuler
+          {t("common.cancel")}
         </Button>
       </div>
     );

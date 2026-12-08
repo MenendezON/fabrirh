@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { employeeKey } from "@/lib/employees";
+import { trText, useI18n } from "@/lib/i18n";
 import { dbErrorMessage } from "@/lib/referentials";
 
 const NONE = "__none__";
@@ -30,13 +31,14 @@ export function FormRow({
   htmlFor?: string | undefined;
   children: ReactNode;
 }) {
+  useI18n(); // se met à jour au changement de langue
   return (
     <div className="space-y-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {trText(error)}
         </p>
       ) : (
         hint && <p className="text-xs text-muted-foreground">{hint}</p>
@@ -53,7 +55,7 @@ export function SelectInput({
   value,
   onChange,
   options,
-  placeholder = "Choisir…",
+  placeholder,
   emptyLabel,
   invalid,
 }: {
@@ -65,10 +67,11 @@ export function SelectInput({
   emptyLabel?: string;
   invalid?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <Select value={value} onValueChange={(v) => onChange(v === NONE ? "" : v)}>
       <SelectTrigger id={id} aria-invalid={invalid}>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder ?? t("common.choose")} />
       </SelectTrigger>
       <SelectContent>
         {emptyLabel && <SelectItem value={NONE}>{emptyLabel}</SelectItem>}
@@ -139,16 +142,17 @@ export function ReadOnlyNotice({ children }: { children: ReactNode }) {
 export function SubmitButton({
   pending,
   disabled,
-  children = "Enregistrer",
+  children,
 }: {
   pending: boolean;
   disabled?: boolean;
   children?: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Button type="submit" disabled={pending || disabled}>
       {pending && <Loader2 className="animate-spin" />}
-      {children}
+      {children ?? t("common.save")}
     </Button>
   );
 }

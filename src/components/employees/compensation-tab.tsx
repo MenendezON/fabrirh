@@ -15,6 +15,7 @@ import { CONTRACT_LABELS, type ContractType } from "@/lib/employee-schemas";
 import { formatDate, formatFCFA } from "@/lib/format";
 import { Empty, FormRow, Section, SelectInput, SubmitButton, useEmployeeMutation } from "./common";
 import type { FicheContext } from "./fiche-context";
+import { tr, useI18n } from "@/lib/i18n";
 
 type Parsed = z.output<typeof compensationSchema>;
 
@@ -23,6 +24,7 @@ const variationPercent = (previous: number, current: number) =>
   previous > 0 ? Math.round(((current - previous) / previous) * 1000) / 10 : null;
 
 export function CompensationTab({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState<CompensationRecord | "new" | null>(null);
   const canCreate = ctx.can("compensation", "create") && !ctx.record.archived_at;
   const canEdit = ctx.can("compensation", "edit") && !ctx.record.archived_at;
@@ -55,7 +57,10 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
     },
   });
   const contractLabel = (c: { type: string; start_date: string }) =>
-    `${CONTRACT_LABELS[c.type as ContractType] ?? c.type} depuis le ${formatDate(c.start_date)}`;
+    tr("cmp.since", {
+      type: CONTRACT_LABELS[c.type as ContractType] ?? c.type,
+      date: formatDate(c.start_date),
+    });
 
   const form = useForm<CompensationForm, unknown, Parsed>({
     resolver: zodResolver(compensationSchema),
@@ -93,7 +98,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
       if (error) throw error;
     },
     {
-      success: "Rémunération enregistrée.",
+      success: t("cmp.1"),
       errorMessages: { "23505": "Une rémunération existe déjà à cette date d'effet." },
       onDone: () => setEditing(null),
     },
@@ -131,20 +136,20 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
 
   return (
     <Section
-      title="Rémunération"
-      description="Salaire net mensuel en FCFA, et composantes utilisées dans le contrat de travail. Chaque changement crée une ligne datée."
+      title={t("fiche.tab.compensation")}
+      description={t("cmp.2")}
       actions={
         canCreate ? (
           <Button size="sm" onClick={() => open("new")}>
-            <Plus /> Nouvelle rémunération
+            <Plus /> {t("cmp.3")}
           </Button>
         ) : undefined
       }
     >
       {isLoading ? (
-        <Empty>Chargement…</Empty>
+        <Empty>{t("shell.loading")}</Empty>
       ) : rows.length === 0 ? (
-        <Empty>Aucune rémunération enregistrée.</Empty>
+        <Empty>{t("cmp.4")}</Empty>
       ) : (
         <ul className="divide-y">
           {rows.map((c, i) => {
@@ -163,7 +168,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
                   </span>
                   {i === 0 && (
                     <span className="ml-2 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
-                      Actuelle
+                      {t("cmp.5")}
                     </span>
                   )}
                   <span className="block text-sm text-muted-foreground">
@@ -179,7 +184,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
                 </span>
                 {canEdit && (
                   <Button variant="ghost" size="sm" onClick={() => open(c)}>
-                    <Pencil /> Corriger
+                    <Pencil /> {t("cmp.6")}
                   </Button>
                 )}
               </li>
@@ -190,23 +195,21 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              {editing === "new" ? "Nouvelle rémunération" : "Corriger la rémunération"}
-            </DialogTitle>
+            <DialogTitle>{editing === "new" ? t("cmp.new") : t("cmp.correct")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4" noValidate>
             <FormRow
-              label="Salaire net mensuel (FCFA)"
+              label={t("cmp.7")}
               htmlFor="amount"
               error={errors.amount?.message}
-              hint="Montant entier, sans décimales."
+              hint={t("cmp.8")}
             >
               <Input
                 id="amount"
                 inputMode="numeric"
                 className="font-mono"
                 aria-invalid={!!errors.amount}
-                placeholder="Ex. 450 000"
+                placeholder={t("cmp.9")}
                 {...register("amount")}
               />
             </FormRow>
@@ -265,7 +268,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
               <Input id="otherBenefits" {...register("otherBenefits")} />
             </FormRow>
             <FormRow
-              label="Date d'effet"
+              label={t("cmp.10")}
               htmlFor="effectiveDate"
               error={errors.effectiveDate?.message}
             >
@@ -276,11 +279,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
                 {...register("effectiveDate")}
               />
             </FormRow>
-            <FormRow
-              label="Contrat concerné"
-              error={errors.contractId?.message}
-              hint="Facultatif : le contrat auquel ce salaire se rattache."
-            >
+            <FormRow label={t("cmp.11")} error={errors.contractId?.message} hint={t("cmp.12")}>
               <Controller
                 control={control}
                 name="contractId"
@@ -288,7 +287,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
                   <SelectInput
                     value={field.value ?? ""}
                     onChange={field.onChange}
-                    emptyLabel="Aucun contrat précisé"
+                    emptyLabel={t("cmp.13")}
                     options={contracts.map((c) => ({ value: c.id, label: contractLabel(c) }))}
                   />
                 )}
@@ -296,7 +295,7 @@ export function CompensationTab({ ctx }: { ctx: FicheContext }) {
             </FormRow>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setEditing(null)}>
-                Annuler
+                {t("common.cancel")}
               </Button>
               <SubmitButton pending={save.isPending} />
             </div>

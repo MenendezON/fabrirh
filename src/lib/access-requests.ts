@@ -1,9 +1,11 @@
-export const ACCESS_STATUS_LABELS: Record<string, string> = {
-  pending: "En attente",
-  approved: "Acceptée",
-  rejected: "Refusée",
-  cancelled: "Annulée",
-};
+import { labelMap, tr } from "@/lib/i18n";
+
+export const ACCESS_STATUS_LABELS: Record<string, string> = labelMap("reqstatus", [
+  "pending",
+  "approved",
+  "rejected",
+  "cancelled",
+]);
 
 /**
  * Message lisible pour une erreur d'accès / d'invitation. Une session sans double authentification
@@ -17,9 +19,8 @@ export function accessErrorMessage(e: unknown): string {
         ? String((e as { message: unknown }).message)
         : "";
   if (/droits insuffisants|42501|permission denied|row-level security/i.test(m)) {
-    return "Droits insuffisants. Si vous avez bien ce rôle, terminez d'abord la double authentification (code à 6 chiffres), puis réessayez.";
+    return tr("acc.insufficient");
   }
-  if (/unique|duplicate|one_pending/i.test(m))
-    return "Une demande est déjà en attente pour cet employé.";
-  return m && !/^(Failed|Network|TypeError)/.test(m) ? m : "Une erreur est survenue. Réessayez.";
+  if (/unique|duplicate|one_pending/i.test(m)) return tr("acc.alreadyPending");
+  return m && !/^(Failed|Network|TypeError)/.test(m) ? m : tr("err.userFallback");
 }

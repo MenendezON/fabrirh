@@ -3,14 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
 import { BrandName } from "@/components/brand";
+import { useI18n } from "@/lib/i18n";
 
 export const LEGAL_UPDATED = "21 novembre 2026";
 
 export function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b px-5 py-4 sm:px-10">
-        <Link to="/" aria-label="Fabri RH, accueil">
+        <Link to="/" aria-label={t("ll.1")}>
           <BrandName />
         </Link>
       </header>
@@ -19,7 +21,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
           to="/"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="size-4" aria-hidden /> Retour à l'accueil
+          <ArrowLeft className="size-4" aria-hidden /> {t("error.backHome")}
         </Link>
         <h1 className="mt-6 text-3xl font-extrabold sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Version du {LEGAL_UPDATED}</p>
@@ -31,6 +33,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
 }
 
 export function LegalFooter({ inverted }: { inverted?: boolean }) {
+  const { t } = useI18n();
   return (
     <footer
       className={
@@ -39,14 +42,14 @@ export function LegalFooter({ inverted }: { inverted?: boolean }) {
           : "border-t px-5 py-6 text-sm text-muted-foreground sm:px-10"
       }
     >
-      <nav aria-label="Informations légales" className="flex flex-wrap gap-x-6 gap-y-2">
+      <nav aria-label={t("ll.2")} className="flex flex-wrap gap-x-6 gap-y-2">
         <Link to="/confidentialite" className="underline-offset-4 hover:underline">
-          Politique de confidentialité
+          {t("ll.3")}
         </Link>
         <Link to="/conditions" className="underline-offset-4 hover:underline">
-          Conditions générales d'utilisation
+          {t("ll.4")}
         </Link>
-        <span>© Fabrimétal Sénégal</span>
+        <span>{t("ll.5")}</span>
       </nav>
     </footer>
   );

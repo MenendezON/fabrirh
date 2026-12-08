@@ -13,10 +13,7 @@ import readme from "../../../README.md?raw";
 
 export const Route = createFileRoute("/_authenticated/documentation")({
   head: () => ({
-    meta: [
-      { title: "Documentation — Fabri RH" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Documentation — Fabri RH" }, { name: "robots", content: "noindex" }],
   }),
   component: Page,
 });

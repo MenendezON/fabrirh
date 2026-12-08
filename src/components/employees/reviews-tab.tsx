@@ -35,6 +35,7 @@ import {
   useEmployeeMutation,
 } from "./common";
 import type { FicheContext } from "./fiche-context";
+import { tr, useI18n } from "@/lib/i18n";
 
 const blank = (): ReviewForm => ({
   kind: "performance",
@@ -46,6 +47,7 @@ const blank = (): ReviewForm => ({
 });
 
 export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState<ReviewRecord | "new" | null>(null);
   const open = !ctx.record.archived_at;
   const canCreate = ctx.can("reviews", "create") && open;
@@ -79,7 +81,10 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
     },
   });
   const contractLabel = (c: { type: string; start_date: string }) =>
-    `${CONTRACT_LABELS[c.type as ContractType] ?? c.type} depuis le ${formatDate(c.start_date)}`;
+    tr("cmp.since", {
+      type: CONTRACT_LABELS[c.type as ContractType] ?? c.type,
+      date: formatDate(c.start_date),
+    });
 
   const form = useForm<ReviewForm>({ resolver: zodResolver(reviewSchema), defaultValues: blank() });
   const { register, control, handleSubmit, reset, formState } = form;
@@ -99,8 +104,8 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
       if (error) throw error;
     },
     {
-      success: "Appréciation enregistrée.",
-      next: "Elle figure maintenant dans la liste ci-dessous.",
+      success: t("rev.1"),
+      next: t("rev.2"),
       onDone: () => {
         clearDraft(DRAFT_KEY);
         setEditing(null);
@@ -116,7 +121,7 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
         .eq("id", id);
       if (error) throw error;
     },
-    { success: "Appréciation archivée." },
+    { success: t("rev.3") },
   );
 
   const openDialog = (target: ReviewRecord | "new") => {
@@ -137,21 +142,21 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
 
   return (
     <Section
-      title="Appréciations"
-      description="Contenu confidentiel : réservé aux rôles habilités. L'intéressé ne voit pas ses propres appréciations, et le texte n'apparaît pas dans l'historique."
+      title={t("fiche.tab.reviews")}
+      description={t("rev.4")}
       actions={
         canCreate ? (
           <Button size="sm" onClick={() => openDialog("new")}>
-            <Plus /> Nouvelle appréciation
+            <Plus /> {t("rev.5")}
           </Button>
         ) : undefined
       }
     >
-      {!canCreate && !canEdit && <ReadOnlyNotice>Lecture seule avec votre rôle.</ReadOnlyNotice>}
+      {!canCreate && !canEdit && <ReadOnlyNotice>{t("idt.37")}</ReadOnlyNotice>}
       {isLoading ? (
-        <Empty>Chargement…</Empty>
+        <Empty>{t("shell.loading")}</Empty>
       ) : rows.length === 0 ? (
-        <Empty>Aucune appréciation.</Empty>
+        <Empty>{t("rev.6")}</Empty>
       ) : (
         <ul className="divide-y">
           {rows.map((r) => {
@@ -178,13 +183,13 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
                   <span className="flex shrink-0 items-center gap-1">
                     {canEdit && (
                       <Button variant="ghost" size="sm" onClick={() => openDialog(r)}>
-                        <Pencil /> Modifier
+                        <Pencil /> {t("common.edit")}
                       </Button>
                     )}
                     {canArchive && (
                       <ArchiveControl
                         archived={false}
-                        itemName="cette appréciation"
+                        itemName={t("rev.thisReview")}
                         pending={archive.isPending}
                         onChange={() => archive.mutate(r.id)}
                       />
@@ -208,13 +213,11 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              {editing === "new" ? "Nouvelle appréciation" : "Modifier l'appréciation"}
-            </DialogTitle>
+            <DialogTitle>{editing === "new" ? t("rev.new") : t("rev.edit")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormRow label="Nature" error={errors.kind?.message}>
+              <FormRow label={t("rev.7")} error={errors.kind?.message}>
                 <Controller
                   control={control}
                   name="kind"
@@ -230,10 +233,14 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
                   )}
                 />
               </FormRow>
-              <FormRow label="Date" htmlFor="rv-date" error={errors.reviewDate?.message}>
+              <FormRow
+                label={t("common.date")}
+                htmlFor="rv-date"
+                error={errors.reviewDate?.message}
+              >
                 <Input id="rv-date" type="date" {...register("reviewDate")} />
               </FormRow>
-              <FormRow label="Note (facultatif)" error={errors.rating?.message}>
+              <FormRow label={t("rev.8")} error={errors.rating?.message}>
                 <Controller
                   control={control}
                   name="rating"
@@ -241,7 +248,7 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
                     <SelectInput
                       value={field.value}
                       onChange={field.onChange}
-                      emptyLabel="Pas de note"
+                      emptyLabel={t("rev.9")}
                       options={[1, 2, 3, 4, 5].map((n) => ({
                         value: String(n),
                         label: `${n} — ${RATING_LABELS[n]}`,
@@ -250,7 +257,7 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
                   )}
                 />
               </FormRow>
-              <FormRow label="Contrat concerné (facultatif)" error={errors.contractId?.message}>
+              <FormRow label={t("rev.10")} error={errors.contractId?.message}>
                 <Controller
                   control={control}
                   name="contractId"
@@ -258,21 +265,21 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
                     <SelectInput
                       value={field.value}
                       onChange={field.onChange}
-                      emptyLabel="Aucun"
+                      emptyLabel={t("common.none")}
                       options={contracts.map((c) => ({ value: c.id, label: contractLabel(c) }))}
                     />
                   )}
                 />
               </FormRow>
             </div>
-            <FormRow label="Titre (facultatif)" htmlFor="rv-title" error={errors.title?.message}>
+            <FormRow label={t("rev.11")} htmlFor="rv-title" error={errors.title?.message}>
               <Input id="rv-title" maxLength={150} {...register("title")} />
             </FormRow>
             <FormRow
-              label="Commentaire"
+              label={t("rev.12")}
               htmlFor="rv-comment"
               error={errors.comment?.message}
-              hint="4 000 caractères au plus."
+              hint={t("rev.13")}
             >
               <Textarea
                 id="rv-comment"
@@ -284,7 +291,7 @@ export function ReviewsTab({ ctx }: { ctx: FicheContext }) {
             </FormRow>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setEditing(null)}>
-                Annuler
+                {t("common.cancel")}
               </Button>
               <SubmitButton pending={save.isPending} />
             </div>

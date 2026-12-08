@@ -1,3 +1,4 @@
+import { labelMap, tr, translated } from "@/lib/i18n";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -16,12 +17,12 @@ export type DocumentType = Row<"document_types">;
 export type OrgUnitType = Database["public"]["Enums"]["org_unit_type"];
 export type EmployeeStatus = Database["public"]["Enums"]["employee_status"];
 
-export const ORG_TYPE_LABELS: Record<OrgUnitType, string> = {
-  direction: "Direction",
-  departement: "Département",
-  service: "Service",
-  equipe: "Équipe",
-};
+export const ORG_TYPE_LABELS = labelMap("orgtype", [
+  "direction",
+  "departement",
+  "service",
+  "equipe",
+] as const);
 const ORG_TYPE_RANK: Record<OrgUnitType, number> = {
   direction: 0,
   departement: 1,
@@ -30,14 +31,14 @@ const ORG_TYPE_RANK: Record<OrgUnitType, number> = {
 };
 export const ORG_TYPES = Object.keys(ORG_TYPE_RANK) as OrgUnitType[];
 
-export const STATUS_LABELS: Record<EmployeeStatus, string> = {
-  cadre: "Cadre",
-  agent_maitrise: "Agent de maîtrise",
-  employe: "Employé",
-  ouvrier: "Ouvrier",
-  stagiaire: "Stagiaire",
-};
-export const STATUS_OPTIONS = Object.keys(STATUS_LABELS) as EmployeeStatus[];
+export const STATUS_OPTIONS = [
+  "cadre",
+  "agent_maitrise",
+  "employe",
+  "ouvrier",
+  "stagiaire",
+] as const;
+export const STATUS_LABELS = labelMap("status", STATUS_OPTIONS);
 
 /** Une unité ne peut avoir que des sous-unités de niveau inférieur (règle d'interface ; la base vérifie les boucles). */
 export function allowedChildTypes(parent: OrgUnitType | null): OrgUnitType[] {
@@ -131,16 +132,15 @@ export const normalize = (s: string) => s.trim().replace(/\s+/g, " ");
 
 export function dbErrorMessage(error: unknown): string {
   const e = error as { code?: string; message?: string } | null;
-  if (e?.code === "23505")
-    return "Cette valeur existe déjà (la casse est ignorée, archivés compris).";
-  if (e?.code === "42501") return "Action non autorisée pour votre rôle.";
-  if (e?.code === "23P01") return "Cette période chevauche une période existante.";
-  if (e?.code === "23503") return "Cet élément est référencé ailleurs ou n'existe plus.";
-  if (e?.code === "23514") return "Une valeur saisie ne respecte pas les règles de gestion.";
+  if (e?.code === "23505") return tr("err.duplicate");
+  if (e?.code === "42501") return tr("err.forbidden");
+  if (e?.code === "23P01") return tr("err.overlap");
+  if (e?.code === "23503") return tr("err.referenced");
+  if (e?.code === "23514") return tr("err.rule");
   // Les règles métier de la base (RAISE EXCEPTION) sont rédigées en français.
   if (e?.code === "P0001" && e.message) return e.message;
-  if (e?.message?.includes("row-level security")) return "Action non autorisée pour votre rôle.";
-  return "L'opération a échoué.";
+  if (e?.message?.includes("row-level security")) return tr("err.forbidden");
+  return tr("err.generic");
 }
 
 // ---------- Requêtes ----------
@@ -259,7 +259,7 @@ export const REFERENTIAL_TABLES = [
   "settings",
 ] as const;
 
-export const TABLE_LABELS: Record<string, string> = {
+export const TABLE_LABELS: Record<string, string> = translated({
   sites: "Site",
   org_units: "Unité organisationnelle",
   job_titles: "Poste",
@@ -268,9 +268,9 @@ export const TABLE_LABELS: Record<string, string> = {
   exit_reasons: "Motif de sortie",
   document_types: "Type de document",
   settings: "Paramètre métier",
-};
+});
 
-export const FIELD_LABELS: Record<string, string> = {
+export const FIELD_LABELS: Record<string, string> = translated({
   name: "Nom",
   code: "Code",
   alias: "Alias",
@@ -284,7 +284,7 @@ export const FIELD_LABELS: Record<string, string> = {
   sort_order: "Ordre",
   archived_at: "Archivage",
   value: "Valeur",
-};
+});
 
 // ---------- Lecture du journal ----------
 
@@ -311,15 +311,15 @@ export function recordLabel(data: unknown): string {
 
 function formatAuditValue(v: unknown): string {
   if (v === null || v === undefined || v === "") return "—";
-  if (typeof v === "boolean") return v ? "Oui" : "Non";
+  if (typeof v === "boolean") return v ? tr("common.yes") : tr("common.no");
   return String(v);
 }
 
 /** Phrases lisibles décrivant une entrée du journal (création, archivage, modifications de champs). */
 export function summarizeChange(e: AuditEntry): string[] {
   const subject = recordLabel(e.new_data) || recordLabel(e.old_data);
-  if (e.action === "INSERT") return [`Création de « ${subject} »`];
-  if (e.action === "DELETE") return [`Suppression de « ${subject} »`];
+  if (e.action === "INSERT") return [tr("aud.rCreated", { s: subject })];
+  if (e.action === "DELETE") return [tr("aud.rDeleted", { s: subject })];
 
   const oldD = asRecord(e.old_data);
   const newD = asRecord(e.new_data);
@@ -328,15 +328,21 @@ export function summarizeChange(e: AuditEntry): string[] {
     if (IGNORED_FIELDS.has(field)) continue;
     if (field === "archived_at") {
       lines.push(
-        newD["archived_at"] ? `Archivage de « ${subject} »` : `Restauration de « ${subject} »`,
+        newD["archived_at"]
+          ? tr("aud.rArchived", { s: subject })
+          : tr("aud.rRestored", { s: subject }),
       );
     } else if (REFERENCE_FIELDS.has(field)) {
-      lines.push(`${FIELD_LABELS[field] ?? field} modifié`);
+      lines.push(tr("aud.rFieldChanged", { label: FIELD_LABELS[field] ?? field }));
     } else {
       lines.push(
-        `${FIELD_LABELS[field] ?? field} : ${formatAuditValue(oldD[field])} → ${formatAuditValue(newD[field])}`,
+        tr("aud.rFieldDiff", {
+          label: FIELD_LABELS[field] ?? field,
+          from: formatAuditValue(oldD[field]),
+          to: formatAuditValue(newD[field]),
+        }),
       );
     }
   }
-  return lines.length ? lines : ["Mise à jour"];
+  return lines.length ? lines : [tr("aud.rUpdate")];
 }

@@ -100,3 +100,25 @@ Sur téléphone, le menu s'ouvre par le bouton en haut à gauche ; les écrans s
 - Un ancien matricule provisoire `PROV-…` (créé avant le script 15) se remplace **une seule fois** (onglet Identité → Modifier) ; ensuite il est permanent.
 - **DRH / gestionnaire RH** : sur la fiche d'un employé sans compte, bouton **Demander l'accès**. L'**admin IT** traite la demande dans **Demandes d'accès** (accepter = invitation par e-mail, ou refuser). L'admin IT peut aussi cliquer directement **Donner l'accès**.
 - Rôles DRH, gestionnaire RH, paie et admin IT : terminez la double authentification, sinon aucun droit n'est actif.
+
+### Période d'essai
+
+- À la création d'un contrat, choisissez la **période d'essai** : aucune, 1 mois ou 2 mois. Elle est **renouvelable une seule fois** (même durée) avec le bouton « Renouveler l'essai » dans l'onglet Contrats de la fiche.
+- Le suivi se trouve dans **Contrats → Périodes d'essai** : fin d'essai, temps restant, site et unité.
+- La **DRH et les gestionnaires RH** reçoivent une alerte (cloche, et e-mail si activé) 15 jours avant la fin de l'essai ; ce délai se règle dans Paramètres RH.
+
+### Contrat de travail automatique (CDD, CDI, stage, consultant)
+
+- Renseignez la **rémunération** de l'employé (onglet Rémunération : base, sursalaire, transport, autres avantages, catégorie conventionnelle), son **affectation** (poste), son identité (naissance, situation, nationalité, pièce d'identité) et son **contrat** (type, durée sauf CDI, période d'essai).
+- Dans l'onglet **Contrats**, le bouton **Contrat** génère le contrat à partir du modèle de l'entreprise : aperçu à l'écran, puis **Télécharger (.docx)**.
+- Une information absente est laissée en **pointillés** dans le document et listée dans l'avertissement : complétez-la dans Fabri RH puis régénérez, ou dans Word.
+- Le même modèle sert aux 4 types ; seules quatre formulations changent : titre, « en qualité de… », article 3 (durée) et article 13 (rupture). Un CDI n'a ni durée ni « renouvelable » ; les formulations CDI, stage et consultant sont à faire valider par la direction juridique.
+- Salaire brut = base + sursalaire. Le texte s'accorde au féminin (Madame, engagée…) selon le genre de la fiche. La date de signature et le début de l'essai reprennent la date de début du contrat.
+- Le modèle se modifie dans Word (`scripts/MODELE_CDD_HOMME_SEBIKHOTANE.docx`), puis `python3 scripts/build-contract-template.py` régénère le modèle balisé. Chaque génération est tracée dans le journal d'audit.
+
+
+## Demander une attestation (travail ou congé)
+
+**Employé** : dans *Mon profil → Mes attestations*, choisir « Attestation de travail » ou « Attestation de congé » (période facultative), ajouter une précision si besoin, puis *Envoyer la demande*. Une seule demande en attente par type ; elle peut être annulée tant qu'elle n'est pas traitée. La réponse des RH apparaît dans la liste et une notification (cloche + e-mail) est envoyée.
+
+**RH (DRH, gestionnaires RH)** : chaque demande déclenche une notification. La page *Demandes d'attestation* permet de la marquer « délivrée » (avec un message, par ex. « à retirer au bureau RH ») ou de la refuser. Le document lui-même est préparé par les RH ; l'application suit la demande et prévient l'employé.

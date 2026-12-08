@@ -369,6 +369,8 @@ export const contractSchema = (maxMonths: number | null) =>
       }),
       startDate: requiredDate("Date de début"),
       durationMonths: z.string().trim(),
+      /** Période d'essai : aucune, 1 mois ou 2 mois (renouvelable une fois ensuite). */
+      probationMonths: z.enum(["", "1", "2"]),
     })
     .superRefine((v, ctx) => {
       if (v.type === "cdi") {
@@ -407,6 +409,17 @@ export type ContractForm = z.infer<ReturnType<typeof contractSchema>>;
 
 // ---------- Rémunération ----------
 
+/** Montant entier en FCFA, facultatif (vide autorisé), sans décimales. */
+const optionalAmount = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s\u202f\u00a0]/g, ""))
+  .refine(
+    (v) => v === "" || /^\d+$/.test(v),
+    "Saisissez un montant entier en FCFA, sans décimales.",
+  )
+  .refine((v) => v === "" || Number(v) <= 100_000_000, "Le montant semble trop élevé.");
+
 export const compensationSchema = z.object({
   amount: z
     .string({ required_error: REQUIRED })
@@ -421,6 +434,12 @@ export const compensationSchema = z.object({
     ),
   effectiveDate: requiredDate("Date d'effet"),
   contractId: optionalUuid,
+  /** Composantes du contrat de travail (facultatives) : montants entiers en FCFA. */
+  baseSalary: optionalAmount.default(""),
+  sursalaire: optionalAmount.default(""),
+  transportAllowance: optionalAmount.default(""),
+  otherBenefits: z.string().trim().max(500, "500 caractères au plus.").default(""),
+  conventionCategory: z.string().trim().max(30, "30 caractères au plus.").default(""),
 });
 export type CompensationForm = z.input<typeof compensationSchema>;
 

@@ -24,6 +24,7 @@ import { Route as AuthenticatedAideRouteImport } from './routes/_authenticated/a
 import { Route as AuthenticatedApiClesRouteImport } from './routes/_authenticated/api-cles'
 import { Route as AuthenticatedApiDocsRouteImport } from './routes/_authenticated/api-docs'
 import { Route as AuthenticatedDemandesAccesRouteImport } from './routes/_authenticated/demandes-acces'
+import { Route as AuthenticatedDemandesAttestationsRouteImport } from './routes/_authenticated/demandes-attestations'
 import { Route as AuthenticatedDemandesCoordonneesRouteImport } from './routes/_authenticated/demandes-coordonnees'
 import { Route as AuthenticatedDocumentationRouteImport } from './routes/_authenticated/documentation'
 import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
@@ -35,6 +36,7 @@ import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authen
 import { Route as AuthenticatedUtilisateursRouteImport } from './routes/_authenticated/utilisateurs'
 import { Route as AuthenticatedContratsARegulariserRouteImport } from './routes/_authenticated/contrats/a-regulariser'
 import { Route as AuthenticatedContratsEcheancesRouteImport } from './routes/_authenticated/contrats/echeances'
+import { Route as AuthenticatedContratsEssaiRouteImport } from './routes/_authenticated/contrats/essai'
 import { Route as AuthenticatedContratsRetraitesRouteImport } from './routes/_authenticated/contrats/retraites'
 import { Route as AuthenticatedEmployesIndexRouteImport } from './routes/_authenticated/employes/index'
 import { Route as AuthenticatedEmployesEmployeeIdRouteImport } from './routes/_authenticated/employes/$employeeId'
@@ -118,6 +120,12 @@ const AuthenticatedDemandesAccesRoute =
     path: '/demandes-acces',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDemandesAttestationsRoute =
+  AuthenticatedDemandesAttestationsRouteImport.update({
+    id: '/demandes-attestations',
+    path: '/demandes-attestations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDemandesCoordonneesRoute =
   AuthenticatedDemandesCoordonneesRouteImport.update({
     id: '/demandes-coordonnees',
@@ -181,6 +189,12 @@ const AuthenticatedContratsEcheancesRoute =
     path: '/contrats/echeances',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedContratsEssaiRoute =
+  AuthenticatedContratsEssaiRouteImport.update({
+    id: '/contrats/essai',
+    path: '/contrats/essai',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedContratsRetraitesRoute =
   AuthenticatedContratsRetraitesRouteImport.update({
     id: '/contrats/retraites',
@@ -230,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/api-cles': typeof AuthenticatedApiClesRoute
   '/api-docs': typeof AuthenticatedApiDocsRoute
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
+  '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
   '/documentation': typeof AuthenticatedDocumentationRoute
   '/journal': typeof AuthenticatedJournalRoute
@@ -241,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/utilisateurs': typeof AuthenticatedUtilisateursRoute
   '/contrats/a-regulariser': typeof AuthenticatedContratsARegulariserRoute
   '/contrats/echeances': typeof AuthenticatedContratsEcheancesRoute
+  '/contrats/essai': typeof AuthenticatedContratsEssaiRoute
   '/contrats/retraites': typeof AuthenticatedContratsRetraitesRoute
   '/employes/$employeeId': typeof AuthenticatedEmployesEmployeeIdRoute
   '/api/v1/contracts': typeof ApiV1ContractsRoute
@@ -263,6 +279,7 @@ export interface FileRoutesByTo {
   '/api-cles': typeof AuthenticatedApiClesRoute
   '/api-docs': typeof AuthenticatedApiDocsRoute
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
+  '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
   '/documentation': typeof AuthenticatedDocumentationRoute
   '/journal': typeof AuthenticatedJournalRoute
@@ -274,6 +291,7 @@ export interface FileRoutesByTo {
   '/utilisateurs': typeof AuthenticatedUtilisateursRoute
   '/contrats/a-regulariser': typeof AuthenticatedContratsARegulariserRoute
   '/contrats/echeances': typeof AuthenticatedContratsEcheancesRoute
+  '/contrats/essai': typeof AuthenticatedContratsEssaiRoute
   '/contrats/retraites': typeof AuthenticatedContratsRetraitesRoute
   '/employes/$employeeId': typeof AuthenticatedEmployesEmployeeIdRoute
   '/api/v1/contracts': typeof ApiV1ContractsRoute
@@ -298,6 +316,7 @@ export interface FileRoutesById {
   '/_authenticated/api-cles': typeof AuthenticatedApiClesRoute
   '/_authenticated/api-docs': typeof AuthenticatedApiDocsRoute
   '/_authenticated/demandes-acces': typeof AuthenticatedDemandesAccesRoute
+  '/_authenticated/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/_authenticated/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
   '/_authenticated/documentation': typeof AuthenticatedDocumentationRoute
   '/_authenticated/journal': typeof AuthenticatedJournalRoute
@@ -309,6 +328,7 @@ export interface FileRoutesById {
   '/_authenticated/utilisateurs': typeof AuthenticatedUtilisateursRoute
   '/_authenticated/contrats/a-regulariser': typeof AuthenticatedContratsARegulariserRoute
   '/_authenticated/contrats/echeances': typeof AuthenticatedContratsEcheancesRoute
+  '/_authenticated/contrats/essai': typeof AuthenticatedContratsEssaiRoute
   '/_authenticated/contrats/retraites': typeof AuthenticatedContratsRetraitesRoute
   '/_authenticated/employes/$employeeId': typeof AuthenticatedEmployesEmployeeIdRoute
   '/api/v1/contracts': typeof ApiV1ContractsRoute
@@ -333,6 +353,7 @@ export interface FileRouteTypes {
     | '/api-cles'
     | '/api-docs'
     | '/demandes-acces'
+    | '/demandes-attestations'
     | '/demandes-coordonnees'
     | '/documentation'
     | '/journal'
@@ -344,6 +365,7 @@ export interface FileRouteTypes {
     | '/utilisateurs'
     | '/contrats/a-regulariser'
     | '/contrats/echeances'
+    | '/contrats/essai'
     | '/contrats/retraites'
     | '/employes/$employeeId'
     | '/api/v1/contracts'
@@ -366,6 +388,7 @@ export interface FileRouteTypes {
     | '/api-cles'
     | '/api-docs'
     | '/demandes-acces'
+    | '/demandes-attestations'
     | '/demandes-coordonnees'
     | '/documentation'
     | '/journal'
@@ -377,6 +400,7 @@ export interface FileRouteTypes {
     | '/utilisateurs'
     | '/contrats/a-regulariser'
     | '/contrats/echeances'
+    | '/contrats/essai'
     | '/contrats/retraites'
     | '/employes/$employeeId'
     | '/api/v1/contracts'
@@ -400,6 +424,7 @@ export interface FileRouteTypes {
     | '/_authenticated/api-cles'
     | '/_authenticated/api-docs'
     | '/_authenticated/demandes-acces'
+    | '/_authenticated/demandes-attestations'
     | '/_authenticated/demandes-coordonnees'
     | '/_authenticated/documentation'
     | '/_authenticated/journal'
@@ -411,6 +436,7 @@ export interface FileRouteTypes {
     | '/_authenticated/utilisateurs'
     | '/_authenticated/contrats/a-regulariser'
     | '/_authenticated/contrats/echeances'
+    | '/_authenticated/contrats/essai'
     | '/_authenticated/contrats/retraites'
     | '/_authenticated/employes/$employeeId'
     | '/api/v1/contracts'
@@ -541,6 +567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDemandesAccesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/demandes-attestations': {
+      id: '/_authenticated/demandes-attestations'
+      path: '/demandes-attestations'
+      fullPath: '/demandes-attestations'
+      preLoaderRoute: typeof AuthenticatedDemandesAttestationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/demandes-coordonnees': {
       id: '/_authenticated/demandes-coordonnees'
       path: '/demandes-coordonnees'
@@ -618,6 +651,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratsEcheancesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/contrats/essai': {
+      id: '/_authenticated/contrats/essai'
+      path: '/contrats/essai'
+      fullPath: '/contrats/essai'
+      preLoaderRoute: typeof AuthenticatedContratsEssaiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/contrats/retraites': {
       id: '/_authenticated/contrats/retraites'
       path: '/contrats/retraites'
@@ -670,6 +710,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedApiClesRoute: typeof AuthenticatedApiClesRoute
   AuthenticatedApiDocsRoute: typeof AuthenticatedApiDocsRoute
   AuthenticatedDemandesAccesRoute: typeof AuthenticatedDemandesAccesRoute
+  AuthenticatedDemandesAttestationsRoute: typeof AuthenticatedDemandesAttestationsRoute
   AuthenticatedDemandesCoordonneesRoute: typeof AuthenticatedDemandesCoordonneesRoute
   AuthenticatedDocumentationRoute: typeof AuthenticatedDocumentationRoute
   AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
@@ -681,6 +722,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUtilisateursRoute: typeof AuthenticatedUtilisateursRoute
   AuthenticatedContratsARegulariserRoute: typeof AuthenticatedContratsARegulariserRoute
   AuthenticatedContratsEcheancesRoute: typeof AuthenticatedContratsEcheancesRoute
+  AuthenticatedContratsEssaiRoute: typeof AuthenticatedContratsEssaiRoute
   AuthenticatedContratsRetraitesRoute: typeof AuthenticatedContratsRetraitesRoute
   AuthenticatedEmployesEmployeeIdRoute: typeof AuthenticatedEmployesEmployeeIdRoute
   AuthenticatedEmployesIndexRoute: typeof AuthenticatedEmployesIndexRoute
@@ -693,6 +735,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedApiClesRoute: AuthenticatedApiClesRoute,
   AuthenticatedApiDocsRoute: AuthenticatedApiDocsRoute,
   AuthenticatedDemandesAccesRoute: AuthenticatedDemandesAccesRoute,
+  AuthenticatedDemandesAttestationsRoute:
+    AuthenticatedDemandesAttestationsRoute,
   AuthenticatedDemandesCoordonneesRoute: AuthenticatedDemandesCoordonneesRoute,
   AuthenticatedDocumentationRoute: AuthenticatedDocumentationRoute,
   AuthenticatedJournalRoute: AuthenticatedJournalRoute,
@@ -705,6 +749,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContratsARegulariserRoute:
     AuthenticatedContratsARegulariserRoute,
   AuthenticatedContratsEcheancesRoute: AuthenticatedContratsEcheancesRoute,
+  AuthenticatedContratsEssaiRoute: AuthenticatedContratsEssaiRoute,
   AuthenticatedContratsRetraitesRoute: AuthenticatedContratsRetraitesRoute,
   AuthenticatedEmployesEmployeeIdRoute: AuthenticatedEmployesEmployeeIdRoute,
   AuthenticatedEmployesIndexRoute: AuthenticatedEmployesIndexRoute,

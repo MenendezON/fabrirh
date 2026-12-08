@@ -14,6 +14,7 @@ Ces scripts réalisent, les évolutions de schéma qui complètent les migration
 | `08-role-employe.sql` | ajoute la valeur `employe` à l'énumération `app_role` — **à exécuter seul, avant le 09** (PostgreSQL interdit d'utiliser une valeur d'énumération dans la transaction qui la crée) | libre-service |
 | `09-libre-service.sql` | rôle `employe` (droits en lecture sur ses seules données), rôle attribué automatiquement dès qu'un compte est lié à une fiche (`profiles.employee_id`, unique), `my_employee_id()`, demandes de changement de coordonnées validées par la RH (`contact_change_requests`, `review_contact_change`, `cancel_contact_change`) | libre-service |
 | `10-comptes-dossiers.sql` | tout compte reçoit automatiquement un dossier employé (lié par e-mail s'il existe, sinon matricule provisoire `PROV-0001`…, remplaçable une fois), `employee_has_account()`, demandes d'accès RH → admin IT (`access_requests`, `review_access_request`, `cancel_access_request`), rattrapage des comptes existants | comptes ↔ dossiers |
+| `15-matricule-automatique.sql` | le matricule est créé automatiquement et s'incrémente sur 4 chiffres (`0001` à `9999`) : séquence, `next_matricule()`, matricule vide rempli à la création, les comptes sans dossier reçoivent un vrai matricule (plus de `PROV-…`) | matricule automatique |
 
 ## Procédure (Supabase)
 

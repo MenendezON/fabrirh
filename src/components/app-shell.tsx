@@ -34,7 +34,9 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSignOut } from "@/lib/auth-context";
 import { usePermissions, type Action, type Resource } from "@/lib/permissions";
-import { ROLE_LABELS, useCurrentUser, type AppRole } from "@/lib/roles";
+import { useCurrentUser, type AppRole } from "@/lib/roles";
+import { useI18n, type MessageKey } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 type NavItem = {
   to:
@@ -57,7 +59,7 @@ type NavItem = {
     | "/api-cles"
     | "/api-docs"
     | "/documentation";
-  label: string;
+  labelKey: MessageKey;
   icon: LucideIcon;
   roles?: AppRole[];
   /** Visible seulement si le compte est rattaché à une fiche employé. */
@@ -67,68 +69,79 @@ type NavItem = {
 };
 
 const NAV: NavItem[] = [
-  { to: "/accueil", label: "Accueil", icon: Home },
-  { to: "/mon-profil", label: "Mon profil", icon: UserRound, selfService: true },
+  { to: "/accueil", labelKey: "nav.home", icon: Home },
+  { to: "/mon-profil", labelKey: "nav.profile", icon: UserRound, selfService: true },
   {
     to: "/tableau-de-bord",
-    label: "Tableaux de bord",
+    labelKey: "nav.dashboards",
     icon: ChartColumn,
     permission: ["dashboards", "view"],
   },
-  { to: "/employes", label: "Employés", icon: Users, permission: ["employees", "view"] },
+  { to: "/employes", labelKey: "nav.employees", icon: Users, permission: ["employees", "view"] },
   {
     to: "/demandes-coordonnees",
-    label: "Demandes de coordonnées",
+    labelKey: "nav.contactRequests",
     icon: ClipboardCheck,
     permission: ["employees", "edit"],
   },
   {
     to: "/demandes-acces",
-    label: "Demandes d'accès",
+    labelKey: "nav.accessRequests",
     icon: UserPlus,
     permission: ["users", "create"],
   },
-  { to: "/organigramme", label: "Organigramme", icon: Network, permission: ["employees", "view"] },
+  {
+    to: "/organigramme",
+    labelKey: "nav.orgChart",
+    icon: Network,
+    permission: ["employees", "view"],
+  },
   {
     to: "/contrats/echeances",
-    label: "Fins de contrat",
+    labelKey: "nav.contractEnds",
     icon: CalendarClock,
     permission: ["contracts", "view"],
   },
   {
     to: "/contrats/retraites",
-    label: "Retraites",
+    labelKey: "nav.retirements",
     icon: Hourglass,
     permission: ["contracts", "view"],
   },
   {
     to: "/contrats/a-regulariser",
-    label: "À régulariser",
+    labelKey: "nav.toRegularize",
     icon: TriangleAlert,
     permission: ["contracts", "view"],
   },
   {
     to: "/parametres",
-    label: "Paramètres RH",
+    labelKey: "nav.hrSettings",
     icon: SlidersHorizontal,
     roles: ["admin_it", "drh"],
   },
-  { to: "/utilisateurs", label: "Utilisateurs", icon: Users, permission: ["users", "view"] },
-  { to: "/permissions", label: "Permissions", icon: ShieldCheck, permission: ["users", "view"] },
-  { to: "/journal", label: "Journal d'audit", icon: History, permission: ["audit", "view"] },
+  { to: "/utilisateurs", labelKey: "nav.users", icon: Users, permission: ["users", "view"] },
+  {
+    to: "/permissions",
+    labelKey: "nav.permissions",
+    icon: ShieldCheck,
+    permission: ["users", "view"],
+  },
+  { to: "/journal", labelKey: "nav.auditLog", icon: History, permission: ["audit", "view"] },
   {
     to: "/acces-documents",
-    label: "Accès aux documents",
+    labelKey: "nav.documentAccess",
     icon: FileSearch,
     permission: ["audit", "view"],
   },
-  { to: "/api-cles", label: "API et clés", icon: KeyRound, roles: ["admin_it"] },
-  { to: "/api-docs", label: "Documentation API", icon: FileCode, roles: ["admin_it"] },
-  { to: "/documentation", label: "Documentation", icon: FileText, roles: ["admin_it"] },
-  { to: "/aide", label: "Guide d'utilisation", icon: BookOpen },
+  { to: "/api-cles", labelKey: "nav.apiKeys", icon: KeyRound, roles: ["admin_it"] },
+  { to: "/api-docs", labelKey: "nav.apiDocs", icon: FileCode, roles: ["admin_it"] },
+  { to: "/documentation", labelKey: "nav.documentation", icon: FileText, roles: ["admin_it"] },
+  { to: "/aide", labelKey: "nav.guide", icon: BookOpen },
 ];
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useI18n();
   const { data: user } = useCurrentUser();
   const signOut = useSignOut();
   const { canBeyondSelf } = usePermissions();
@@ -144,8 +157,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="border-b border-sidebar-border px-5 py-5">
         <BrandName inverted />
       </div>
-      <nav className="flex-1 space-y-1 px-3 py-5" aria-label="Navigation principale">
-        {items.map(({ to, label, icon: Icon }) => (
+      <nav className="flex-1 space-y-1 px-3 py-5" aria-label={t("nav.main")}>
+        {items.map(({ to, labelKey, icon: Icon }) => (
           <Link
             key={to}
             to={to}
@@ -157,7 +170,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             }}
           >
             <Icon className="size-4" />
-            {label}
+            {t(labelKey)}
           </Link>
         ))}
       </nav>
@@ -166,16 +179,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <div className="mb-3 px-1">
             <p className="truncate text-sm font-medium">{user.fullName || user.email}</p>
             <p className="eyebrow mt-1 text-sidebar-muted">
-              {user.role ? ROLE_LABELS[user.role] : "Sans rôle"}
+              {user.role ? t(`role.${user.role}`) : t("role.none")}
             </p>
           </div>
         )}
+        <LanguageSwitcher inverted className="mb-3 ml-1" />
         <button
           type="button"
           onClick={signOut}
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
-          <LogOut className="size-4" /> Se déconnecter
+          <LogOut className="size-4" /> {t("shell.signOut")}
         </button>
       </div>
     </div>
@@ -183,6 +197,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const { data: user, isLoading } = useCurrentUser();
   const signOut = useSignOut();
@@ -198,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         }}
         className="sr-only z-50 rounded bg-background px-3 py-2 text-sm font-medium shadow focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
       >
-        Aller au contenu
+        {t("shell.skipToContent")}
       </a>
       <aside className="sticky top-0 hidden h-screen lg:block">
         <SidebarContent />
@@ -213,14 +228,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Ouvrir le menu"
+                  aria-label={t("shell.openMenu")}
                   className="rounded-md p-2 hover:bg-sidebar-accent"
                 >
                   <Menu className="size-5" />
                 </button>
               </SheetTrigger>
               <SheetContent side="left" className="w-72 border-sidebar-border p-0">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <SheetTitle className="sr-only">{t("shell.menu")}</SheetTitle>
                 <SidebarContent onNavigate={() => setOpen(false)} />
               </SheetContent>
             </Sheet>
@@ -233,17 +248,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="contenu" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-8 sm:py-10">
           {isLoading ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Chargement…
+              <Loader2 className="size-4 animate-spin" /> {t("shell.loading")}
             </div>
           ) : !user?.role ? (
             <div className="mx-auto max-w-md rounded-lg border bg-card p-8 text-center">
-              <h1 className="text-xl font-bold">Accès non attribué</h1>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Votre compte n'a pas de rôle actif. Contactez l'administrateur RH pour obtenir un
-                accès.
-              </p>
+              <h1 className="text-xl font-bold">{t("shell.noRole.title")}</h1>
+              <p className="mt-3 text-sm text-muted-foreground">{t("shell.noRole.body")}</p>
               <Button variant="outline" className="mt-6" onClick={signOut}>
-                <LogOut /> Se déconnecter
+                <LogOut /> {t("shell.signOut")}
               </Button>
             </div>
           ) : (
@@ -283,7 +295,7 @@ export function PageHeader({
 export function RequirePermission({
   resource,
   action,
-  message = "Votre rôle n'a pas accès à cette page.",
+  message,
   children,
 }: {
   resource: Resource;
@@ -291,32 +303,34 @@ export function RequirePermission({
   message?: string;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   const { ready, can } = usePermissions();
   if (!ready) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" /> Chargement…
+        <Loader2 className="size-4 animate-spin" /> {t("shell.loading")}
       </p>
     );
   }
   if (!can(resource, action)) {
-    return <PermissionDenied reason={message} />;
+    return <PermissionDenied reason={message ?? t("guard.noPermission")} />;
   }
   return <>{children}</>;
 }
 
 export function RequireRole({
   roles,
-  message = "Cette page est réservée à l'administrateur RH.",
+  message,
   children,
 }: {
   roles: AppRole[];
   message?: string;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   const { data: user } = useCurrentUser();
   if (!user?.role || !roles.includes(user.role)) {
-    return <PermissionDenied reason={message} />;
+    return <PermissionDenied reason={message ?? t("guard.adminOnly")} />;
   }
   return <>{children}</>;
 }

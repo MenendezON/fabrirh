@@ -126,10 +126,15 @@ export const MARITAL_LABELS: Record<(typeof MARITAL_STATUS)[number], string> = {
 
 export const employeeSchema = z
   .object({
-    matricule: requiredText("Le matricule", 30).refine(
-      (v) => /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(v),
-      "Le matricule ne peut contenir que des lettres, chiffres, point, tiret et barre oblique.",
-    ),
+    // Facultatif : à la création, le matricule est attribué automatiquement par la base (0001, 0002…).
+    matricule: z
+      .string()
+      .trim()
+      .max(30, "Le matricule : 30 caractères au plus.")
+      .refine(
+        (v) => v === "" || /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(v),
+        "Le matricule ne peut contenir que des lettres, chiffres, point, tiret et barre oblique.",
+      ),
     lastName: requiredText("Le nom", 100),
     firstNames: requiredText("Les prénoms", 150),
     gender: z

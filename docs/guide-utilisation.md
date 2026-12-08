@@ -6,6 +6,7 @@ Destiné aux équipes RH, aux managers et à la paie. Ce que vous voyez dépend 
 absent signifie que votre rôle n'y donne pas accès.
 
 ## 1. Se connecter
+- **Langue** : l'interface est en français par défaut. Le sélecteur **FR / EN** (page de connexion, en haut à droite, et bas du menu latéral) passe en anglais ; le choix est mémorisé sur cet appareil. Les menus, la connexion et le formulaire « Nouvel employé » sont traduits ; les autres écrans restent en français pour l'instant.
 1. Ouvrez l'application, saisissez votre e-mail et votre mot de passe.
 2. Les rôles DRH, gestionnaire RH, paie et administrateur IT doivent aussi saisir le code à six
    chiffres de leur application d'authentification (première fois : scanner le QR code).
@@ -16,7 +17,8 @@ Au clavier : la touche Tab parcourt les éléments ; le premier arrêt est « Al
 
 ## 2. Employés
 - **Liste** : recherche par nom ou matricule, filtres (site, unité, statut), export.
-- **Créer** : bouton « Nouvel employé ». Le matricule est unique et obligatoire.
+- **Exporter les listes** : boutons **CSV** et **Excel** sur la liste des employés, les trois suivis de contrats (fins de contrat, retraites, à régulariser), les utilisateurs, le journal d'audit, les accès aux documents et les tableaux de bord. L'export reprend ce qui est affiché (filtres appliqués) ; pour le journal d'audit et les accès aux documents, c'est la page affichée. Réservé aux rôles qui ont le droit d'exporter.
+- **Créer** : bouton « Nouvel employé ». Le **matricule est attribué automatiquement** et s'incrémente sur 4 chiffres (`0001`, `0002`… jusqu'à `9999`) ; il est unique et permanent. La nationalité est préremplie avec le Sénégal (modifiable).
 - **Fiche** : onglets Identité, Poste, Contrats et sortie, Rémunération, Documents, Appréciations, Historique (selon vos droits). L'onglet Identité contient le **genre** (Femme ou Homme ; « Homme » est proposé par défaut à la création, à corriger si besoin),  l'e-mail personnel, l'**e-mail professionnel** (facultatif) et la **nationalité** (liste de pays, le Sénégal en premier).
 - **Rémunération** : chaque ligne peut être rattachée à un **contrat** de l'employé (facultatif).
 - **Changer d'affectation** : ajoutez une nouvelle affectation avec sa date de début ; la précédente est fermée la veille.
@@ -94,8 +96,8 @@ Sur téléphone, le menu s'ouvre par le bouton en haut à gauche ; les écrans s
 
 ### Comptes et dossiers (automatique)
 
-- Chaque compte créé reçoit **automatiquement un dossier employé** et le rôle « Employé » (il ne voit que ses données). Si un dossier non lié porte la même adresse e-mail, il est utilisé ; sinon un dossier est créé avec un matricule provisoire `PROV-0001`…
-- Un matricule provisoire se remplace **une seule fois** (onglet Identité → Modifier) ; ensuite il est permanent.
+- Chaque compte créé reçoit **automatiquement un dossier employé** et le rôle « Employé » (il ne voit que ses données). Si un dossier non lié porte la même adresse e-mail, il est utilisé ; sinon un dossier est créé avec le matricule suivant (`0001`…)
+- Un ancien matricule provisoire `PROV-…` (créé avant le script 15) se remplace **une seule fois** (onglet Identité → Modifier) ; ensuite il est permanent.
 - **DRH / gestionnaire RH** : sur la fiche d'un employé sans compte, bouton **Demander l'accès**. L'**admin IT** traite la demande dans **Demandes d'accès** (accepter = invitation par e-mail, ou refuser). L'admin IT peut aussi cliquer directement **Donner l'accès**.
 - Rôles DRH, gestionnaire RH, paie et admin IT : terminez la double authentification, sinon aucun droit n'est actif.
 

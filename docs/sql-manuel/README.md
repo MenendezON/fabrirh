@@ -17,6 +17,7 @@ Ces scripts réalisent, les évolutions de schéma qui complètent les migration
 | `11-email-pro-notification-acces.sql` | e-mail professionnel prioritaire pour lier un compte à un dossier, notification des admin IT à chaque demande d'accès | comptes ↔ dossiers |
 | `12-periode-essai.sql` | période d'essai (1 ou 2 mois, renouvelable une fois) sur le contrat, vue `v_probation`, `renew_probation()`, paramètre `notice_days_probation` (15 j), alerte quotidienne à la DRH et aux gestionnaires RH (`generate_probation_notifications`, tâche 06 h 30) | contrats |
 | `13-contrat-remuneration.sql` | composantes de rémunération pour le contrat de travail (base, sursalaire, transport, autres avantages, catégorie conventionnelle) | contrats |
+| `15-matricule-automatique.sql` | le matricule est créé automatiquement et s'incrémente sur 4 chiffres (`0001` à `9999`) : séquence, `next_matricule()`, matricule vide rempli à la création, les comptes sans dossier reçoivent un vrai matricule (plus de `PROV-…`) | matricule automatique |
 
 ## Procédure (Supabase)
 

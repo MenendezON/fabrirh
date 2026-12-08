@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { PageHeader, RequirePermission } from "@/components/app-shell";
 import { PeriodFilter, Pager, UserFilter } from "@/components/audit-filters";
 import { FormRow, SelectInput } from "@/components/employees/common";
+import { ExportButtons } from "@/components/export-buttons";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -15,6 +16,7 @@ import {
   tableLabel,
 } from "@/lib/audit-view";
 import { formatDateTime } from "@/lib/format";
+import type { ExportTable } from "@/lib/table-export";
 
 const DESCRIPTION =
   "Chaque création, modification ou archivage est enregistré automatiquement. Le journal est en lecture seule.";
@@ -117,9 +119,33 @@ function JournalContent() {
   const entries = data?.slice(0, PAGE_SIZE) ?? [];
   const hasNext = (data?.length ?? 0) > PAGE_SIZE;
 
+  // Une ligne par champ modifié (ou une seule ligne si l'entrée n'a pas de détail).
+  const exportTable: ExportTable = {
+    name: "journal-audit",
+    headers: ["Date", "Utilisateur", "Élément", "Action", "Champ", "Avant", "Après"],
+    rows: entries.flatMap((e) => {
+      const who = e.created_by ? (names.get(e.created_by) ?? "Utilisateur inconnu") : "Système";
+      const head = [
+        formatDateTime(e.created_at),
+        who,
+        tableLabel(e.table_name),
+        AUDIT_ACTION_LABELS[e.action] ?? e.action,
+      ];
+      const lines = auditDiff(e);
+      return lines.length > 0
+        ? lines.map((l) => [...head, l.label, l.before, l.after])
+        : [[...head, null, null, null]];
+    }),
+  };
+
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader eyebrow="Traçabilité" title="Journal d'audit" description={DESCRIPTION} />
+      <PageHeader
+        eyebrow="Traçabilité"
+        title="Journal d'audit"
+        description={DESCRIPTION}
+        actions={<ExportButtons table={exportTable} pageOnly />}
+      />
       <div className="mb-6 grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
         <UserFilter value={search.user ?? ""} users={users} onChange={(v) => set({ user: v })} />
         <FormRow label="Élément">

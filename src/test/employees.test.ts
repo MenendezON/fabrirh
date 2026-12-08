@@ -82,9 +82,14 @@ describe("formulaire employé", () => {
     const m = messages(
       employeeSchema.safeParse({ ...validEmployee, matricule: "", lastName: " ", firstNames: "" }),
     );
-    expect(m["matricule"]).toBe("Ce champ est obligatoire.");
     expect(m["lastName"]).toBe("Ce champ est obligatoire.");
     expect(m["firstNames"]).toBe("Ce champ est obligatoire.");
+  });
+
+  it("le matricule est facultatif à la création : la base l'attribue (FM-0001, FM-0002…)", () => {
+    const r = employeeSchema.safeParse({ ...validEmployee, matricule: "" });
+    expect(r.success).toBe(true);
+    if (r.success) expect(toEmployeePayload(r.data).matricule).toBe("");
   });
 
   it("refuse un matricule avec des caractères interdits", () => {

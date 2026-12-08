@@ -15,28 +15,30 @@ import { supabase } from "@/integrations/supabase/client";
 import { OfflineBanner } from "@/components/network-status";
 import { ConsentBanner } from "@/components/consent-banner";
 import { Toaster } from "@/components/ui/sonner";
+import { LanguageProvider, useI18n } from "@/lib/i18n";
 
 function NotFoundComponent() {
+  const { t } = useI18n();
   return (
     <main id="contenu" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="eyebrow text-muted-foreground">Erreur 404</p>
-        <h1 className="mt-3 text-4xl font-extrabold text-foreground">Page introuvable</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Cette page n'existe pas ou a été déplacée. Vérifiez l'adresse, ou revenez à l'accueil.
-        </p>
+        <p className="eyebrow text-muted-foreground">{t("error.notFound.eyebrow")}</p>
+        <h1 className="mt-3 text-4xl font-extrabold text-foreground">
+          {t("error.notFound.title")}
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">{t("error.notFound.body")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Retour à l'accueil
+            {t("error.backHome")}
           </Link>
           <Link
             to="/accueil"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Mon espace
+            {t("error.mySpace")}
           </Link>
         </div>
       </div>
@@ -45,6 +47,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  const { t } = useI18n();
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -55,12 +58,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Cette page ne s'est pas chargée
+          {t("error.crash.title")}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Une erreur est survenue de notre côté. Vos données n'ont pas été modifiées. Réessayez, ou
-          revenez à l'accueil.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("error.crash.body")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -69,13 +69,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Réessayer
+            {t("error.retry")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Retour à l'accueil
+            {t("error.backHome")}
           </a>
         </div>
       </div>
@@ -139,7 +139,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
         <Scripts />
       </body>
     </html>

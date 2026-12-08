@@ -355,9 +355,20 @@ describe("module Employés (rendu réel)", () => {
     await waitFor(() =>
       expect(
         within(dialog).getAllByText("Ce champ est obligatoire.").length,
-      ).toBeGreaterThanOrEqual(3),
+      ).toBeGreaterThanOrEqual(2),
     );
-    fireEvent.change(within(dialog).getByLabelText("E-mail personnel"), { target: { value: "oups" } });
+    // Le matricule n'est plus saisi : il est attribué automatiquement.
+    expect(within(dialog).getByLabelText("Matricule")).toBeDisabled();
+    expect(within(dialog).getByLabelText("Matricule")).toHaveValue("Automatique");
+    // Le Sénégal est le pays par défaut de la nationalité.
+    expect(
+      Array.from(dialog.querySelectorAll("select")).some(
+        (el) => (el as HTMLSelectElement).value === "SN",
+      ),
+    ).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText("E-mail personnel"), {
+      target: { value: "oups" },
+    });
     fireEvent.click(within(dialog).getByRole("button", { name: "Créer le dossier" }));
     expect(await within(dialog).findByText("Adresse e-mail non valide.")).toBeInTheDocument();
     expect(reactErrors()).toEqual([]);

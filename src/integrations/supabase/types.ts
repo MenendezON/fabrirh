@@ -964,7 +964,7 @@ export type Database = {
           last_name: string
           manager_id?: string | null
           marital_status?: string | null
-          matricule: string
+          matricule?: string
           phone?: string | null
           updated_at?: string
           updated_by?: string | null

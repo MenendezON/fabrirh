@@ -176,7 +176,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
             {(requests ?? []).map((r) => (
               <li
                 key={r.id}
-                className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
+                className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 text-sm"
               >
                 <div className="min-w-0">
                   <p className="font-medium">{DOCUMENT_KIND_LABELS[r.kind] ?? r.kind}</p>

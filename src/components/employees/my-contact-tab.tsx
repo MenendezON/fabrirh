@@ -99,13 +99,13 @@ export function MyContactTab({
     <div className="space-y-6">
       <Section title="Modifier mes coordonnées">
         {pending ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground px-5 py-4">
             Une demande est déjà en attente de validation par le service RH. Vous pourrez en envoyer
             une nouvelle une fois qu'elle sera traitée ou annulée.
           </p>
         ) : (
           <form
-            className="grid gap-4 sm:grid-cols-2"
+            className="grid gap-4 sm:grid-cols-2 px-5 py-4"
             onSubmit={(e) => {
               e.preventDefault();
               send.mutate();
@@ -178,7 +178,7 @@ export function MyContactTab({
         {!requests || requests.length === 0 ? (
           <Empty>Aucune demande pour le moment.</Empty>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y px-5 py-4">
             {requests.map((r) => (
               <li
                 key={r.id}

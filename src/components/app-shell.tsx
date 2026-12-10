@@ -106,7 +106,8 @@ const NAV: NavItem[] = [
   },
   {
     to: "/demandes-attestations",
-    label: "Demandes d'attestation",
+    labelKey: "nav.docRequests",
+    group: "people",
     icon: FileCheck,
     permission: ["employees", "edit"],
   },

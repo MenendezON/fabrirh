@@ -1,22 +1,19 @@
 import { z } from "zod";
 
-export const DOCUMENT_KINDS = [
-  { value: "attestation_travail", label: "Attestation de travail" },
-  { value: "attestation_conge", label: "Attestation de congé" },
-] as const;
+import { labelMap, tr, trText } from "@/lib/i18n";
 
-export type DocumentKind = (typeof DOCUMENT_KINDS)[number]["value"];
+export const DOCUMENT_KINDS = ["attestation_travail", "attestation_conge"] as const;
 
-export const DOCUMENT_KIND_LABELS: Record<string, string> = Object.fromEntries(
-  DOCUMENT_KINDS.map((k) => [k.value, k.label]),
-);
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
-export const DOCUMENT_STATUS_LABELS: Record<string, string> = {
-  pending: "En attente",
-  fulfilled: "Délivrée",
-  rejected: "Refusée",
-  cancelled: "Annulée",
-};
+export const DOCUMENT_KIND_LABELS: Record<string, string> = labelMap("dkind", DOCUMENT_KINDS);
+
+export const DOCUMENT_STATUS_LABELS: Record<string, string> = labelMap("dstatus", [
+  "pending",
+  "fulfilled",
+  "rejected",
+  "cancelled",
+]);
 
 export const documentRequestSchema = z
   .object({
@@ -50,6 +47,9 @@ export function documentRequestRow(employeeId: string, v: DocumentRequestForm) {
   };
 }
 
+/** Messages techniques de Postgres/PostgREST : jamais montrés tels quels à l'employé. */
+const TECHNICAL = /violates|constraint|syntax|relation |column |JWT|PGRST|invalid input/i;
+
 export function documentErrorMessage(e: unknown): string {
   const m =
     e instanceof Error
@@ -58,10 +58,20 @@ export function documentErrorMessage(e: unknown): string {
         ? String((e as { message: unknown }).message)
         : "";
   if (/one_pending|duplicate|unique/i.test(m)) {
-    return "Une demande de ce type est déjà en attente.";
+    return tr("dre.alreadyPending");
   }
   if (/row-level security|permission denied|42501|droits/i.test(m)) {
-    return "Vous n'avez pas le droit d'effectuer cette action.";
+    return tr("dre.forbidden");
   }
-  return m && !/^(Failed|Network|TypeError)/.test(m) ? m : "Une erreur est survenue. Réessayez.";
+  // Les messages métier lisibles (RPC) sont traduits par leur forme française ; le reste reste générique.
+  return m && !/^(Failed|Network|TypeError)/.test(m) && !TECHNICAL.test(m)
+    ? trText(m)
+    : tr("dre.generic");
+}
+
+/** Un refus doit se voir d'un coup d'œil ; une demande annulée reste discrète. */
+export function documentStatusVariant(status: string): "secondary" | "destructive" | "outline" {
+  if (status === "fulfilled") return "secondary";
+  if (status === "rejected") return "destructive";
+  return "outline";
 }

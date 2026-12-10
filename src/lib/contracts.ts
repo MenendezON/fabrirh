@@ -1,4 +1,5 @@
 import { tr, trn } from "@/lib/i18n";
+import { DOCUMENT_KIND_LABELS } from "@/lib/document-requests";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -262,9 +263,27 @@ export function describeNotification(n: Pick<NotificationRow, "kind" | "payload"
     }
     case "contract_to_regularize":
       return { title: tr("not.regularize"), detail: who };
-    default:
-      return { title: str("title") ?? tr("not.default"), detail: str("message") };
+    // Les anciennes lignes n'ont pas `doc_kind` : elles gardent le titre et le message français stockés.
+    case "document_request": {
+      const kind = str("doc_kind");
+      if (!kind) break;
+      return {
+        title: tr("not.docRequest"),
+        detail: [who ?? tr("not.docRequestWho"), DOCUMENT_KIND_LABELS[kind] ?? kind].join(" — "),
+      };
+    }
+    case "document_request_decision": {
+      const kind = str("doc_kind");
+      if (!kind || typeof p["fulfilled"] !== "boolean") break;
+      return {
+        title: p["fulfilled"] ? tr("not.docIssued") : tr("not.docRejected"),
+        detail: [DOCUMENT_KIND_LABELS[kind] ?? kind, str("review_note")]
+          .filter(Boolean)
+          .join(" — "),
+      };
+    }
   }
+  return { title: str("title") ?? tr("not.default"), detail: str("message") };
 }
 
 export const unreadCount = (rows: NotificationRow[] | undefined) =>

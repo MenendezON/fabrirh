@@ -15,6 +15,7 @@ import {
   documentErrorMessage,
 } from "@/lib/document-requests";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_authenticated/demandes-attestations")({
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/demandes-attestations")({
 const KEY = ["document-requests", "all"];
 
 function DocumentRequestsPage() {
+  const { t } = useI18n();
   const canReview = usePermission("employees", "edit");
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -66,18 +68,14 @@ function DocumentRequestsPage() {
       return v.fulfill;
     },
     onSuccess: (fulfilled) => {
-      toast.success(
-        fulfilled ? "Marquée comme délivrée : l'employé est prévenu." : "Demande refusée.",
-      );
+      toast.success(fulfilled ? t("dre.fulfilledToast") : t("dre.rejectedToast"));
       queryClient.invalidateQueries({ queryKey: KEY });
     },
     onError: (e) => toast.error(documentErrorMessage(e)),
   });
 
   if (!canReview) {
-    return (
-      <p className="py-12 text-center text-muted-foreground">Accès non autorisé pour votre rôle.</p>
-    );
+    return <p className="py-12 text-center text-muted-foreground">{t("dre.hrDenied")}</p>;
   }
 
   const pending = (data ?? []).filter((r) => r.status === "pending");
@@ -85,17 +83,14 @@ function DocumentRequestsPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader
-        title="Demandes d'attestation"
-        description="Attestations de travail et de congé demandées par les employés. Préparez le document, puis marquez la demande comme délivrée."
-      />
-      {isLoading && <p className="text-muted-foreground">Chargement…</p>}
-      {error && <p className="text-destructive">Impossible de charger les demandes.</p>}
+      <PageHeader title={t("dre.hrTitle")} description={t("dre.hrDesc")} />
+      {isLoading && <p className="text-muted-foreground">{t("dre.loading")}</p>}
+      {error && <p className="text-destructive">{t("dre.hrLoadError")}</p>}
 
-      <h2 className="mb-3 text-base font-semibold">À traiter ({pending.length})</h2>
+      <h2 className="mb-3 text-base font-semibold">{t("dre.hrPending", { n: pending.length })}</h2>
       {pending.length === 0 && !isLoading && (
         <p className="mb-8 rounded-lg border bg-card px-5 py-8 text-center text-muted-foreground">
-          Aucune demande en attente.
+          {t("dre.hrNonePending")}
         </p>
       )}
       <ul className="mb-8 space-y-3">
@@ -107,7 +102,9 @@ function DocumentRequestsPage() {
                 params={{ employeeId: r.employee_id }}
                 className="font-semibold hover:underline"
               >
-                {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : "Employé"}
+                {r.employees
+                  ? `${r.employees.first_names} ${r.employees.last_name}`
+                  : t("dre.employee")}
               </Link>
               <span className="text-xs text-muted-foreground">{formatDate(r.created_at)}</span>
             </div>
@@ -115,8 +112,8 @@ function DocumentRequestsPage() {
               <Badge variant="outline">{DOCUMENT_KIND_LABELS[r.kind] ?? r.kind}</Badge>
               {r.leave_start && (
                 <span className="ml-2 text-muted-foreground">
-                  congé du {formatDate(r.leave_start)}
-                  {r.leave_end && ` au ${formatDate(r.leave_end)}`}
+                  {t("dre.leavePeriod", { date: formatDate(r.leave_start) })}
+                  {r.leave_end && t("dre.leavePeriodTo", { date: formatDate(r.leave_end) })}
                 </span>
               )}
             </p>
@@ -125,8 +122,8 @@ function DocumentRequestsPage() {
               className="mt-3"
               rows={2}
               maxLength={500}
-              placeholder="Réponse à l'employé (ex. : à retirer au bureau RH) — facultatif"
-              aria-label="Réponse à l'employé"
+              placeholder={t("dre.replyPh")}
+              aria-label={t("dre.replyLabel")}
               value={notes[r.id] ?? ""}
               onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
             />
@@ -136,7 +133,7 @@ function DocumentRequestsPage() {
                 disabled={decide.isPending}
                 onClick={() => decide.mutate({ id: r.id, fulfill: true })}
               >
-                <Check /> Marquer comme délivrée
+                <Check /> {t("dre.fulfill")}
               </Button>
               <Button
                 size="sm"
@@ -144,7 +141,7 @@ function DocumentRequestsPage() {
                 disabled={decide.isPending}
                 onClick={() => decide.mutate({ id: r.id, fulfill: false })}
               >
-                <X /> Refuser
+                <X /> {t("dre.reject")}
               </Button>
             </div>
           </li>
@@ -153,7 +150,7 @@ function DocumentRequestsPage() {
 
       {done.length > 0 && (
         <>
-          <h2 className="mb-3 text-base font-semibold">Historique</h2>
+          <h2 className="mb-3 text-base font-semibold">{t("dre.history")}</h2>
           <ul className="divide-y rounded-lg border bg-card">
             {done.map((r) => (
               <li
@@ -161,7 +158,9 @@ function DocumentRequestsPage() {
                 className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
               >
                 <span>
-                  {r.employees ? `${r.employees.first_names} ${r.employees.last_name}` : "Employé"}{" "}
+                  {r.employees
+                    ? `${r.employees.first_names} ${r.employees.last_name}`
+                    : t("dre.employee")}{" "}
                   · {DOCUMENT_KIND_LABELS[r.kind] ?? r.kind} ·{" "}
                   <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
                 </span>

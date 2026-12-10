@@ -27,11 +27,13 @@ import {
   type DocumentKind,
 } from "@/lib/document-requests";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 const key = (employeeId: string) => ["document-requests", employeeId];
 
 /** « Mes attestations » : l'employé demande une attestation de travail ou de congé à la RH. */
 export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const [kind, setKind] = useState<DocumentKind>("attestation_travail");
   const [leaveStart, setLeaveStart] = useState("");
@@ -39,13 +41,18 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const { data: requests } = useQuery({
+  const {
+    data: requests,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: key(employeeId),
     queryFn: async () => {
       const { data, error: err } = await supabase
         .from("document_requests")
         .select("id, kind, leave_start, leave_end, note, status, review_note, created_at")
         .eq("employee_id", employeeId)
+        .is("archived_at", null)
         .order("created_at", { ascending: false })
         .limit(30);
       if (err) throw err;
@@ -59,14 +66,14 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
   const send = useMutation({
     mutationFn: async () => {
       const parsed = documentRequestSchema.safeParse({ kind, leaveStart, leaveEnd, note });
-      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Demande invalide.");
+      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? t("dre.invalid"));
       const { error: err } = await supabase
         .from("document_requests")
         .insert(documentRequestRow(employeeId, parsed.data));
       if (err) throw err;
     },
     onSuccess: () => {
-      toast.success("Demande envoyée aux RH.");
+      toast.success(t("dre.sent"));
       setNote("");
       setLeaveStart("");
       setLeaveEnd("");
@@ -82,7 +89,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
       if (err) throw err;
     },
     onSuccess: () => {
-      toast.success("Demande annulée.");
+      toast.success(t("dre.cancelledToast"));
       queryClient.invalidateQueries({ queryKey: key(employeeId) });
     },
     onError: (e) => toast.error(documentErrorMessage(e)),
@@ -92,7 +99,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
 
   return (
     <div className="space-y-6">
-      <Section title="Demander une attestation">
+      <Section title={t("dre.formTitle")}>
         <form
           className="grid gap-4 sm:max-w-xl px-5 py-4"
           onSubmit={(e) => {
@@ -102,15 +109,15 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
           }}
         >
           <div className="grid gap-1.5">
-            <Label htmlFor="doc-kind">Document</Label>
+            <Label htmlFor="doc-kind">{t("dre.document")}</Label>
             <Select value={kind} onValueChange={(v) => setKind(v as DocumentKind)}>
               <SelectTrigger id="doc-kind">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {DOCUMENT_KINDS.map((k) => (
-                  <SelectItem key={k.value} value={k.value}>
-                    {k.label}
+                  <SelectItem key={k} value={k}>
+                    {DOCUMENT_KIND_LABELS[k]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -119,7 +126,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
           {kind === "attestation_conge" && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <Label htmlFor="doc-start">Congé du (facultatif)</Label>
+                <Label htmlFor="doc-start">{t("dre.leaveFrom")}</Label>
                 <Input
                   id="doc-start"
                   type="date"
@@ -128,7 +135,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="doc-end">au (facultatif)</Label>
+                <Label htmlFor="doc-end">{t("dre.leaveTo")}</Label>
                 <Input
                   id="doc-end"
                   type="date"
@@ -140,19 +147,19 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
             </div>
           )}
           <div className="grid gap-1.5">
-            <Label htmlFor="doc-note">Précisions (facultatif)</Label>
+            <Label htmlFor="doc-note">{t("dre.details")}</Label>
             <Textarea
               id="doc-note"
               rows={3}
               maxLength={500}
-              placeholder="Ex. : pour un dossier bancaire, une demande de visa…"
+              placeholder={t("dre.detailsPh")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
           </div>
           {alreadyPending && (
-            <p className="text-sm text-muted-foreground">
-              Une demande de ce type est déjà en attente.
+            <p role="status" className="text-sm text-muted-foreground">
+              {t("dre.alreadyPending")}
             </p>
           )}
           {error && (
@@ -162,15 +169,21 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
           )}
           <div>
             <Button type="submit" disabled={send.isPending || alreadyPending}>
-              {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} Envoyer la demande
+              {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} {t("dre.submit")}
             </Button>
           </div>
         </form>
       </Section>
 
-      <Section title="Mes demandes">
-        {(requests ?? []).length === 0 ? (
-          <Empty>Aucune demande pour le moment.</Empty>
+      <Section title={t("dre.listTitle")}>
+        {isLoading ? (
+          <Empty>{t("dre.loading")}</Empty>
+        ) : isError ? (
+          <p role="alert" className="px-5 py-4 text-sm text-destructive">
+            {t("dre.loadError")}
+          </p>
+        ) : (requests ?? []).length === 0 ? (
+          <Empty>{t("dre.empty")}</Empty>
         ) : (
           <ul className="divide-y">
             {(requests ?? []).map((r) => (
@@ -181,11 +194,13 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
                 <div className="min-w-0">
                   <p className="font-medium">{DOCUMENT_KIND_LABELS[r.kind] ?? r.kind}</p>
                   <p className="text-muted-foreground">
-                    Demandée le {formatDate(r.created_at)}
-                    {r.leave_start && ` · congé du ${formatDate(r.leave_start)}`}
-                    {r.leave_end && ` au ${formatDate(r.leave_end)}`}
+                    {t("dre.requestedOn", { date: formatDate(r.created_at) })}
+                    {r.leave_start && t("dre.leaveFromDate", { date: formatDate(r.leave_start) })}
+                    {r.leave_end && t("dre.leaveToDate", { date: formatDate(r.leave_end) })}
                   </p>
-                  {r.review_note && <p className="mt-1">Réponse des RH : « {r.review_note} »</p>}
+                  {r.review_note && (
+                    <p className="mt-1">{t("dre.hrReply", { note: r.review_note })}</p>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={r.status === "fulfilled" ? "secondary" : "outline"}>
@@ -198,7 +213,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
                       disabled={cancel.isPending}
                       onClick={() => cancel.mutate(r.id)}
                     >
-                      Annuler
+                      {t("dre.cancel")}
                     </Button>
                   )}
                 </div>

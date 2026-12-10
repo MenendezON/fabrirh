@@ -18,7 +18,15 @@ import { usePermissions } from "@/lib/permissions";
 import { useCurrentUser } from "@/lib/roles";
 import { useI18n } from "@/lib/i18n";
 
-const TABS = ["infos", "poste", "contrats", "remuneration", "documents", "attestations", "coordonnees"] as const;
+const TABS = [
+  "infos",
+  "poste",
+  "contrats",
+  "remuneration",
+  "documents",
+  "attestations",
+  "coordonnees",
+] as const;
 type Tab = (typeof TABS)[number];
 const isTab = (v: unknown): v is Tab =>
   typeof v === "string" && (TABS as readonly string[]).includes(v);

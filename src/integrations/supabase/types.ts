@@ -331,6 +331,11 @@ export type Database = {
           updated_at: string;
           updated_by: string | null;
           contract_id: string | null;
+          base_salary_fcfa: number | null;
+          sursalaire_fcfa: number | null;
+          transport_allowance_fcfa: number | null;
+          other_benefits: string | null;
+          convention_category: string | null;
         };
         Insert: {
           archived_at?: string | null;
@@ -343,6 +348,11 @@ export type Database = {
           updated_at?: string;
           updated_by?: string | null;
           contract_id?: string | null;
+          base_salary_fcfa?: number | null;
+          sursalaire_fcfa?: number | null;
+          transport_allowance_fcfa?: number | null;
+          other_benefits?: string | null;
+          convention_category?: string | null;
         };
         Update: {
           archived_at?: string | null;
@@ -355,6 +365,11 @@ export type Database = {
           updated_at?: string;
           updated_by?: string | null;
           contract_id?: string | null;
+          base_salary_fcfa?: number | null;
+          sursalaire_fcfa?: number | null;
+          transport_allowance_fcfa?: number | null;
+          other_benefits?: string | null;
+          convention_category?: string | null;
         };
         Relationships: [
           {
@@ -435,6 +450,8 @@ export type Database = {
           type: Database["public"]["Enums"]["contract_type"];
           updated_at: string;
           updated_by: string | null;
+          probation_months: number | null;
+          probation_renewed: boolean;
         };
         Insert: {
           archived_at?: string | null;
@@ -450,6 +467,8 @@ export type Database = {
           type: Database["public"]["Enums"]["contract_type"];
           updated_at?: string;
           updated_by?: string | null;
+          probation_months?: number | null;
+          probation_renewed?: boolean;
         };
         Update: {
           archived_at?: string | null;
@@ -465,6 +484,8 @@ export type Database = {
           type?: Database["public"]["Enums"]["contract_type"];
           updated_at?: string;
           updated_by?: string | null;
+          probation_months?: number | null;
+          probation_renewed?: boolean;
         };
         Relationships: [
           {
@@ -712,6 +733,68 @@ export type Database = {
             columns: ["replaces_document_id"];
             isOneToOne: false;
             referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      document_requests: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          employee_id: string;
+          id: string;
+          kind: string;
+          leave_end: string | null;
+          leave_start: string | null;
+          note: string | null;
+          review_note: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          status: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id: string;
+          id?: string;
+          kind: string;
+          leave_end?: string | null;
+          leave_start?: string | null;
+          note?: string | null;
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id?: string;
+          id?: string;
+          kind?: string;
+          leave_end?: string | null;
+          leave_start?: string | null;
+          note?: string | null;
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_requests_employee_id_fkey";
+            columns: ["employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
             referencedColumns: ["id"];
           },
         ];
@@ -1752,23 +1835,23 @@ export type Database = {
     Views: {
       v_probation: {
         Row: {
-          can_renew: boolean | null
-          contract_id: string | null
-          contract_start: string | null
-          contract_type: Database["public"]["Enums"]["contract_type"] | null
-          days_remaining: number | null
-          employee_id: string | null
-          first_names: string | null
-          last_name: string | null
-          matricule: string | null
-          org_unit_id: string | null
-          primary_site_id: string | null
-          probation_end: string | null
-          probation_months: number | null
-          probation_renewed: boolean | null
-        }
-        Relationships: []
-      }
+          can_renew: boolean | null;
+          contract_id: string | null;
+          contract_start: string | null;
+          contract_type: Database["public"]["Enums"]["contract_type"] | null;
+          days_remaining: number | null;
+          employee_id: string | null;
+          first_names: string | null;
+          last_name: string | null;
+          matricule: string | null;
+          org_unit_id: string | null;
+          primary_site_id: string | null;
+          probation_end: string | null;
+          probation_months: number | null;
+          probation_renewed: boolean | null;
+        };
+        Relationships: [];
+      };
       v_contract_alerts: {
         Row: {
           contract_end: string | null;
@@ -1968,8 +2051,8 @@ export type Database = {
       };
     };
     Functions: {
-      renew_probation: { Args: { _contract_id: string }; Returns: undefined }
-      generate_probation_notifications: { Args: never; Returns: number }
+      renew_probation: { Args: { _contract_id: string }; Returns: undefined };
+      generate_probation_notifications: { Args: never; Returns: number };
       employee_has_account: {
         Args: { _employee_id: string };
         Returns: boolean;
@@ -1980,6 +2063,14 @@ export type Database = {
       };
       cancel_access_request: {
         Args: { _id: string };
+        Returns: undefined;
+      };
+      cancel_document_request: {
+        Args: { _id: string };
+        Returns: undefined;
+      };
+      review_document_request: {
+        Args: { _id: string; _fulfill: boolean; _note?: string };
         Returns: undefined;
       };
       cancel_contact_change: {

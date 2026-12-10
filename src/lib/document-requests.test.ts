@@ -59,3 +59,15 @@ describe("documentErrorMessage", () => {
     ).toMatch(/déjà en attente/);
   });
 });
+
+describe("documentErrorMessage — messages techniques", () => {
+  it("ne montre jamais un message brut de Postgres", () => {
+    const raw = { message: 'new row for relation "document_requests" violates check constraint' };
+    expect(documentErrorMessage(raw)).toBe("Une erreur est survenue. Réessayez.");
+  });
+  it("conserve les messages métier de la base", () => {
+    expect(documentErrorMessage({ message: "Demande introuvable ou déjà traitée." })).toBe(
+      "Demande introuvable ou déjà traitée.",
+    );
+  });
+});

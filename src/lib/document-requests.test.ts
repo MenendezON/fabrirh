@@ -4,6 +4,7 @@ import {
   documentErrorMessage,
   documentRequestRow,
   documentRequestSchema,
+  documentStatusVariant,
 } from "@/lib/document-requests";
 
 const base = { kind: "attestation_travail", leaveStart: "", leaveEnd: "", note: "" } as const;
@@ -69,5 +70,14 @@ describe("documentErrorMessage — messages techniques", () => {
     expect(documentErrorMessage({ message: "Demande introuvable ou déjà traitée." })).toBe(
       "Demande introuvable ou déjà traitée.",
     );
+  });
+});
+
+describe("documentStatusVariant", () => {
+  it("distingue le refus des autres statuts", () => {
+    expect(documentStatusVariant("rejected")).toBe("destructive");
+    expect(documentStatusVariant("fulfilled")).toBe("secondary");
+    expect(documentStatusVariant("pending")).toBe("outline");
+    expect(documentStatusVariant("cancelled")).toBe("outline");
   });
 });

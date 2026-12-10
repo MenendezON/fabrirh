@@ -68,3 +68,10 @@ export function documentErrorMessage(e: unknown): string {
     ? trText(m)
     : tr("dre.generic");
 }
+
+/** Un refus doit se voir d'un coup d'œil ; une demande annulée reste discrète. */
+export function documentStatusVariant(status: string): "secondary" | "destructive" | "outline" {
+  if (status === "fulfilled") return "secondary";
+  if (status === "rejected") return "destructive";
+  return "outline";
+}

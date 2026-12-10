@@ -13,6 +13,7 @@ import {
   DOCUMENT_KIND_LABELS,
   DOCUMENT_STATUS_LABELS,
   documentErrorMessage,
+  documentStatusVariant,
 } from "@/lib/document-requests";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -164,7 +165,9 @@ function DocumentRequestsPage() {
                   · {DOCUMENT_KIND_LABELS[r.kind] ?? r.kind} ·{" "}
                   <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
                 </span>
-                <Badge variant="outline">{DOCUMENT_STATUS_LABELS[r.status] ?? r.status}</Badge>
+                <Badge variant={documentStatusVariant(r.status)}>
+                  {DOCUMENT_STATUS_LABELS[r.status] ?? r.status}
+                </Badge>
               </li>
             ))}
           </ul>

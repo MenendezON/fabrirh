@@ -1060,8 +1060,8 @@ export const fr = {
   "dre.cancelledToast": "Demande annulée.",
   "dre.formTitle": "Demander une attestation",
   "dre.document": "Document",
-  "dre.leaveFrom": "Congé du (facultatif)",
-  "dre.leaveTo": "au (facultatif)",
+  "dre.leaveFrom": "Début du congé (facultatif)",
+  "dre.leaveTo": "Fin du congé (facultatif)",
   "dre.details": "Précisions (facultatif)",
   "dre.detailsPh": "Ex. : pour un dossier bancaire, une demande de visa…",
   "dre.submit": "Envoyer la demande",
@@ -1100,6 +1100,10 @@ export const fr = {
   "dre.rpcDone": "Cette demande a déjà été traitée.",
   "dre.rpcNoRight": "Vous n'avez pas le droit de traiter cette demande.",
   "nav.docRequests": "Demandes d'attestation",
+  "dre.cancelTitle": "Annuler cette demande ?",
+  "dre.cancelDesc": "Vous pourrez en envoyer une nouvelle ensuite.",
+  "dre.keep": "Conserver la demande",
+  "dre.cancelYes": "Annuler la demande",
 } as const;
 
 export type MessageKey = keyof typeof fr;

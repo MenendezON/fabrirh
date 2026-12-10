@@ -4,6 +4,16 @@ import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { Empty, Section } from "@/components/employees/common";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +32,7 @@ import {
   DOCUMENT_KIND_LABELS,
   DOCUMENT_STATUS_LABELS,
   documentErrorMessage,
+  documentStatusVariant,
   documentRequestRow,
   documentRequestSchema,
   type DocumentKind,
@@ -40,6 +51,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
   const [leaveEnd, setLeaveEnd] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   const {
     data: requests,
@@ -203,15 +215,15 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={r.status === "fulfilled" ? "secondary" : "outline"}>
+                  <Badge variant={documentStatusVariant(r.status)}>
                     {DOCUMENT_STATUS_LABELS[r.status] ?? r.status}
                   </Badge>
                   {r.status === "pending" && (
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={cancel.isPending}
-                      onClick={() => cancel.mutate(r.id)}
+                      disabled={cancel.isPending && cancel.variables === r.id}
+                      onClick={() => setConfirmId(r.id)}
                     >
                       {t("dre.cancel")}
                     </Button>
@@ -222,6 +234,25 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
           </ul>
         )}
       </Section>
+      <AlertDialog open={confirmId !== null} onOpenChange={(o) => !o && setConfirmId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("dre.cancelTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("dre.cancelDesc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("dre.keep")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (confirmId) cancel.mutate(confirmId);
+                setConfirmId(null);
+              }}
+            >
+              {t("dre.cancelYes")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -1094,4 +1094,5 @@ export const en: Record<MessageKey, string> = {
   "dre.cancelDesc": "You can send a new one afterwards.",
   "dre.keep": "Keep the request",
   "dre.cancelYes": "Cancel the request",
+  "prf.attest": "My certificates",
 };

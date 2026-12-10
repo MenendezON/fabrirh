@@ -125,6 +125,7 @@ function MyProfilePage() {
           <TabsTrigger value="contrats">{t("prf.6")}</TabsTrigger>
           <TabsTrigger value="remuneration">{t("prf.7")}</TabsTrigger>
           <TabsTrigger value="documents">{t("prf.8")}</TabsTrigger>
+          <TabsTrigger value="attestations">{t("prf.attest")}</TabsTrigger>
           <TabsTrigger value="coordonnees">{t("prf.9")}</TabsTrigger>
         </TabsList>
         <TabsContent value="infos">

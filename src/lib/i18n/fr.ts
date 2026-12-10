@@ -1104,6 +1104,7 @@ export const fr = {
   "dre.cancelDesc": "Vous pourrez en envoyer une nouvelle ensuite.",
   "dre.keep": "Conserver la demande",
   "dre.cancelYes": "Annuler la demande",
+  "prf.attest": "Mes attestations",
 } as const;
 
 export type MessageKey = keyof typeof fr;

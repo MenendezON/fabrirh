@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { preferredInviteEmail } from "@/lib/invite-email";
 
 const ROLES = [
   "admin_it",
@@ -220,7 +221,60 @@ export type InviteEmployeesResult = {
   stoppedEarly: boolean;
 };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Liste des demandes visibles par l'utilisateur, enrichie côté serveur avec le strict nécessaire.
+ * Ne donne pas au gestionnaire de comptes un droit de lecture sur les dossiers RH.
+ */
+export const listAccessRequests = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requirePermission(context, "create");
+    const { data: requests, error } = await context.supabase
+      .from("access_requests")
+      .select("id, employee_id, note, status, created_at")
+      .is("archived_at", null)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error("Impossible de lire les demandes d'accès.");
+    if (!requests?.length) return [];
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: employees, error: employeeError } = await supabaseAdmin
+      .from("employees")
+      .select("id, first_names, last_name, matricule, professional_email, email")
+      .in("id", [...new Set(requests.map((r) => r.employee_id))])
+      .is("archived_at", null);
+    if (employeeError)
+      throw new Error("Impossible de lire les coordonnées des employés concernés.");
+    const byId = new Map((employees ?? []).map((e) => [e.id, e]));
+    return requests.map(({ employee_id, ...request }) => {
+      const e = byId.get(employee_id);
+      return {
+        ...request,
+        employee: e
+          ? {
+              name: `${e.first_names} ${e.last_name}`.trim(),
+              matricule: e.matricule,
+              invitationEmail: request.status === "pending" ? preferredInviteEmail(e) : null,
+            }
+          : null,
+      };
+    });
+  });
+
+/** Pagination stable : la limite PostgREST d'une réponse n'est pas la limite du lot. */
+async function invitePages<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  errorMessage: string,
+): Promise<T[]> {
+  const rows: T[] = [];
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await fetchPage(from, from + pageSize - 1);
+    if (error) throw new Error(errorMessage);
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < pageSize) return rows;
+  }
+}
 
 /**
  * Donne un accès à des employés : invitation par e-mail, puis lien compte ↔ fiche. Le rôle « employé »
@@ -238,14 +292,22 @@ async function runInviteEmployees(
     .is("archived_at", null)
     .eq("is_active", true);
   if (data.employeeIds?.length) query = query.in("employee_id", data.employeeIds);
-  const { data: employees, error } = await query.limit(2000);
-  if (error) throw new Error("Impossible de lire la liste des employés.");
-
-  const { data: links } = await supabaseAdmin
-    .from("profiles")
-    .select("employee_id")
-    .not("employee_id", "is", null);
-  const linked = new Set((links ?? []).map((l) => l.employee_id as string));
+  query = query.order("employee_id");
+  const employees = await invitePages(
+    (from, to) => query.range(from, to),
+    "Impossible de lire la liste des employés.",
+  );
+  const links = await invitePages(
+    (from, to) =>
+      supabaseAdmin
+        .from("profiles")
+        .select("employee_id")
+        .not("employee_id", "is", null)
+        .order("employee_id")
+        .range(from, to),
+    "Impossible de vérifier les comptes déjà associés aux employés.",
+  );
+  const linked = new Set(links.map((l) => l.employee_id));
 
   const result: InviteEmployeesResult = {
     dryRun: data.dryRun,
@@ -264,8 +326,8 @@ async function runInviteEmployees(
       result.alreadyLinked += 1;
       continue;
     }
-    const email = (e.professional_email || e.email || "").trim().toLowerCase();
-    if (!EMAIL.test(email)) {
+    const email = preferredInviteEmail(e);
+    if (!email) {
       result.noEmail += 1;
       continue;
     }
@@ -287,6 +349,7 @@ async function runInviteEmployees(
       },
     );
     let userId = invited?.user?.id;
+    let existingAccount = false;
     if (inviteError || !userId) {
       const msg = inviteError?.message ?? "";
       if (/rate limit/i.test(msg)) {
@@ -294,14 +357,14 @@ async function runInviteEmployees(
         break;
       }
       if (/already been registered|already exists/i.test(msg)) {
-        const { data: existing } = await supabaseAdmin
+        const { data: existing, error: existingError } = await supabaseAdmin
           .from("profiles")
           .select("id, employee_id")
-          .ilike("email", t.email)
+          .eq("email", t.email)
           .maybeSingle();
-        if (existing && !existing.employee_id) {
+        if (!existingError && existing && !existing.employee_id) {
           userId = existing.id;
-          result.linked += 1;
+          existingAccount = true;
         } else {
           result.failed.push({ name: t.name, reason: "Un compte existe déjà pour cette adresse." });
           continue;
@@ -310,19 +373,34 @@ async function runInviteEmployees(
         result.failed.push({ name: t.name, reason: "Invitation impossible." });
         continue;
       }
-    } else {
-      result.invited += 1;
     }
-    const { error: linkError } = await supabaseAdmin
+    // Le déclencheur de création de compte peut déjà avoir effectué le lien.
+    // Ne jamais déplacer un compte rattaché à un autre employé.
+    const { data: profile, error: profileError } = await supabaseAdmin
       .from("profiles")
-      .update({ employee_id: t.id })
-      .eq("id", userId);
-    if (linkError) {
+      .select("employee_id")
+      .eq("id", userId)
+      .maybeSingle();
+    let linkOk = !profileError && profile?.employee_id === t.id;
+    if (!profileError && profile && profile.employee_id === null) {
+      const { data: updated, error: linkError } = await supabaseAdmin
+        .from("profiles")
+        .update({ employee_id: t.id })
+        .eq("id", userId)
+        .is("employee_id", null)
+        .select("id")
+        .maybeSingle();
+      linkOk = !linkError && !!updated;
+    }
+    if (!linkOk) {
       result.failed.push({
         name: t.name,
-        reason: "Invitation envoyée, mais lien à la fiche impossible.",
+        reason: "Lien du compte à la fiche impossible ou déjà associé à un autre dossier.",
       });
+      continue;
     }
+    if (existingAccount) result.linked += 1;
+    else result.invited += 1;
   }
   await logAdminEvent(context.userId, context.userId, "employees_invited");
   return result;
@@ -352,22 +430,17 @@ export const reviewAccessRequest = createServerFn({ method: "POST" })
   .validator((input: z.input<typeof reviewSchema>) => reviewSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requirePermission(context, "create");
-    const sb = context.supabase as unknown as {
-      from: (t: string) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
-      rpc: (
-        fn: string,
-        args: Record<string, unknown>,
-      ) => PromiseLike<{ error: { message?: string } | null }>;
-    };
     if (data.approve) {
-      const { data: req } = await sb
+      const { data: req, error: requestError } = await context.supabase
         .from("access_requests")
         .select("employee_id, status")
         .eq("id", data.requestId)
+        .is("archived_at", null)
         .maybeSingle();
+      if (requestError) throw new Error("Impossible de lire la demande d’accès.");
       if (!req || req.status !== "pending") throw new Error("Demande introuvable ou déjà traitée.");
       const r = await runInviteEmployees(
-        { employeeIds: [req.employee_id as string], dryRun: false, redirectTo: data.redirectTo },
+        { employeeIds: [req.employee_id], dryRun: false, redirectTo: data.redirectTo },
         context,
       );
       if (r.invited + r.linked === 0) {
@@ -379,10 +452,10 @@ export const reviewAccessRequest = createServerFn({ method: "POST" })
         );
       }
     }
-    const { error } = await sb.rpc("review_access_request", {
+    const { error } = await context.supabase.rpc("review_access_request", {
       _id: data.requestId,
       _approve: data.approve,
-      _note: data.note ?? null,
+      ...(data.note !== undefined ? { _note: data.note } : {}),
     });
     if (error) throw new Error(error.message ?? "La demande n'a pas pu être traitée.");
     return { ok: true };

@@ -19,6 +19,7 @@ Ces scripts réalisent, les évolutions de schéma qui complètent les migration
 | `13-contrat-remuneration.sql` | composantes de rémunération pour le contrat de travail (base, sursalaire, transport, autres avantages, catégorie conventionnelle) | contrats |
 | `15-matricule-automatique.sql` | le matricule est créé automatiquement et s'incrémente sur 4 chiffres (`0001` à `9999`) : séquence, `next_matricule()`, matricule vide rempli à la création, les comptes sans dossier reçoivent un vrai matricule (plus de `PROV-…`) | matricule automatique |
 | `16-notifications-attestations-i18n.sql` | les notifications d'attestation (nouvelle demande, décision RH) portent le type de document, la décision et la réponse RH en données structurées, pour un affichage dans la langue de l'utilisateur ; `title` et `message` restent en français pour les e-mails | attestations (anglais) |
+| `17-invitations-acces.sql` | autorise exclusivement le rôle serveur `service_role` à lire `v_employee_current` pour préparer les invitations ; aucun élargissement des droits des utilisateurs | invitations et accès |
 
 ## Procédure (Supabase)
 

@@ -37,6 +37,10 @@ BEGIN
   INSERT INTO public.employees (matricule, first_names, last_name, email) VALUES ('T10-FREE2', 'Libre', 'Deux', 'libre2@test.local') RETURNING id INTO e_free2;
   SELECT count(*) INTO n0 FROM public.employees;
 
+  -- Le service serveur prépare les invitations sans donner de nouveaux droits aux utilisateurs anonymes.
+  PERFORM pg_temp.chk(has_table_privilege('service_role', 'public.v_employee_current', 'SELECT'), 'service_role peut lire la vue des employés pour les invitations');
+  PERFORM pg_temp.chk(NOT has_table_privilege('anon', 'public.v_employee_current', 'SELECT'), 'la vue des employés reste inaccessible aux utilisateurs anonymes');
+
   -- ---------- 1. Création automatique du dossier ----------
   INSERT INTO auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
   VALUES (u_new, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','marthe@test.local','{"full_name":"Marthe Onésima  DIATTA"}',now(),now());

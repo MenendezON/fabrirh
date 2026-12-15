@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { accessErrorMessage } from "@/lib/access-requests";
 import { adminUsersQuery, diffAssignments, userIsActive, type AdminUser } from "@/lib/admin";
 import { formatDate } from "@/lib/format";
 import type { ExportTable } from "@/lib/table-export";
@@ -577,6 +578,8 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
     mutationFn: () => invite({ data: { dryRun: false, redirectTo } }),
     onSuccess: (r) => {
       queryClient.invalidateQueries({ queryKey: adminUsersQuery.queryKey });
+      queryClient.invalidateQueries({ queryKey: ["employee-account"] });
+      queryClient.invalidateQueries({ queryKey: ["invite-employees-preview"] });
       toast.success(t("usr.accessGiven", { n: r.invited + r.linked }), {
         description: r.stoppedEarly
           ? t("usr.rateLimit")
@@ -585,7 +588,7 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
             : t("usr.emailsSoon"),
       });
     },
-    onError: (e) => toast.error(dbErrorMessage(e)),
+    onError: (e) => toast.error(accessErrorMessage(e)),
   });
   const p = preview.data;
   const r = send.data;
@@ -602,8 +605,22 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
             <Loader2 className="size-4 animate-spin" /> {t("usr.11")}
           </p>
         )}
-        {preview.error && <p className="text-sm text-destructive">{t("usr.12")}</p>}
-        {p && !r && (
+        {preview.error && !r && (
+          <div className="space-y-2 text-sm text-destructive" role="alert">
+            <p>
+              {t("usr.12")} {accessErrorMessage(preview.error)}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={preview.isFetching}
+              onClick={() => void preview.refetch()}
+            >
+              {t("common.retry")}
+            </Button>
+          </div>
+        )}
+        {p && !r && !preview.isError && (
           <ul className="space-y-1 text-sm">
             <li>{t("usr.willInvite", { n: p.eligible })}</li>
             <li className="text-muted-foreground">
@@ -636,7 +653,9 @@ function InviteEmployeesDialog({ open, onClose }: { open: boolean; onClose: () =
           </Button>
           {!r && (
             <Button
-              disabled={!p || p.eligible === 0 || send.isPending}
+              disabled={
+                !p || p.eligible === 0 || preview.isError || preview.isFetching || send.isPending
+              }
               onClick={() => send.mutate()}
             >
               {send.isPending && <Loader2 className="animate-spin" />}{" "}

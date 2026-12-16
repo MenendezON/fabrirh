@@ -260,7 +260,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const { data: user, isLoading } = useCurrentUser();
   const signOut = useSignOut();
@@ -287,6 +287,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <BrandName inverted />
           <div className="flex items-center gap-1">
             <LanguageSwitcher inverted />
+            <Link to="/demandes" className="text-sm font-semibold hover:underline">{lang==="fr"?"Demandes":"Requests"}</Link>
             <NotificationBell inverted />
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -308,6 +309,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sticky top-0 z-20 hidden items-center justify-end border-b bg-background px-8 py-2 lg:flex">
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
+            <Link to="/demandes" className="text-sm font-semibold hover:underline">{lang==="fr"?"Demandes":"Requests"}</Link>
             <NotificationBell />
           </div>
         </div>

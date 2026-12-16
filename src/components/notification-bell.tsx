@@ -68,8 +68,17 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
                 <li key={n.id}>
                   <button
                     type="button"
-                    disabled={!isUnread}
-                    onClick={() => markRead.mutate([n.id])}
+                    disabled={!isUnread && n.kind!=="hr_request"}
+                    onClick={() => {
+                      if(n.kind==="hr_request"){
+                        const openRequest=()=>{
+                          window.location.assign("/demandes#"+n.payload["request_id"]);
+                          if(window.location.pathname==="/demandes") window.location.reload();
+                        };
+                        if(isUnread) markRead.mutate([n.id],{onSettled:openRequest});
+                        else openRequest();
+                      } else markRead.mutate([n.id]);
+                    }}
                     className="block w-full px-4 py-3 text-left text-sm enabled:hover:bg-muted"
                   >
                     <span className="flex items-center gap-2 font-medium">

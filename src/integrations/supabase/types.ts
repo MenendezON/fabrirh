@@ -2051,6 +2051,8 @@ export type Database = {
       };
     };
     Functions: {
+      fr_requests: { Args: { op: string; body: Json }; Returns: Json };
+      fr_partner: { Args: { op: string; body: Json }; Returns: Json };
       renew_probation: { Args: { _contract_id: string }; Returns: undefined };
       generate_probation_notifications: { Args: never; Returns: number };
       employee_has_account: {

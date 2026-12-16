@@ -10,6 +10,13 @@ import apiDoc from "../../../docs/api.md?raw";
 import guide from "../../../docs/guide-utilisation.md?raw";
 import recette from "../../../docs/recette.md?raw";
 import readme from "../../../README.md?raw";
+import agents from "../../../AGENTS.md?raw";
+import hosting from "../../../docs/hebergement.md?raw";
+import quality from "../../../docs/qualite-web.md?raw";
+import sql from "../../../docs/sql-manuel/README.md?raw";
+import sqlTests from "../../../supabase/tests/local/README.md?raw";
+import routesDoc from "../README.md?raw";
+import roadmap from "../../../roadmap.md?raw";
 
 export const Route = createFileRoute("/_authenticated/documentation")({
   head: () => ({
@@ -23,6 +30,23 @@ const DOCS = [
   { id: "api", label: "API de lecture", file: "docs/api.md", text: apiDoc },
   { id: "recette", label: "Checklist de recette", file: "docs/recette.md", text: recette },
   { id: "guide", label: "Guide d'utilisation", file: "docs/guide-utilisation.md", text: guide },
+  {
+    id: "hosting",
+    label: "Hébergement et déploiement",
+    file: "docs/hebergement.md",
+    text: hosting,
+  },
+  { id: "quality", label: "Qualité web", file: "docs/qualite-web.md", text: quality },
+  { id: "sql", label: "Scripts SQL", file: "docs/sql-manuel/README.md", text: sql },
+  {
+    id: "sql-tests",
+    label: "Tests SQL locaux",
+    file: "supabase/tests/local/README.md",
+    text: sqlTests,
+  },
+  { id: "routes", label: "Routage", file: "src/routes/README.md", text: routesDoc },
+  { id: "agents", label: "Règles de développement", file: "AGENTS.md", text: agents },
+  { id: "roadmap", label: "Roadmap", file: "roadmap.md", text: roadmap },
 ];
 
 function Page() {
@@ -44,7 +68,7 @@ function Page() {
       <PageHeader
         eyebrow="Administration"
         title="Documentation"
-        description="Documents du dossier docs/ du projet, pour l'administrateur IT."
+        description="Documentation fonctionnelle et technique du projet, pour l’administrateur IT."
       />
       <div role="tablist" aria-label="Documents" className="mb-4 flex flex-wrap gap-2">
         {DOCS.map((d) => (

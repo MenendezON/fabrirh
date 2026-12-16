@@ -1,28 +1,34 @@
 # Recette RH — checklist par module
 
-À dérouler sur l'environnement de recette avec le jeu de démonstration (`supabase/seed.sql`) puis
-avec les données réelles importées. Cocher, dater, noter l'anomalie éventuelle.
-Comptes nécessaires : un par rôle (drh, gestionnaire_rh, manager, paie, admin_it, lecture).
+À dérouler sur un environnement de recette isolé avec des données fictives (`supabase/seed.sql`) et des adresses de test maîtrisées. Cocher, dater, noter le résultat et les réserves ; les cases ne constituent pas des tests déjà validés. Ne pas envoyer de lots d'invitations à des salariés réels pendant la recette.
+Comptes nécessaires : DRH, gestionnaire RH, manager, paie, admin IT, direction, auditeur et employé, avec plusieurs périmètres et un compte sans rôle.
 
-Légende : **[Auto]** couvert par un test automatique ; **[Manuel]** à vérifier à la main.
+Légende : **[Auto]** couvert en tout ou partie par des tests automatisés ; **[Manuel]** à vérifier à la main dans l’environnement de recette. Une simulation locale ne valide pas le réseau, la distribution e-mail ni les données de production.
 
 ## 0. Pré-requis techniques
-- [ ] `bun run test` : tous les tests passent. [Auto]
+- [ ] `npm test` (ou `bun run test`) : tous les tests passent. [Auto]
 - [ ] `psql … -f supabase/tests/permissions.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
 - [ ] `psql … -f supabase/tests/rules.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
-- [ ] Sauvegarde faite avant la recette (README → Sauvegarde et restauration).
+- [ ] TypeScript (`npx tsc --noEmit`), ESLint et build production (`npm run build`) passent.
+- [ ] Vérifier les migrations 0000–0006, scripts 01–17 et tâches programmées sur le projet de recette ; vérifier le script 17 (`service_role` SELECT sur `v_employee_current`, aucun SELECT pour `anon`). [Auto : SQL `manuel-10.test.sql` / Manuel : vrai Supabase]
+- [ ] Sauvegarde faite avant la recette (README → Sauvegarde et restauration) ; isoler le test de restauration.
+- [ ] Vérifier les URL Auth (`/reset-password`), SMTP, et la réception réelle sur une boîte de recette ; pas d'adresse `.test` pour les tests de délivrabilité.
 
 ## 1. Connexion, MFA, session
 - [ ] Connexion avec e-mail et mot de passe ; mot de passe oublié → e-mail reçu → nouveau mot de passe.
 - [ ] drh / gestionnaire_rh / paie / admin_it : l'accès aux données est refusé tant que l'authentification à deux facteurs n'est pas validée.
 - [ ] Déconnexion automatique après la durée d'inactivité du paramètre `session_idle_minutes`. [Auto : logique]
-- [ ] Un compte sans rôle actif voit « Accès non attribué ».
+- [ ] Un compte sans rôle actif voit « Accès non attribué » et peut toujours se déconnecter.
+- [ ] Sur bureau et téléphone (1440, 390, 320 px), l'en-tête affiche l'avatar à droite de la cloche. L'ancien bloc compte n'est plus en bas de la barre latérale/tirette. Aucun débordement horizontal de l'en-tête.
+- [ ] Ouvrir Mon compte : initiales, nom si renseigné, e-mail, rôle ; vérifier le cas d'un e-mail long, d'un compte sans nom et d'un compte sans rôle. Les informations de compte sont dans le menu. [Auto : `account-menu.test.tsx`]
+- [ ] Déconnexion par le dropdown : session fermée, cache et brouillons effacés, retour vers `/auth` ; aucune donnée de l'ancien compte n'apparaît au compte suivant. [Auto : action du menu / Manuel : authentification réelle]
+- [ ] FR/EN modifie les libellés et persiste après rechargement ; cloche et tiroir de navigation mobile restent utilisables. Clavier : Tab, Entrée, flèches et Échap du menu.
 
 ## 2. Employés
-- [ ] Création d'un employé (matricule unique, champs obligatoires, messages d'erreur en français).
+- [ ] Création d'un employé : matricule automatique à 4 chiffres, unique, champs obligatoires et messages d'erreur.
 - [ ] Doublon de matricule refusé.
 - [ ] Recherche, filtres, tri, export de la liste.
-- [ ] Fiche : onglets Identité, Affectation (historique, nouvelle affectation ferme la précédente), Sites (un site principal), Rémunération.
+- [ ] Fiche : Identité, Poste (affectations, historique, sites ; nouvelle affectation ferme la précédente), Contrats et sortie, Rémunération, Documents, Appréciations et Historique selon droits.
 - [ ] Données sensibles (pièce d'identité, rémunération) masquées pour les rôles sans permission.
 - [ ] Un manager ne voit que son périmètre (équipe/unité/site). [Auto : RLS en SQL]
 - [ ] Aucun bouton de suppression : seul l'archivage existe.
@@ -44,8 +50,12 @@ Légende : **[Auto]** couvert par un test automatique ; **[Manuel]** à vérifie
 - [ ] Écran « À régulariser » : CDD échus encore en poste.
 - [ ] Paramètres > Alertes : la grille type d'alerte × rôle reflète les destinataires ; cocher un rôle l'ajoute, décocher l'archive (modifiable par admin_it et drh, lecture seule sinon).
 - [ ] Paramètres > Règles métier : « Notifications par e-mail » est un interrupteur Activé/Désactivé (pas d'erreur « Entre 1 et … »).
-- [ ] Destinataires : drh et gestionnaire_rh reçoivent toutes les alertes ; direction reçoit les départs à la retraite uniquement.
-- [ ] Notification (cloche) : un CDD finissant dans le délai apparaît ; il disparaît après renouvellement ou sortie. [Auto : SQL]
+- [ ] Vérifier les destinataires configurés pour chaque type d’alerte (matrice de Paramètres RH) ; contrôler les destinataires par défaut séparément.
+- [ ] Notification (cloche) : une alerte est générée pour un CDD dans le délai ; après renouvellement ou sortie, vérifier le dédoublonnage et la mise à jour des suivis. [Auto : SQL]
+
+- [ ] Période d'essai : aucune/1/2 mois, fin calculée, renouvellement unique de même durée, deuxième renouvellement refusé (script 12). [Auto : SQL]
+- [ ] Vue `/contrats/essai` : filtres, fin et jours restants, alerte selon `notice_days_probation` ; ne pas supposer un lien dans le menu si absent.
+- [ ] Génération de contrat Word : les quatre types, champs manquants signalés, accords selon genre, rémunération et audit ; validation du modèle avant signature.
 
 ## 5. Sorties
 - [ ] Enregistrement d'une sortie avec motif : la fin du contrat en cours et de l'affectation est posée à la date de sortie.
@@ -57,7 +67,7 @@ Légende : **[Auto]** couvert par un test automatique ; **[Manuel]** à vérifie
 - [ ] Dépôt PDF/JPG/PNG ≤ 10 Mo ; autre format ou taille supérieure refusé.
 - [ ] Nouvelle version : l'ancienne reste consultable dans l'historique.
 - [ ] Ouverture : lien signé valable ~60 s, une ligne est ajoutée à « Accès aux documents ».
-- [ ] Document confidentiel invisible pour les rôles non autorisés (essayer avec manager et lecture).
+- [ ] Document confidentiel invisible pour les rôles non autorisés (essayer avec manager et auditeur).
 - [ ] Alerte à 30 jours de l'expiration ; archivage d'un document.
 
 ## 7. Tableau de bord
@@ -68,51 +78,49 @@ Légende : **[Auto]** couvert par un test automatique ; **[Manuel]** à vérifie
 - [ ] Un manager voit des chiffres limités à son périmètre.
 
 ## 8. Administration
-- [ ] Seul admin_it peut inviter, changer un rôle, désactiver, réinitialiser (drh et gestionnaire_rh : consultation seule, boutons absents ou refusés par la base).
+- [ ] Avec la matrice par défaut, seul admin_it peut inviter/modifier les comptes ; drh et gestionnaire_rh : consultation seule. Vérifier les fonctions serveur avec un compte sans `users:create` ou `users:edit` : refus avant lecture privilégiée.
 - [ ] Utilisateurs : invitation, plusieurs rôles, périmètre, désactivation/réactivation, réinitialisation du mot de passe et du MFA.
 - [ ] Permissions : seul admin_it modifie ; matrice rôles × permissions × portée ; impossible de se retirer l'administration (verrou).
 - [ ] Journal d'audit : filtres date/utilisateur/table/action ; avant/après en lecture seule ; aucun bouton de modification.
 - [ ] Accès aux documents : journal complet des ouvertures.
 
-## 9. Import « SUIVIS DU PERSONNEL FMS » (étape 9)
+## 9. Import Excel/CSV — simulation disponible
 - [ ] Bouton Importer visible pour drh et gestionnaire_rh uniquement (page Employés).
 - [ ] Simulation : aucune écriture ; rapport d'anomalies exportable.
-- [ ] Valeurs non rapprochées (départements, postes, catégories) : bloquent l'import tant que le rapprochement n'est pas fait.
-- [ ] Exécution en une transaction ; relance sans doublon (clé matricule + date de début).
-- [ ] Rapprochement avec le classeur : effectif actif, contrats par type, totaux identiques.
+- [ ] Valeurs non reconnues (départements, postes, catégories) : anomalies signalées ; correction du fichier/référentiel et nouvelle simulation.
 - [ ] Bouton Importer : modèle Excel/CSV téléchargeable ; le modèle rempli est reconnu sans erreur de structure ; une colonne obligatoire absente est signalée.
-- [ ] Exécution en base : à recetter après la mise à jour de la base (fonction `run_import`).
+- [ ] En fin de simulation, aucun bouton d’exécution réelle et aucune fiche/affectation/contrat créé dans la base.
+- À recetter seulement lorsqu’une exécution réelle sera implémentée : transaction atomique, relance sans doublon, rapprochement effectif/contrats et rapport d’anomalies. Ne pas annoncer `run_import` comme disponible.
 
-## 9 bis. API et clés (admin_it)
+## 10. API et clés (admin_it)
 - [ ] Seul admin_it voit « API et clés » ; un autre rôle qui ouvre l'adresse voit « Accès réservé » et les fonctions serveur refusent.
 - [ ] Date d'expiration obligatoire ; au-delà de 365 jours (ou du paramètre `api_key_max_days`) refusée.
 - [ ] Création d'une clé par niveau : elle s'affiche une seule fois ; la liste ne montre que `fms_xxxxxxxx_…`.
 - [ ] Niveau 1 : `/employees` sans contrat/coordonnées/salaire ; `/contracts` → 403.
 - [ ] Niveau 4 : le salaire apparaît ; niveau 3 : il n'apparaît pas.
 - [ ] Clé limitée à un site : seuls les employés de ce site sont renvoyés.
-- [ ] Clé révoquée ou expirée → 401 ; clé inventée → 401 ; 121 appels en une minute → 429.
+- [ ] Clé révoquée ou expirée → 401 ; clé inventée → 401 ; 121 appels en une minute avec la même clé et la même instance → 429.
 - [ ] `updated_since` : modifier un employé puis appeler avec une date antérieure → il est renvoyé ; avec une date postérieure → absent.
-- [ ] Chaque appel apparaît dans le journal ; création et révocation dans le journal d'audit.
+- [ ] Chaque appel associé à une clé reconnue apparaît dans le journal ; création et révocation dans le journal d'audit.
 - [ ] Brancher la paie (niveau 4) et le pointage (niveau 1 ou 2) et comparer les effectifs reçus avec le tableau de bord.
 
-## 9 ter. Appréciations (onglet de la fiche)
+## 11. Appréciations (onglet de la fiche)
 - [ ] drh : voir, créer, modifier, archiver. gestionnaire_rh : voir, créer, modifier.
 - [ ] manager : voit seulement les appréciations de son périmètre, sans bouton de création/modification.
 - [ ] direction : voit tout, sans création/modification. paie et admin_it : aucun accès.
 - [ ] Personne ne voit ses propres appréciations, manager et direction compris.
 - [ ] Le journal d'audit n'affiche pas le texte du commentaire.
 
-## 9 bis bis. Nouveaux champs de la fiche
+## 12. Champs de la fiche et genre
 - [ ] Identité : saisir un e-mail professionnel (refus d'une adresse invalide) et une nationalité ; les deux apparaissent en lecture.
 - [ ] Rémunération : rattacher un salaire à un contrat ; un contrat d'un autre employé n'est pas proposé.
 - [ ] Documents : ajouter une description ; elle s'affiche sous le nom du fichier.
 
-## 9 genre. Genre
 - [ ] Fiche : choisir Femme ou Homme ; la valeur s'affiche en lecture et figure dans l'export de la liste.
 - [ ] Tableau de bord : le graphique « Par genre » compte Femmes, Hommes et Non renseigné selon le périmètre.
 - [ ] API niveau 1 : le champ `sexe` (F ou M) est présent.
 
-## 9 quater. Contrôles réels après les scripts SQL manuels (`docs/sql-manuel/`)
+## 13. Contrôles réels après les scripts SQL manuels (`docs/sql-manuel/`)
 - [ ] Déposer un PDF de moins de 10 Mo : accepté. Un fichier Word ou de plus de 10 Mo : refusé.
 - [ ] Le bucket `employee-documents` est privé ; ouvrir directement l'URL d'un fichier ne donne rien.
 - [ ] Remplacer un document : la nouvelle ligne porte la version 2 ; un second remplacement du même document échoue.
@@ -120,13 +128,37 @@ Légende : **[Auto]** couvert par un test automatique ; **[Manuel]** à vérifie
 - [ ] Créer une clé d'API avec une expiration à 400 jours : refusée par la base.
 - [ ] Modifier la matrice en admin_it : accepté ; en drh : refusé ; retirer `users:edit` à admin_it : refusé.
 
-## 10. Accessibilité et performance
+## 14. Demandes d'accès et invitations — régression 17
+
+- [ ] RH : ouvrir la fiche d'un employé en poste sans compte, vérifier ses e-mails, cliquer Demander l'accès. Statut en attente ; aucune création de compte. Deuxième demande en attente refusée ; annulation possible avant décision.
+- [ ] Admin IT sans accès global aux employés : ouvrir Demandes d'accès ; voir uniquement les demandes autorisées, avec **nom, matricule et adresse d'invitation**, sans pouvoir consulter des champs RH confidentiels. Les coordonnées de la demande traitée ne sont pas exposées inutilement dans l'historique. [Auto : `users.functions.test.ts`]
+- [ ] Session non autorisée à créer des comptes : lecture privilégiée/refus de la fonction serveur avant accès à `supabaseAdmin` ; aucune adresse RH exposée. [Auto]
+- [ ] Professionnel valide et personnel valide : sélectionner le professionnel ; professionnel vide/invalide : sélectionner le personnel valide ; aucune adresse valide : indiquer explicitement l'absence d'e-mail valide et désactiver Accepter et inviter. Fiche archivée/introuvable : message distinct. [Auto : sélection et fonction serveur]
+- [ ] Échec de lecture des employés : erreur explicite (pas une fausse absence d'adresse) ; ne pas envoyer ni clôturer la demande.
+- [ ] Refuser une demande : statut refusé et note. Accepter avec une adresse individuelle de recette : invitation / lien vérifié puis statut accepté et historique ; en cas d'échec de liaison, ne pas marquer la demande comme acceptée. Vérifier la boîte et le lien `/reset-password` séparément.
+- [ ] Utilisateurs → Inviter les employés : la simulation calcule éligibles, déjà associés, sans adresse valide. Ne crée aucun compte, n'envoie aucun e-mail. [Auto]
+- [ ] Vérifier que la simulation prend en compte plusieurs pages de données si plus de 1000 employés et la lecture des comptes liés ; une erreur de lecture des comptes stoppe la préparation. [Auto : échec de lecture ; Manuel : volume]
+- [ ] Si la préparation échoue, le bouton d'envoi reste désactivé, message détaillé et Réessayer. À la relance, le calcul est renouvelé.
+- [ ] Inviter un employé de recette et confirmer le rattachement à la bonne fiche. Un compte déjà lié à un autre dossier n'est pas réattribué ; les compteurs de succès ne sont incrémentés qu'après lien vérifié. [Auto : refus de réattribution]
+- [ ] Limite d'envoi Auth : un rapport d'arrêt/échecs est présenté ; relancer seulement après contrôle des comptes déjà associés. Ne pas provoquer un envoi massif réel.
+- [ ] Connexion du compte invité : accès à Mon profil et à ses seules données ; vérifier que la matrice des autres rôles reste inchangée.
+
+## 15. Libre-service, coordonnées et attestations
+
+- [ ] Employé lié : Mon profil visible ; aucun dossier d'un autre employé consultable, pas d'accès à ses appréciations.
+- [ ] Coordonnées : demande de correction, ancien/nouveau affichés côté RH, acceptation applique la modification ; refus laisse les anciennes valeurs ; annulation possible en attente.
+- [ ] Mes attestations : onglet disponible depuis Mon profil, sélection via `/mon-profil?onglet=attestations` conservée. Demander une attestation de travail, puis une de congé avec dates facultatives ; une seule demande en attente par type.
+- [ ] Annulation : confirmation puis statut Annulée ; aucune annulation d'une demande déjà traitée. Côté RH : délivrer/refuser avec message ; l'employé voit le statut et la date. Aucun PDF d'attestation n'est généré automatiquement.
+- [ ] Les messages de notification de demandes et décisions d'attestation sont cohérents en FR/EN (script 16). Vérifier le texte, la décision, la période de congé et la note RH.
+- [ ] Tester la cloche et la file `notification_outbox` séparément. Confirmer la réception uniquement après configuration du consommateur e-mail ; distinguer les invitations Auth de cette file.
+
+## 16. Accessibilité et performance
 - [ ] Navigation complète au clavier (Tab, Maj+Tab, Entrée, Échap) ; lien « Aller au contenu » au premier Tab.
 - [ ] Focus visible partout ; boîtes de dialogue refermées par Échap, focus rendu au déclencheur.
 - [ ] Contrastes : vérifier avec l'extension axe DevTools ou Lighthouse sur chaque page principale (le test automatique ne mesure pas les contrastes).
 - [ ] Performance : avec ~900 employés et plusieurs milliers de lignes d'historique, mesurer chaque page principale (Employés, Contrats/échéances, Tableau de bord, Journal) : Chrome → DevTools → Performance, ou Lighthouse en navigation « Temps de chargement ». Objectif < 2 s (cache chaud, réseau Dakar).
   Relever ici : Employés … s · Échéances … s · Tableau de bord … s · Journal … s
-- [ ] Erreur réseau simulée (mode hors ligne) : message en français et bouton « Réessayer », pas d'écran blanc.
+- [ ] Erreur réseau simulée (mode hors ligne) : message compréhensible dans la langue prise en charge et bouton « Réessayer », pas d'écran blanc.
 - [ ] Listes vides : message explicite, pas de tableau vide muet.
 
 ## Signature

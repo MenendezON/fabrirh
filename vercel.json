@@ -1,6 +1,5 @@
 {
   "buildCommand": "bun run build",
-  "crons": [{ "path": "/api/travel", "schedule": "* * * * *" }],
   "headers": [
     {
       "source": "/(.*)",

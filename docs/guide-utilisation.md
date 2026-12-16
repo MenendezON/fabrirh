@@ -1,124 +1,156 @@
-# Fabri RH — Gestion du personnel de Fabrimétal Sénégal
+# Fabri RH — Guide d'utilisation
 
-Ce guide est aussi disponible dans l'application, menu **Guide d'utilisation**, pour tous les utilisateurs connectés.
+Fabri RH centralise la gestion du personnel de Fabrimétal Sénégal. Ce guide en français est disponible dans le menu **Guide d'utilisation** et peut être imprimé. Les fonctions visibles varient selon vos rôles et périmètres ; demandez les accès nécessaires à l'administrateur IT.
 
-Destiné aux équipes RH, aux managers et à la paie. Ce que vous voyez dépend de votre rôle : un menu
-absent signifie que votre rôle n'y donne pas accès.
+## 1. Connexion, langue et menu du compte
 
-## 1. Se connecter
-- **Langue** : l'interface est en français par défaut. Le sélecteur **FR / EN** (page de connexion, en haut à droite, et bas du menu latéral) passe en anglais ; le choix est mémorisé sur cet appareil. Les menus, la connexion et le formulaire « Nouvel employé » sont traduits ; les autres écrans restent en français pour l'instant.
-1. Ouvrez l'application, saisissez votre e-mail et votre mot de passe.
-2. Les rôles DRH, gestionnaire RH, paie et administrateur IT doivent aussi saisir le code à six
-   chiffres de leur application d'authentification (première fois : scanner le QR code).
-3. Mot de passe oublié : « Mot de passe oublié » sur l'écran de connexion, puis suivez le lien reçu.
-4. Après une période d'inactivité (30 minutes par défaut), vous êtes déconnecté par sécurité.
+1. Ouvrez l'application et saisissez votre e-mail et votre mot de passe. Un nouveau compte reçoit une invitation pour choisir son mot de passe ; l'inscription publique est désactivée.
+2. Si votre rôle exige la double authentification (DRH, gestionnaire RH, paie, administrateur IT), validez le code à six chiffres de votre application d'authentification. Lors du premier accès, suivez les étapes d'enrôlement et scannez le QR code.
+3. Si vous avez oublié votre mot de passe, utilisez **Mot de passe oublié** puis le lien reçu sur votre adresse de connexion.
+4. Le sélecteur **FR / EN** est disponible à la connexion et dans l'en-tête. Le français est la langue par défaut ; le choix est mémorisé sur cet appareil. Certains écrans et documents métier restent en français.
 
-Au clavier : la touche Tab parcourt les éléments ; le premier arrêt est « Aller au contenu ».
+### Mon compte
 
-## 2. Employés
-- **Liste** : recherche par nom ou matricule, filtres (site, unité, statut), export.
-- **Exporter les listes** : boutons **CSV** et **Excel** sur la liste des employés, les trois suivis de contrats (fins de contrat, retraites, à régulariser), les utilisateurs, le journal d'audit, les accès aux documents et les tableaux de bord. L'export reprend ce qui est affiché (filtres appliqués) ; pour le journal d'audit et les accès aux documents, c'est la page affichée. Réservé aux rôles qui ont le droit d'exporter.
-- **Créer** : bouton « Nouvel employé ». Le **matricule est attribué automatiquement** et s'incrémente sur 4 chiffres (`0001`, `0002`… jusqu'à `9999`) ; il est unique et permanent. La nationalité est préremplie avec le Sénégal (modifiable).
-- **Fiche** : onglets Identité, Poste, Contrats et sortie, Rémunération, Documents, Appréciations, Historique (selon vos droits). L'onglet Identité contient le **genre** (Femme ou Homme ; « Homme » est proposé par défaut à la création, à corriger si besoin),  l'e-mail personnel, l'**e-mail professionnel** (facultatif) et la **nationalité** (liste de pays, le Sénégal en premier).
-- **Rémunération** : chaque ligne peut être rattachée à un **contrat** de l'employé (facultatif).
-- **Changer d'affectation** : ajoutez une nouvelle affectation avec sa date de début ; la précédente est fermée la veille.
-- **Supprimer** n'existe pas : on **archive**. Une fiche archivée reste dans l'historique et le journal.
+Dans l'en-tête, juste à droite de la **cloche de notifications**, cliquez sur l'avatar qui affiche vos initiales. Le menu déroulant contient votre nom (s'il est renseigné), votre e-mail, votre rôle affiché et l'action **Se déconnecter**. Il n'y a plus de bloc compte en bas du menu latéral.
 
-## 3. Contrats
-- **Nouveau contrat** (onglet Contrats de la fiche) : type (CDI, CDD, stage, consultant), date de début, durée en mois pour les contrats à durée déterminée. La date de fin est calculée (début + durée − 1 jour).
-- La durée ne peut pas dépasser le maximum légal paramétré (24 mois par défaut) ; deux contrats d'un même employé ne peuvent pas se chevaucher.
-- **Renouveler** : crée le contrat suivant, lié au précédent. **Convertir en CDI** : clôt le CDD et ouvre un CDI.
-- **Échéances** : contrats qui se terminent bientôt (délai d'alerte selon le type). **Retraites** : départs à la retraite à venir. **À régulariser** : CDD échus dont l'employé est toujours en poste — renouvelez ou enregistrez la sortie.
-- **Cloche** (en haut à droite) : alertes du jour ; elles disparaissent quand la situation est régularisée.
+Cette présentation fonctionne sur ordinateur et téléphone. Sur mobile, le bouton à trois lignes, à droite de l'avatar, ouvre la navigation. Au clavier, Tab permet d'atteindre l'avatar, Entrée d'ouvrir le menu, les flèches de naviguer et Échap de le fermer.
 
-## 4. Sorties
-Dans la fiche : « Enregistrer une sortie », date et motif. Le contrat et l'affectation en cours sont
-clos à cette date. Certains motifs sont confidentiels et ne s'affichent qu'aux rôles autorisés.
-Si la personne revient, créez simplement un nouveau contrat : elle redevient active et son ancienneté
-repart de la nouvelle date d'entrée.
+Une période d'inactivité entraîne la déconnexion automatique (30 minutes par défaut, réglable dans Paramètres RH). La déconnexion volontaire ferme la session et efface les brouillons et données RH du cache local. Ne laissez pas votre session ouverte sur un appareil partagé.
 
-## 5. Documents
-- Formats PDF, JPG, PNG ; 10 Mo maximum.
-- Une **description** facultative (500 caractères) peut accompagner chaque document ; ne mettez pas d'information sensible.
-- Déposer une nouvelle version d'un document conserve les précédentes (historique).
-- L'ouverture d'un document génère un lien valable environ une minute ; chaque ouverture est tracée.
-- Les documents confidentiels sont invisibles pour les rôles non autorisés.
-- Une alerte prévient 30 jours avant l'expiration d'un document (titre de séjour, diplôme à renouveler…).
+## 2. Accueil et droits d'accès
 
-## 6. Tableau de bord
-Le tableau de bord inclut une répartition **par genre** (Femmes, Hommes, Non renseigné) de l'effectif en poste. Le modèle d'import comporte une colonne **Genre** (Femme/Homme, F/M acceptés).
-Effectif actif, âge et ancienneté moyens/médians, répartitions, entrées et sorties par mois ou par
-année. Filtrez par site ou unité. Les salaires n'apparaissent qu'avec la permission de rémunération.
-Chaque graphique a son tableau de données et un export CSV/Excel. Un manager ne voit que son périmètre.
+L'accueil présente les informations et raccourcis disponibles selon votre rôle. Les accès peuvent être limités à un site, une unité, une équipe ou à vos seules données. Un même compte peut cumuler plusieurs rôles ; le rôle affiché dans le menu du compte n'énumère pas toutes vos permissions.
 
-## 7. Administration
-La gestion des comptes et des droits est réservée à l'**administrateur IT** (`admin_it`). Le DRH et le gestionnaire RH **consultent** les écrans Utilisateurs et Permissions ; pour créer un compte, changer un rôle, désactiver un accès ou réinitialiser un mot de passe ou un MFA, ils contactent l'administrateur IT.
-- **Utilisateurs** : inviter, attribuer un ou plusieurs rôles avec leur périmètre, désactiver, réinitialiser le mot de passe ou le MFA.
-- **Permissions** : matrice rôles × permissions × portée (tout, site, unité, équipe, soi-même). Le système empêche de se retirer son propre accès d'administration.
-- **API et clés** (administrateur IT uniquement) : voir le chapitre 10.
-- **Journal d'audit** : qui a fait quoi et quand, avec les valeurs avant/après (lecture seule).
-- **Accès aux documents** : qui a ouvert quel document.
-- **Paramètres** : âge de retraite, durée maximale d'un CDD, délais d'alerte, durée d'inactivité, et « Notifications par e-mail » (interrupteur). L'onglet **Alertes** indique quels rôles reçoivent chaque type d'alerte dans la cloche (administrateur IT et DRH).
+| Profil | Usage courant (matrice de droits par défaut) |
+| --- | --- |
+| Employé | Mon profil, données propres, coordonnées et attestations |
+| Gestionnaire RH / DRH | Personnel, contrats, documents et demandes RH selon les permissions attribuées |
+| Manager | Consultation et suivi dans le périmètre autorisé |
+| Paie | Données nécessaires à la rémunération selon les permissions |
+| Direction / auditeur | Consultation et contrôle selon les permissions |
+| Administrateur IT | Comptes, rôles, invitations, demandes d'accès, API et documentation technique ; pas d'accès RH global par défaut |
 
-## 8. Import du classeur « SUIVIS DU PERSONNEL FMS »
-Réservé au DRH et au gestionnaire RH. Principe : (1) charger le classeur, (2) corriger les
-rapprochements de valeurs (départements, postes, catégories) — une valeur non rapprochée bloque
-l'import, (3) lancer la **simulation** (rien n'est écrit) et exporter le rapport d'anomalies,
-(4) corriger la source ou les rapprochements, (5) lancer l'**exécution** — tout ou rien. Relancer le
-même fichier ne crée pas de doublons. Le bouton **Importer** de la page Employés propose le **modèle de fichier** (Excel ou CSV, avec une feuille d'instructions) et un **contrôle** du fichier sans rien enregistrer. L'enregistrement définitif sera disponible après la mise à jour de la base.
+La matrice réelle dans **Permissions** prime sur ce tableau indicatif. Ne tentez pas de contourner un accès refusé.
 
-## 9. Appréciations
-Onglet **Appréciations** de la fiche (visible si votre rôle y a droit). Une appréciation a une nature (contrat, performance, autre), une date, une note de 1 à 5 facultative, un titre facultatif et un commentaire. Le texte n'apparaît jamais dans l'historique. Les appréciations (de contrat, de performance) sont confidentielles. Le **DRH** les crée, les modifie et les archive ; le **gestionnaire RH** les crée et les modifie ; le **manager** (son périmètre) et la **direction** peuvent seulement les **consulter** ; la paie et l'administrateur IT n'y ont pas accès. Un employé ne voit jamais ses propres appréciations.
+## 3. Employés et organisation
 
-## 10. Donner accès aux données à d'autres applications (administrateur IT)
-Menu **API et clés**. Chaque application (paie, pointage…) reçoit sa propre clé, en lecture seule.
-1. **Nouvelle clé** : nom de l'application, niveau d'accès (1 identité, 2 contrats, 3 coordonnées, 4 rémunération), site éventuel, date d'expiration.
-2. La **durée de vie est obligatoire** : 365 jours au plus (paramètre « Durée de vie maximale d'une clé d'API »). Pour renouveler, créer une nouvelle clé puis révoquer l'ancienne.
-3. La clé s'affiche **une seule fois** : la copier et la transmettre de façon sécurisée. Si elle est perdue, la révoquer et en créer une autre.
-4. Choisir le niveau le plus bas suffisant : niveau 4 pour la paie seulement. Pour un rapport Power BI partagé, niveau 1 ou 2.
-5. **Révoquer** coupe l'accès immédiatement. Le tableau des 100 derniers appels montre qui a lu quoi.
-Détails techniques pour les développeurs : `docs/api.md`.
+- **Liste des employés** : recherchez par nom ou matricule, filtrez par statut, site ou unité et exportez les données autorisées.
+- **Nouvel employé** : renseignez les champs obligatoires. Le matricule est généré automatiquement sur quatre chiffres (`0001` à `9999`), unique et permanent. Les anciens matricules provisoires `PROV-…` peuvent être remplacés une seule fois.
+- **Identité** : état civil, genre, nationalité (Sénégal proposé par défaut), e-mail personnel et professionnel, téléphone, autres coordonnées. Vérifiez l'adresse professionnelle avant de demander un compte. Le genre « Homme » est proposé à la création : corrigez-le si nécessaire.
+- **Poste** : affectations, unité, poste et sites ; lors d'une nouvelle affectation, la précédente est fermée à la veille de la nouvelle date de début.
+- **Organigramme** : explorer les directions, départements, services et équipes. Les référentiels (postes, catégories, sites, motifs de sortie) sont gérés par les personnes autorisées.
+- **Archivage** : il remplace la suppression ; la fiche et les actions restent traçables. Les onglets sont visibles selon les droits : Identité, Poste, Contrats et sortie, Rémunération, Documents, Appréciations, Historique.
 
-## 11. Aide et incidents
-- Message d'erreur en rouge avec « Réessayer » : vérifiez votre connexion puis réessayez.
-- « Vous n'avez pas le droit… » : demandez l'accès à l'administrateur RH.
-- Signalement : indiquez la page, l'heure et le message affiché ; les erreurs techniques sont consignées automatiquement.
+## 4. Contrats, périodes d'essai et sorties
 
-## 12. Espace employé (libre-service)
-
-**Administrateur IT — donner l'accès aux employés.** *Utilisateurs → Inviter les employés* : l'écran simule d'abord (nombre d'employés invitables, sans e-mail valide, déjà reliés), puis envoie une invitation à chacun. Pour un seul employé : bouton *Donner l'accès* sur sa fiche. Le rôle **Employé** est attribué automatiquement dès que le compte est lié à la fiche.
-
-**Employé.** Après avoir choisi son mot de passe, l'employé arrive sur *Mon profil* : ses informations, son poste, ses contrats, sa rémunération et ses documents — et seulement les siens. Pour changer téléphone, adresse, situation familiale ou nombre d'enfants : onglet *Mes coordonnées* → *Envoyer pour validation*. Une seule demande à la fois ; il peut l'annuler tant qu'elle est en attente.
-
-**RH.** *Demandes de coordonnées* (menu, droit de modifier les employés) : comparer l'ancien et le nouveau, accepter (la fiche est mise à jour) ou refuser avec une note.
-
-Sur téléphone, le menu s'ouvre par le bouton en haut à gauche ; les écrans s'adaptent à la largeur.
-
-### Comptes et dossiers (automatique)
-
-- Chaque compte créé reçoit **automatiquement un dossier employé** et le rôle « Employé » (il ne voit que ses données). Si un dossier non lié porte la même adresse e-mail, il est utilisé ; sinon un dossier est créé avec le matricule suivant (`0001`…)
-- Un ancien matricule provisoire `PROV-…` (créé avant le script 15) se remplace **une seule fois** (onglet Identité → Modifier) ; ensuite il est permanent.
-- **DRH / gestionnaire RH** : sur la fiche d'un employé sans compte, bouton **Demander l'accès**. L'**admin IT** traite la demande dans **Demandes d'accès** (accepter = invitation par e-mail, ou refuser). L'admin IT peut aussi cliquer directement **Donner l'accès**.
-- Rôles DRH, gestionnaire RH, paie et admin IT : terminez la double authentification, sinon aucun droit n'est actif.
+- Dans la fiche, ouvrez **Contrats et sortie** puis créez le nouveau contrat : CDI, CDD, stage ou consultant. Pour les durées déterminées, saisissez le début et la durée en mois ; la fin prévue est calculée (début + durée − 1 jour).
+- Le plafond paramétré pour un CDD (24 mois par défaut) et l'interdiction de chevauchement sont contrôlés par la base.
+- **Renouveler** crée le contrat suivant, lié au précédent. **Convertir en CDI** clôt le CDD et ouvre un CDI.
+- Les écrans **Fins de contrat**, **Retraites** et **À régulariser** permettent de suivre les échéances, départs et CDD échus encore en poste. Ajustez les filtres site/unité selon vos droits.
 
 ### Période d'essai
 
-- À la création d'un contrat, choisissez la **période d'essai** : aucune, 1 mois ou 2 mois. Elle est **renouvelable une seule fois** (même durée) avec le bouton « Renouveler l'essai » dans l'onglet Contrats de la fiche.
-- Le suivi se trouve dans **Contrats → Périodes d'essai** : fin d'essai, temps restant, site et unité.
-- La **DRH et les gestionnaires RH** reçoivent une alerte (cloche, et e-mail si activé) 15 jours avant la fin de l'essai ; ce délai se règle dans Paramètres RH.
+À la création d'un contrat, choisissez aucune, 1 mois ou 2 mois. L'essai est renouvelable une fois, pour la même durée, par **Renouveler l'essai** dans l'onglet Contrats. Le suivi des essais existe à l'adresse `/contrats/essai` (selon les droits, il n'est pas actuellement listé dans le menu latéral). Il présente la fin d'essai et le temps restant. Les alertes sont gérées par le paramètre `notice_days_probation` (15 jours par défaut).
 
-### Contrat de travail automatique (CDD, CDI, stage, consultant)
+### Sorties et réembauches
 
-- Renseignez la **rémunération** de l'employé (onglet Rémunération : base, sursalaire, transport, autres avantages, catégorie conventionnelle), son **affectation** (poste), son identité (naissance, situation, nationalité, pièce d'identité) et son **contrat** (type, durée sauf CDI, période d'essai).
-- Dans l'onglet **Contrats**, le bouton **Contrat** génère le contrat à partir du modèle de l'entreprise : aperçu à l'écran, puis **Télécharger (.docx)**.
-- Une information absente est laissée en **pointillés** dans le document et listée dans l'avertissement : complétez-la dans Fabri RH puis régénérez, ou dans Word.
-- Le même modèle sert aux 4 types ; seules quatre formulations changent : titre, « en qualité de… », article 3 (durée) et article 13 (rupture). Un CDI n'a ni durée ni « renouvelable » ; les formulations CDI, stage et consultant sont à faire valider par la direction juridique.
-- Salaire brut = base + sursalaire. Le texte s'accorde au féminin (Madame, engagée…) selon le genre de la fiche. La date de signature et le début de l'essai reprennent la date de début du contrat.
-- Le modèle se modifie dans Word (`scripts/MODELE_CDD_HOMME_SEBIKHOTANE.docx`), puis `python3 scripts/build-contract-template.py` régénère le modèle balisé. Chaque génération est tracée dans le journal d'audit.
+Dans la fiche, choisissez **Enregistrer une sortie** et renseignez la date et le motif. Le contrat et l'affectation en cours sont clos à la date de sortie. Certains motifs sont confidentiels. Une réembauche est enregistrée en créant un nouveau contrat ; l'employé redevient actif selon les règles de la base et son ancienneté actuelle repart de la nouvelle entrée.
 
+### Contrat de travail Word
 
-## Demander une attestation (travail ou congé)
+Renseignez l'identité, le poste, le contrat, la période d'essai et la rémunération (base, sursalaire, transport, autres avantages, catégorie conventionnelle). Dans Contrats, utilisez le bouton **Contrat** pour afficher le modèle puis **Télécharger (.docx)**. Les champs manquants sont laissés en pointillés et signalés ; complétez-les et régénérez.
 
-**Employé** : dans *Mon profil → Mes attestations*, choisir « Attestation de travail » ou « Attestation de congé » (période facultative), ajouter une précision si besoin, puis *Envoyer la demande*. Une seule demande en attente par type ; elle peut être annulée tant qu'elle n'est pas traitée. La réponse des RH apparaît dans la liste et une notification (cloche + e-mail) est envoyée.
+Le modèle adapte le titre, la qualité, la durée et la rupture au type de contrat, ainsi que les accords au genre indiqué. Le salaire brut regroupe base et sursalaire ; vérifiez les montants et les formulations avant signature. Les adaptations contractuelles doivent être validées par les responsables compétents. Le modèle source se trouve dans `scripts/MODELE_CDD_HOMME_SEBIKHOTANE.docx` ; le script `scripts/build-contract-template.py` régénère le modèle balisé. Chaque génération est tracée.
 
-**RH (DRH, gestionnaires RH)** : chaque demande déclenche une notification. La page *Demandes d'attestation* permet de la marquer « délivrée » (avec un message, par ex. « à retirer au bureau RH ») ou de la refuser. Le document lui-même est préparé par les RH ; l'application suit la demande et prévient l'employé.
+## 5. Rémunération, documents et appréciations
+
+- **Rémunération** : historisez les lignes de rémunération autorisées ; chaque ligne peut être rattachée à un contrat du même employé. Les données sont affichées uniquement avec la permission correspondante.
+- **Documents** : choisissez le type ; les formats PDF, JPG, PNG jusqu'à 10 Mo sont acceptés. Une description facultative (500 caractères) est possible ; évitez d’y saisir des données sensibles inutiles. Une nouvelle version conserve l'historique. Le fichier est privé ; ouvrir un document génère un lien signé de 60 secondes environ et inscrit l'accès au journal. Ne transmettez pas ce lien.
+- **Documents confidentiels** : seuls les rôles autorisés peuvent les consulter. Les documents arrivant à expiration donnent lieu à des alertes selon la configuration.
+- **Appréciations** : nature (contrat, performance, autre), date, note facultative de 1 à 5, titre et commentaire. Selon la matrice par défaut, la DRH crée/modifie/archive, les gestionnaires RH créent/modifient, les managers et la direction consultent dans leur périmètre ; paie et IT n'y ont pas accès. Un salarié ne voit jamais ses propres appréciations. Les commentaires ne figurent pas dans l'historique.
+
+## 6. Tableau de bord et exports
+
+Le tableau de bord présente l'effectif en poste, les âges et anciennetés, les répartitions (genre, contrats, unités, sites…), les entrées et sorties. Les données salariales dépendent de la permission de rémunération. Les filtres et périmètres s'appliquent aux chiffres. Chaque graphique dispose de ses données et de possibilités d'export selon l'écran.
+
+Les boutons CSV/Excel existent notamment sur la liste des employés, les suivis de contrats concernés, les utilisateurs, le journal d'audit, les accès aux documents et les tableaux de bord. Les exports suivent les droits et les filtres de l'écran ; les journaux exportent la page affichée. Conservez les fichiers sur un emplacement RH autorisé.
+
+## 7. Libre-service : Mon profil
+
+Un compte lié à une fiche voit **Mon profil**. L'employé peut consulter les onglets d'identité, poste, contrats, rémunération et documents dans les limites accordées ; jamais les dossiers des autres employés.
+
+### Modifier ses coordonnées
+
+1. Ouvrez **Mon profil → Mes coordonnées**.
+2. Saisissez les corrections (téléphone, adresse, situation familiale, enfants à charge), puis envoyez pour validation. Une seule demande en attente à la fois ; elle peut être annulée avant traitement.
+3. La DRH ou le gestionnaire autorisé ouvre **Demandes de coordonnées**, compare les informations, accepte (mise à jour de la fiche) ou refuse avec une note.
+
+### Demander une attestation de travail ou de congé
+
+1. Ouvrez **Mon profil → Mes attestations**. L'onglet est accessible directement depuis le profil ; le lien peut aussi utiliser `/mon-profil?onglet=attestations`.
+2. Choisissez Attestation de travail ou Attestation de congé. Pour le congé, renseignez les dates souhaitées si utiles et une précision facultative, puis envoyez la demande. Une demande en attente par type est autorisée.
+3. Vous pouvez annuler votre demande en attente après confirmation. Le statut (en attente, délivrée, refusée ou annulée) et la réponse RH sont visibles dans la liste.
+4. La RH reçoit une notification et traite la demande depuis **Demandes d'attestation** : délivrer avec un message (par exemple, lieu de retrait) ou refuser. Le document est préparé par les RH ; le suivi n'est pas une génération automatique de l'attestation.
+
+Les notifications d'attestation utilisent le type de demande et la décision pour afficher le message dans la langue active. La réception d'un e-mail dépend du dispositif d'envoi configuré.
+
+## 8. Donner un accès à un employé
+
+### DRH ou gestionnaire RH — demander un accès
+
+1. Vérifiez la fiche : l'employé est en poste, n'a pas de compte et dispose d'une adresse e-mail individuelle valable, professionnelle de préférence.
+2. Cliquez sur **Demander l'accès**. Le statut « Demande d'accès en attente » apparaît ; si nécessaire, **Annuler** retire la demande tant qu'elle n'est pas traitée.
+3. L'administrateur IT reçoit une notification. Une seule demande en attente est acceptée par dossier.
+
+### Administrateur IT — traiter une demande
+
+1. Ouvrez **Demandes d'accès** dans le menu. Les demandes visibles sont enrichies côté serveur avec le nom, le matricule et l'adresse d'invitation : vous n'avez pas besoin d'un accès global aux dossiers RH.
+2. Vérifiez le destinataire ; l'adresse professionnelle valide est prioritaire, sinon l'adresse personnelle valide est utilisée. Une adresse absente/invalide ou une fiche introuvable est indiquée explicitement ; demandez une correction à la RH.
+3. Ajoutez une note (facultative), puis **Accepter et inviter** ou **Refuser**. La demande ne doit devenir acceptée qu'après la création ou le rattachement vérifié du compte. L'historique des demandes traitées reste visible.
+
+Si vos droits le permettent également sur la fiche, utilisez **Donner l'accès** pour une invitation individuelle sans demande préalable.
+
+### Administrateur IT — invitations groupées
+
+1. Ouvrez **Utilisateurs → Inviter les employés**. La préparation est une simulation, sans création de compte ni envoi d'e-mail.
+2. Contrôlez les nombres : employés en poste éligibles (sans compte, adresse valide), comptes déjà associés et fiches sans adresse valide. L'application propose l'adresse professionnelle valide, avec repli sur la personnelle valide.
+3. Vérifiez que les adresses sont réellement joignables avant d'envoyer. Un domaine de démonstration se terminant par `.test` n'est pas une adresse réelle de réception.
+4. Cliquez sur le bouton **Envoyer … invitation(s)** après validation. Le résultat indique les invitations effectuées, les rattachements d'un compte existant et les échecs éventuels. Si une limite d'envoi est atteinte, vérifiez les résultats avant de relancer le lot ; les comptes déjà associés sont exclus lors d'une nouvelle préparation.
+
+En cas d'erreur de préparation, l'envoi est désactivé : lisez le message, cliquez sur **Réessayer** et contactez l'IT si nécessaire. N'invitez jamais un lot de données de test sur de vraies adresses.
+
+### Rattachement compte–dossier et connexion
+
+À la création d'un compte, la base recherche un dossier non archivé et libre ayant l'adresse professionnelle correspondante, puis l'adresse personnelle si aucune correspondance professionnelle n'existe. La correspondance doit être unique ; sinon un dossier avec un nouveau matricule peut être créé à compléter. Le rôle Employé est attribué lorsqu'un dossier est associé. Ne réattribuez pas un compte lié à une autre personne : faire vérifier les doublons d'adresse par les RH.
+
+Après avoir reçu l'invitation Supabase Auth, l'utilisateur suit le lien pour définir son mot de passe, se connecte et termine le MFA si son rôle l'exige. Une invitation acceptée par le serveur ne prouve pas la réception du message ; vérifier l'adresse, les indésirables et la configuration e-mail.
+
+## 9. Administration et notifications
+
+- **Utilisateurs** : invitation, attribution de plusieurs rôles et périmètres (sites/unités), désactivation/réactivation, réinitialisation mot de passe ou MFA. Les actions de gestion sont réservées aux droits `users:create` / `users:edit`; la DRH et le gestionnaire RH consultent selon la matrice.
+- **Permissions** : matrice rôle × permission × portée ; l'administrateur IT gère les droits, avec un garde-fou contre la perte de l'administration. Ne pas élargir temporairement les accès RH pour résoudre une invitation.
+- **Paramètres RH** : âge de retraite, plafonds, délais de notification/essai, inactivité, clés API, notifications e-mail et configuration des destinataires d'alertes (onglet Alertes selon les droits).
+- **Journal d'audit** : qui a fait quoi, quand, avec les valeurs autorisées avant/après. **Accès aux documents** retrace les ouvertures. Les journaux ne se modifient pas depuis l'application.
+- **Cloche** : ce bouton situé en haut à droite affiche les alertes et demandes. Le compteur indique le nombre de notifications non lues. Ouvrez une notification ou marquez le lot comme lu. Les alertes planifiées sont générées par la base selon les règles, les délais et les destinataires.
+
+L'interrupteur de notifications e-mail contrôle la mise en file des alertes concernées. La distribution des messages en file nécessite un service de distribution opérationnel ; les invitations et mots de passe utilisent distinctement Supabase Auth. En cas d'incident, contacter IT.
+
+## 10. Préparer un import de données
+
+Le bouton **Importer** sur la page Employés est réservé aux droits d'import (DRH/gestionnaire RH par défaut). Il permet de télécharger un modèle Excel/CSV (avec colonnes attendues), de sélectionner un fichier, de vérifier sa structure et de lancer une simulation. Les valeurs ou référentiels non reconnus et les anomalies sont signalés ; exportez le rapport disponible, corrigez le fichier ou les référentiels, puis recommencez.
+
+**La simulation n'enregistre aucune fiche dans la base.** L'exécution définitive transactionnelle n'est pas disponible dans cette interface ; faites valider le processus de reprise et le rapprochement des effectifs par RH/IT avant tout import réel.
+
+## 11. API et documentation technique (administrateur IT)
+
+Menu **API et clés** : attribuez une clé par application (paie, pointage…), avec le niveau minimal : identité, contrats, coordonnées, rémunération. La durée de vie est obligatoire, 365 jours au plus par défaut. La clé n'est affichée qu'une fois ; transmettre par un canal sécurisé. Révoquer une clé perdue, expirée ou compromise et créer une nouvelle clé. Les appels de clés reconnues sont journalisés.
+
+Le menu **Documentation API** donne accès à Swagger ; les intégrations de lecture sont décrites dans `docs/api.md`. Le menu **Documentation** regroupe le guide technique et les références du projet. Les clés API ne sont pas des identifiants de connexion à l'application.
+
+## 12. Aide et incidents
+
+- Si une page ne se charge pas, vérifiez le réseau, réessayez et relevez le message (sans copier de données RH ou de secrets dans un canal non autorisé).
+- Si un bouton ou une page est absent, vérifiez vos permissions, votre périmètre et la validation MFA. Contactez l'administrateur IT.
+- Pour une invitation : distinguer erreur de préparation, absence d'adresse valide, compte déjà associé, échec de rattachement et e-mail non reçu. Ne pas modifier arbitrairement les droits RH ou recréer plusieurs comptes.
+- Pour une demande RH : vérifier le statut et l'historique avant de la soumettre à nouveau.
+- En cas de signalement, indiquer la page, la date, l'heure et le message d'erreur. Les tests de recette sont détaillés dans `docs/recette.md`.

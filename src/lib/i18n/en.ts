@@ -52,6 +52,7 @@ export const en: Record<MessageKey, string> = {
   "shell.menu": "Menu",
   "shell.loading": "Loading…",
   "shell.signOut": "Sign out",
+  "shell.accountMenu": "My account",
   "shell.noRole.title": "No access assigned",
   "shell.noRole.body":
     "Your account has no active role. Contact the HR administrator to get access.",

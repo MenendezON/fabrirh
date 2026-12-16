@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { AccountMenu } from "@/components/account-menu";
 import { BrandName } from "@/components/brand";
 import { PermissionDenied } from "@/components/states";
 import { NotificationBell } from "@/components/notification-bell";
@@ -196,7 +197,6 @@ const NAV: NavItem[] = [
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
   const { data: user } = useCurrentUser();
-  const signOut = useSignOut();
   const { canBeyondSelf } = usePermissions();
   const items = NAV.filter(
     (item) =>
@@ -238,23 +238,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           );
         })}
       </nav>
-      <div className="border-t border-sidebar-border p-4">
-        {user && (
-          <div className="mb-3 px-1">
-            <p className="truncate text-sm font-medium">{user.fullName || user.email}</p>
-            <p className="eyebrow mt-1 text-sidebar-muted">
-              {user.role ? t(`role.${user.role}`) : t("role.none")}
-            </p>
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={signOut}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-        >
-          <LogOut className="size-4" /> {t("shell.signOut")}
-        </button>
-      </div>
     </div>
   );
 }
@@ -283,11 +266,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-sidebar px-4 py-3 text-sidebar-foreground lg:hidden">
-          <BrandName inverted />
-          <div className="flex items-center gap-1">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b bg-sidebar px-3 py-3 text-sidebar-foreground sm:px-4 lg:hidden">
+          <BrandName
+            inverted
+            className="gap-2 [&_.eyebrow]:hidden sm:[&_.eyebrow]:block max-[359px]:[&>span:last-child]:sr-only"
+          />
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <LanguageSwitcher inverted />
             <NotificationBell inverted />
+            <AccountMenu user={user} onSignOut={signOut} inverted />
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <button
@@ -309,6 +296,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
             <NotificationBell />
+            <AccountMenu user={user} onSignOut={signOut} />
           </div>
         </div>
 

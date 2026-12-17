@@ -72,7 +72,7 @@ begin
  from demandes.people p where p.id is distinct from auth.uid() and (
  (p.id=r.owner_id and act not in ('sent','failed','quote')) or
  (r.stage='manager' and p.id=r.supervisor) or
- (r.stage='hr' and p.roles && array['admin_rh','gestionnaire_rh','drh']) or
+ (r.stage='hr' and p.roles && array['gestionnaire_rh','drh']) or
  (r.kind='travel' and p.handler and r.stage<>'manager') or
  (r.stage='quotes' and 'direction'=any(p.roles) and act='quote'));
 end $$;
@@ -86,8 +86,8 @@ declare
 begin
  select * into strict me from demandes.people where id=auth.uid();
  if public.mfa_ok() is not true then raise exception 'MFA'; end if;
- admin:='admin_rh'=any(me.roles);
- hr:=me.roles && array['admin_rh','gestionnaire_rh','drh'];
+ admin:='drh'=any(me.roles);
+ hr:=me.roles && array['gestionnaire_rh','drh'];
  mgr:='manager'=any(me.roles) or exists(select from public.employees where manager_id=me.employee_id and archived_at is null);
  select value into strict lo from public.settings where key='voyage_min' and archived_at is null;
  select value into strict hi from public.settings where key='voyage_max' and archived_at is null;

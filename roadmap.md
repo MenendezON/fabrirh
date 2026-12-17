@@ -1,5 +1,28 @@
-# Roadmap — Fabrimétal Gestion du personnel
+# Roadmap — Fabri RH
 
-- [x] Étape 1 — Socle et accès
-- [ ] Notifications quotidiennes : génération planifiée, destinataires configurables, file e-mail (structure)
-- [ ] Fiche employé — compléments : e-mail professionnel, nationalité, appréciations confidentielles, rémunération rattachée au contrat, description de document
+État fonctionnel du code, non calendrier de livraison. Les éléments cochés existent dans le dépôt ; leur disponibilité en production dépend de la fusion, du déploiement, des migrations et de la recette.
+
+## Disponible dans le code
+
+- [x] Socle : authentification, MFA selon le rôle, RLS, rôles/périmètres, audit, session et déconnexion.
+- [x] Personnel : fiches, matricule automatique, e-mail professionnel, nationalité, affectations, organigramme, exports, appréciations confidentielles et documents privés/versionnés.
+- [x] Contrats : renouvellement, CDI, sorties, échéances, retraites, période d'essai, génération de contrat Word et rémunération rattachée au contrat.
+- [x] Libre-service : Mon profil, demandes de coordonnées, demandes d'attestations avec traitement RH et notifications.
+- [x] Comptes : demande RH de compte, traitement IT, invitation individuelle ou groupée, simulation et lien compte–fiche ; correctif de lecture serveur (script SQL 17).
+- [x] Tableau de bord RH, alertes en cloche, planification des alertes quotidiennes et file d'attente e-mail.
+- [x] API de lecture, clés par niveau/site, journal des appels et Swagger.
+- [x] Interface FR/EN, menu du compte dans l'en-tête et adaptation mobile.
+- [x] Import : modèle Excel/CSV et simulation avec rapport d'anomalies ; pas d'écriture automatique.
+
+## À valider ou compléter
+
+| Sujet | Travail restant | Critère de sortie |
+| --- | --- | --- |
+| Déploiement | Synchroniser code/base et appliquer les scripts manquants | Build déployé et checklist de recette signée |
+| Invitations réelles | Vérifier SMTP, redirections, réception et première connexion sur adresses de test réelles | Compte employé lié à la bonne fiche, accès à ses seules données |
+| Alertes par e-mail | Configurer/valider le consommateur de `notification_outbox` et le suivi des échecs | Envoi confirmé sur environnement de recette, sans doublon |
+| Import définitif | Concevoir et implémenter une exécution transactionnelle, contrôlée et idempotente | Recette d'import et rapprochement des effectifs validés |
+| Internationalisation | Traduire les écrans et documents métier qui restent en français | Relecture FR/EN et test des libellés/statuts |
+| Qualité et sécurité | Mesurer en conditions réelles, contrôler les rôles, tester restauration et stockage | Recette de sécurité/performance et plan de reprise validés |
+
+Les choix de priorité et les échéances restent à valider par les responsables RH/IT.

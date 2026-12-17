@@ -54,6 +54,7 @@ export const fr = {
   "shell.menu": "Menu",
   "shell.loading": "Chargement…",
   "shell.signOut": "Se déconnecter",
+  "shell.accountMenu": "Mon compte",
   "shell.noRole.title": "Accès non attribué",
   "shell.noRole.body":
     "Votre compte n'a pas de rôle actif. Contactez l'administrateur RH pour obtenir un accès.",

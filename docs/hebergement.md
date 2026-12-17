@@ -1,44 +1,74 @@
-# Hébergement autonome : Supabase + Vercel ou Netlify
+# Hébergement autonome — Fabri RH
 
-Le projet ne dépend plus de Lovable : le build est configuré dans `vite.config.ts` (Vite + Nitro) et la base est un projet Supabase que vous possédez.
+Le dépôt `MenendezON/fabrirh` est autonome. Le serveur TanStack Start est construit avec Vite et Nitro, et la base appartient au propriétaire du projet Supabase. Aucun service Lovable n'est requis pour exécuter l'application.
 
-## 1. Créer votre projet Supabase
-1. supabase.com → *New project* (région proche de Dakar : Europe/Paris ou Frankfurt). Notez le mot de passe de la base.
-2. *Project Settings → API* : copiez l'URL, la clé **publishable/anon** et la clé **service_role** (secrète).
-3. *Authentication → URL Configuration* : *Site URL* = l'adresse du site déployé ; ajoutez aussi `http://localhost:8080` dans *Redirect URLs* (et l'adresse de prévisualisation Vercel/Netlify).
-4. *Authentication → Providers → Email* : gardez l'e-mail activé ; l'inscription publique peut être désactivée (les comptes sont invités par l'admin IT).
+## 1. Préparer l'environnement Supabase
 
-## 2. Créer la base
+- Choisir un projet isolé pour les tests et un projet distinct pour la production. Sélectionner la région et les sauvegardes selon les besoins de latence, de confidentialité et de continuité.
+- Dans les réglages du projet, récupérer l'URL du projet, la clé publique publishable (ou anon historique) et la clé privilégiée serveur (service role/équivalent supporté). Ne pas copier de vraie clé dans un ticket ou Git.
+- Dans Auth, activer le fournisseur e-mail et désactiver l'inscription publique. Les comptes sont créés/invités par les administrateurs autorisés. Configurer l'adresse du site (`Site URL`) et les URL autorisées de redirection, notamment `http://localhost:8080/reset-password` pour le développement et `https://<application>/reset-password` pour la production ; ajouter explicitement les aperçus de test utiles. Éviter les redirections excessivement larges.
+- Configurer et tester l'envoi d'e-mails Supabase Auth (SMTP, domaine, expéditeur, modèles invitation et réinitialisation, limites). Tester avec une adresse de test réellement joignable. Un domaine `.test` est réservé aux tests et ne permet pas de valider la réception.
+
+## 2. Initialiser ou mettre à niveau la base
+
+Sur un projet neuf, définir la chaîne `DATABASE_URL` localement depuis les informations de connexion Supabase (connexion directe ou pooler de session compatible avec psql), puis :
+
 ```sh
-DATABASE_URL='postgresql://postgres:MOT_DE_PASSE@db.REF.supabase.co:5432/postgres' sh supabase/apply-all.sh
+sh supabase/apply-all.sh
 ```
-(chaîne *Connect → Direct connection*, ou *Session pooler* si votre réseau est en IPv4 seulement). Ajoutez `WITH_DEMO=1` pour 40 employés fictifs de test.
-Le **premier compte créé** devient automatiquement administrateur : créez-le vous-même juste après (*Authentication → Users → Add user*, ou depuis la page de connexion), puis activez l'authentification à deux facteurs.
+
+Le script exécute les migrations Drizzle 0000 à 0006, les scripts SQL complémentaires 01 à 17, puis programme les tâches. `WITH_DEMO=1` est réservé à un environnement jetable, avec 40 employés fictifs. Ne jamais l'utiliser sur la production.
+
+Sur un projet existant, sauvegarder la base et les documents, vérifier les scripts déjà appliqués et appliquer seulement les compléments nécessaires dans le bon ordre (voir `docs/sql-manuel/README.md`). Le script 17 accorde `SELECT` sur `public.v_employee_current` au seul rôle serveur concerné `service_role` ; il ne modifie pas les politiques RLS des utilisateurs. Si la préparation des invitations échoue, vérifier le droit sans ouvrir l'accès aux dossiers RH.
+
+Créer le premier compte contrôlé via Supabase Auth après les scripts. Le déclencheur en fait un admin IT et DRH si aucun admin IT actif n'existe et lie un dossier employé. Terminer le MFA. Ne pas créer des comptes via inscription publique, ni promouvoir manuellement des comptes ordinaires sans vérifier leurs droits.
 
 ## 3. Variables d'environnement
-| Variable | Où la mettre |
+
+| Variables | Emplacement |
 | --- | --- |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` | `.env.local` **et** hébergeur (nécessaires au build) |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | `.env.local` et hébergeur |
-| `SUPABASE_SERVICE_ROLE_KEY` | `.env.local` et hébergeur (**secret**, jamais dans Git) |
-| `VITE_SITE_URL`, `VITE_PLAUSIBLE_DOMAIN` | facultatives (voir `docs/qualite-web.md`) |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` | `.env.local` et variables de build de l'hébergeur |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | serveur local et runtime de l'hébergeur |
+| `SUPABASE_SERVICE_ROLE_KEY` | serveur/runtime uniquement (secret) |
+| `DATABASE_URL` | poste/outil SQL (secret, non requis dans le navigateur) |
+| `VITE_SITE_URL`, `VITE_PLAUSIBLE_DOMAIN`, `VITE_PLAUSIBLE_SRC` | facultatives ; voir `docs/qualite-web.md` |
 
-En local, `bun run dev` lit `.env.local`. Les pages « API et clés », utilisateurs et documents fonctionnent alors aussi en local, puisque vous avez la clé service_role.
+En local : `cp .env.example .env.local`, remplir les valeurs, `npm ci`, puis `npm run dev` (ou Bun). Les fonctions serveur privilégiées vérifient d'abord la session et les permissions ; ne jamais fournir la clé serveur à du code client ou préfixée `VITE_`.
 
-## 4. Types TypeScript
+Après mise à jour du schéma, régénérer les types utilisés par le client :
+
 ```sh
 npx supabase login
 npx supabase gen types typescript --project-id REF > src/integrations/supabase/types.ts
+npx tsc --noEmit
+npm test
+npm run build
 ```
-(vous êtes propriétaire du projet : la commande fonctionne). Puis `bun run build` et `bun run test`.
 
-## 5. Déployer
-- **Vercel** : *Add New → Project* → importer le dépôt GitHub. Framework : *Other*. Build : `bun run build` (Nitro détecte Vercel tout seul). Ajoutez les variables du §3.
-- **Netlify** : *Add new site → Import from Git*. Build : `bun run build` ; `netlify.toml` est fourni. Ajoutez les variables du §3.
-Un domaine personnalisé se branche ensuite dans l'hébergeur ; mettez à jour *Site URL* côté Supabase et `VITE_SITE_URL`.
+## 4. Déployer l'application
 
-## 6. Reprendre les données de Lovable Cloud (si elles existent déjà)
-Les employés saisis dans l'ancienne base ne suivent pas tout seuls. Si vous n'avez que des données de test, repartez de zéro. Sinon, exportez les tables en CSV depuis l'ancienne base et importez-les (le bouton **Importer** de la page Employés couvre les fiches) ; les documents (fichiers) devront être ré-téléversés.
+- **Vercel** : importer le dépôt GitHub, configurer les variables, utiliser `npm run build` (ou Bun selon l'installation). Nitro détecte le preset Vercel ou le preset peut être spécifié via `NITRO_PRESET` ; vérifier le résultat de build et les fonctions serveur.
+- **Netlify** : importer le dépôt, vérifier `netlify.toml`, configurer les variables et le build.
+- **Serveur Node** : construire avec le preset `node-server` si nécessaire ; démarrer le serveur produit par Nitro, `node .output/server/index.mjs`, derrière une configuration HTTPS adaptée. Fournir les secrets uniquement au runtime.
 
-## 7. Ce qui a été retiré
-Plugin de build Lovable, passerelle d'authentification de l'aperçu Lovable, rapport d'erreurs Lovable, secret de cron Lovable (inutilisé : les alertes tournent via `pg_cron`), règles de collaboration Lovable dans `AGENTS.md`. Les noms `LOVABLE_*` n'existent plus.
+Après fusion de la pull request, vérifier le statut de déploiement de l'hébergeur, et l'adresse publique réelle. Mettre à jour `VITE_SITE_URL` et les URL de redirection Auth lorsque le domaine change. La fusion GitHub seule ne signifie pas que la version est active.
+
+## 5. Alertes et e-mails
+
+Deux circuits sont distincts :
+
+- Invitations et réinitialisations utilisent Supabase Auth. Vérifier redirection `/reset-password`, expéditeur, SMTP, quotas et réception ; une invitation acceptée par le serveur ne garantit pas la livraison du message.
+- Les notifications métier (contrats, documents, périodes d'essai, demandes d'accès et d'attestation) apparaissent dans la cloche. Les procédures SQL planifiées ou déclencheurs alimentent aussi `notification_outbox` pour les notifications e-mail concernées. Aucun consommateur de cette file n'est fourni dans ce dépôt : configurer et tester un service serveur approprié avant de promettre la distribution.
+
+Les tâches `pg_cron` doivent être vérifiées sur le projet (contrats, documents, périodes d'essai, purge du journal API). Voir les horaires dans `docs/sql-manuel/README.md`, vérifier le fuseau du planificateur ; les écrans présentent les dates selon Africa/Dakar.
+
+## 6. Recette avant ouverture
+
+- Tester la connexion et le MFA avec des comptes fictifs par rôle ; vérifier que les droits RH et le libre-service restent cloisonnés.
+- Tester le menu compte sur ordinateur/mobile, la déconnexion, une demande d'accès RH, la préparation groupée sans envoi et l'invitation d'un seul compte de recette avec une adresse réelle. Contrôler la liaison compte–fiche et exclure les comptes déjà associés.
+- Vérifier le bucket privé `employee-documents`, l'accès signé et l'audit ; vérifier les jobs et les alertes métier.
+- Mesurer les performances et exécuter `docs/recette.md`. Vérifier la sauvegarde/restauration sur un environnement isolé. Ne pas injecter des données réelles pour tester les e-mails.
+
+## 7. Reprise de données existantes
+
+Pour une reprise depuis un ancien système (dont Lovable Cloud), préparer un inventaire des tables, comptes, pièces jointes et référentiels. Exporter, contrôler et valider le mapping sur un projet de test ; la simulation de l'import Excel/CSV de Fabri RH ne crée pas les employés. Une migration réelle doit être contrôlée, transactionnelle et faire l'objet d'un rapprochement d'effectif. Restaurer séparément les fichiers privés et leurs métadonnées ; vérifier les rôles, comptes et droits après la reprise.

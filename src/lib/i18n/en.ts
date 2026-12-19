@@ -959,8 +959,13 @@ export const en: Record<MessageKey, string> = {
   "imp.9": "Blocking issues to fix.",
   "imp.10": "No blocking issues.",
   "imp.11": "Issues report (.xlsx)",
-  "imp.12":
-    "Saving to the database (transactional run) will be enabled once the import function is provided with the application.",
+  "imp.12": "HR directors only. A duplicate cancels the entire batch. New records only.",
+  "imp.confirm": "Create these employee records and contracts? Count",
+  "imp.done": "Records created",
+  "imp.failure": "Import unconfirmed. Check IDs, reference data, permissions and records before retrying.",
+  "imp.commit": "3. Create records",
+  "hcm.open": "HCM workspace",
+  "hcm.mine": "My digital folder and signatures",
   "sed.1": "Your session has expired",
   "sed.2":
     "To protect staff data, you need to sign in again. What you were entering has been kept in this tab: you will find it again after signing in.",

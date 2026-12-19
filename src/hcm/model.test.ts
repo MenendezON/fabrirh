@@ -9,7 +9,8 @@ describe("HCM", () => {
   it("chaque fiche possède une définition et des libellés", () => {
     for (const key of Object.values(sections).flat()) {
       expect(fields[key]?.[0]).toBeTruthy();
-      for (const input of fields[key]!.slice(1)) expect(labels[input]).toBeTruthy();
+      for (const input of fields[key]!.slice(1))
+        expect(labels[input]).toBeTruthy();
     }
   });
 });

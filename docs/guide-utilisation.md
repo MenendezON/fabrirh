@@ -162,3 +162,20 @@ Dans **Accueil → Espace HCM**, la DRH choisit une fonction puis, si nécessair
 Dans **Mon profil → Mon dossier numérique et mes signatures**, relisez le texte approuvé avant de confirmer votre signature interne. Consultez les pièces partagées dans Documents selon vos habilitations.
 
 Le [guide HCM](hcm.md) décrit les parcours, les simulations, les règles documentaires, le calcul des indicateurs et les limites actuelles.
+
+
+## 14. Gestion des départs
+
+Ouvrir **Accueil → Gestion des départs**. Le module concerne les nouvelles procédures. Les sorties historiques restent visibles dans la fiche. Ne pas saisir une deuxième sortie manuelle pour un dossier planifié.
+
+1. La DRH choisit un salarié, le motif, les dates, l’employeur et les fonctions exercées avec leurs périodes. Vérifier la date d’embauche pour le certificat. Renseigner les références de notification et de préavis ainsi que la durée de conservation validée pour ce dossier. Pour la retraite, documenter aussi la vérification des droits, la référence de pension et la transmission. Les démarches auprès des organismes restent à effectuer hors FabriRH.
+2. Une autre personne habilitée DRH contrôle puis valide. Le salarié concerné ne peut pas intervenir sur son propre départ. Une annulation motivée reste possible tant que la sortie n’a pas été exécutée. Corriger une erreur en annulant puis en recréant la demande.
+3. Après validation, chaque intervenant ouvre son volet, consigne les références et réserve éventuelle, puis coche la validation quand son contrôle est terminé. La dernière décision de chaque volet fait foi. Une nouvelle décision peut rouvrir le contrôle avant archivage.
+   - DRH — entretien de départ ou dispense motivée, puis quitus RH et remise des pièces.
+   - IT — restitution des matériels avec numéros d’inventaire et vérification des accès externes.
+   - Manager de la chaîne hiérarchique — retour de l’outillage, des badges et des équipements.
+   - Paie — reporter le montant net en FCFA du solde de tout compte et la référence du décompte validé. Le calcul et le virement restent dans le système de paie. Seuls les intervenants habilités aux rémunérations voient le montant.
+4. Après le dernier jour travaillé, à l’heure de Dakar, la tâche passe toutes les cinq minutes. Elle enregistre la sortie, applique les règles de clôture des contrats et affectations et archive les rôles FabriRH du compte rattaché. Un dossier déjà échu passe au prochain traitement. Les quitus en attente ne le retardent pas. Une erreur apparaît dans le filtre **Traitement bloqué**. Prévenir IT immédiatement. L’ancien formulaire de sortie ne déclenche pas ce circuit.
+5. Le compte Supabase Auth, les sessions du fournisseur d’identité et les comptes externes ne sont pas supprimés. Vérifier séparément la messagerie, le VPN et les applications tierces. Pour une réembauche, IT réattribue les seuls droits nécessaires après vérification du nouveau contrat.
+6. Après sortie, la DRH ouvre **Imprimer / PDF**, contrôle le projet de certificat, l’enregistre via le navigateur et le fait signer. Le motif, les notes et les montants sont exclus du certificat.
+7. Lorsque les cinq contrôles sont validés, archiver le dossier. L’historique est figé dans le module. La date de révision est calculée à partir de l’archivage. RH doit valider les règles de conservation et organiser la revue à échéance. Aucune purge automatique ni certification de conformité juridique n’est fournie.

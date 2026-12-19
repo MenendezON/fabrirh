@@ -965,6 +965,7 @@ export const en: Record<MessageKey, string> = {
   "imp.failure": "Import unconfirmed. Check IDs, reference data, permissions and records before retrying.",
   "imp.commit": "3. Create records",
   "hcm.open": "HCM workspace",
+  "departures.open": "Offboarding",
   "hcm.mine": "My digital folder and signatures",
   "sed.1": "Your session has expired",
   "sed.2":

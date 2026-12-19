@@ -14,14 +14,18 @@
 - [x] Interface FR/EN, menu du compte dans l'en-tête et adaptation mobile.
 - [x] Import : modèle Excel/CSV et simulation avec rapport d'anomalies ; pas d'écriture automatique.
 
+- [x] HCM initial : fiches complémentaires, structure multi-entreprises, simulations, validation et signature interne, classement documentaire, indicateurs et import transactionnel. Voir [le périmètre](docs/hcm.md).
+
 ## À valider ou compléter
 
 | Sujet | Travail restant | Critère de sortie |
 | --- | --- | --- |
+| HCM | Recette Vault, OCR français, SMTP de capture, ergonomie mobile et droits par rôle | Validation RH et IT |
+| Évolutions HCM | Isolation des entités, délégations exécutoires, signature tierce et automatisation des sources de coûts | Spécifications métier à valider |
 | Déploiement | Synchroniser code/base et appliquer les scripts manquants | Build déployé et checklist de recette signée |
 | Invitations réelles | Vérifier SMTP, redirections, réception et première connexion sur adresses de test réelles | Compte employé lié à la bonne fiche, accès à ses seules données |
 | Alertes par e-mail | Configurer/valider le consommateur de `notification_outbox` et le suivi des échecs | Envoi confirmé sur environnement de recette, sans doublon |
-| Import définitif | Concevoir et implémenter une exécution transactionnelle, contrôlée et idempotente | Recette d'import et rapprochement des effectifs validés |
+| Import définitif | Valider la création transactionnelle DRH sur une copie isolée | Recette d'import et rapprochement des effectifs validés |
 | Internationalisation | Traduire les écrans et documents métier qui restent en français | Relecture FR/EN et test des libellés/statuts |
 | Qualité et sécurité | Mesurer en conditions réelles, contrôler les rôles, tester restauration et stockage | Recette de sécurité/performance et plan de reprise validés |
 

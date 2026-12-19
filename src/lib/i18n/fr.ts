@@ -974,6 +974,7 @@ export const fr = {
   "imp.failure": "Import non confirmé. Vérifiez les matricules, les référentiels, les droits et les dossiers avant de réessayer.",
   "imp.commit": "3. Créer les dossiers",
   "hcm.open": "Espace HCM",
+  "departures.open": "Gestion des départs",
   "hcm.mine": "Mon dossier numérique et mes signatures",
   "sed.1": "Votre session a expiré",
   "sed.2":

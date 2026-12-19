@@ -17,7 +17,11 @@ Application interne de gestion des ressources humaines : un dossier salarié uni
 
 L'interface propose le français et l'anglais (certains écrans et documents métier restent en français). Le menu du compte, à droite de la cloche de notifications, regroupe l'avatar à initiales, le nom, l'e-mail, le rôle affiché et la déconnexion, sur ordinateur et téléphone.
 
-**Limites actuelles :** l'import Excel/CSV propose un modèle et une simulation sans écriture en base. Les alertes en cloche sont générées en base ; les notifications par e-mail sont mises en file d'attente et nécessitent un service d'envoi configuré. Les invitations et la réinitialisation du mot de passe utilisent Supabase Auth : leur réception dépend de la configuration e-mail et d'adresses réelles.
+**Limites actuelles :** la simulation Excel/CSV reste sans écriture. La DRH peut ensuite confirmer une création transactionnelle de nouveaux dossiers avec le script 18. Les alertes en cloche sont générées en base ; les notifications par e-mail sont mises en file d'attente et nécessitent un service d'envoi configuré. Les invitations et la réinitialisation du mot de passe utilisent Supabase Auth : leur réception dépend de la configuration e-mail et d'adresses réelles.
+
+## Espace HCM
+
+Depuis Accueil, la DRH peut ouvrir les dossiers complémentaires, structurer groupes et sociétés, suivre les effectifs, préparer des contrats et avenants, contrôler les pièces et comparer deux périodes. Le salarié retrouve ses signatures internes et références autorisées dans Mon profil. Voir [le guide HCM](docs/hcm.md) pour les limites, la configuration de Vault et les traitements privés facultatifs OCR et SMTP. Les sociétés partagent le même périmètre administratif.
 
 ## Architecture
 
@@ -70,7 +74,7 @@ Ne versionnez jamais `.env.local` ni les clés privées. Copiez le fichier `.env
 sh supabase/apply-all.sh
 ```
 
-Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `17-invitations-acces.sql`. Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
+Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `18-hcm.sql`. Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
 
 **Base existante :** sauvegarder, comparer les migrations déjà appliquées et exécuter seulement les scripts manquants ou corrections validés, dans l'ordre. Ne pas relancer toute l'initialisation en production. Voir `docs/sql-manuel/README.md` et `docs/hebergement.md`. Le script 17 rétablit la lecture de `v_employee_current` pour le rôle serveur `service_role`, sans donner de nouveaux droits RH à l'admin IT.
 
@@ -114,7 +118,7 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 | `docs/api.md` | API, clés et intégrations |
 | `docs/hebergement.md` | Installation, configuration Auth, déploiement et e-mails |
 | `docs/qualite-web.md` | Accessibilité, confidentialité, sécurité et performance |
-| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 17 et procédure |
+| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 18 et procédure |
 | `supabase/tests/local/README.md` | Tests SQL locaux isolés |
 | `src/routes/README.md` | Conventions de routage |
 | `AGENTS.md` | Règles de collaboration et de développement |

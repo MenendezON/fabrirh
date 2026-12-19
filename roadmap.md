@@ -30,3 +30,10 @@
 | Qualité et sécurité | Mesurer en conditions réelles, contrôler les rôles, tester restauration et stockage | Recette de sécurité/performance et plan de reprise validés |
 
 Les choix de priorité et les échéances restent à valider par les responsables RH/IT.
+
+
+## Module 05 · Départs
+
+- [x] Dossiers de démission, licenciement et retraite, seconde approbation, entretien, quitus, montant issu de la paie, retrait planifié des rôles, certificat imprimable et date de revue.
+- [ ] Recette Supabase isolée avec pg_cron, revue du modèle de certificat, durées de conservation et contrôles RH/IT.
+- [ ] Intégrations externes éventuelles pour le calcul de paie, les actifs informatiques et les comptes tiers.

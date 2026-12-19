@@ -1,6 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 18 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
+Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 19 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
 
 | Script | Contenu | Domaine |
 |---|---|---|
@@ -22,6 +22,7 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `16-notifications-attestations-i18n.sql` | les notifications d'attestation (nouvelle demande, décision RH) portent le type de document, la décision et la réponse RH en données structurées, pour un affichage dans la langue de l'utilisateur ; `title` et `message` restent en français pour les e-mails | attestations / langues |
 | `17-invitations-acces.sql` | ajoute au rôle serveur `service_role` le droit de lire `v_employee_current` pour préparer les invitations ; aucun élargissement des droits des utilisateurs | invitations / accès |
 | `18-hcm.sql` | Import transactionnel, versions privées, historique des responsables, moteur de rapports et validation de contrats. Voir [HCM](../hcm.md) pour Vault et les tâches privées. | HCM |
+| `19-departs.sql` | Départs, journal des quitus, protection du libre-service après retrait des rôles et tâche pg_cron toutes les cinq minutes | Module 05 |
 
 ## Procédure — base neuve ou existante
 
@@ -63,3 +64,12 @@ Résultat attendu : `lecture_serveur = true`, `lecture_anonyme = false`. Vérifi
 - Le journal des migrations Drizzle n'enregistre pas automatiquement les scripts complémentaires manuels : maintenir l'historique de leur application par environnement. Certains scripts remplacent des fonctions, contraintes ou vues : comparer les définitions avant de les rejouer.
 - Les contrôles Storage utilisent les métadonnées Supabase (`size`, `mimetype`) et nécessitent un essai réel avec un document fictif. Les droits RLS, la distribution e-mail et le MFA exigent une recette réelle.
 - La suite locale `supabase/tests/local/run-all.sh` rejoue les scripts deux fois sur une base jetable. `manuel-10.test.sql` comprend les vérifications de privilèges du script 17. Ne pas exécuter le lanceur local sur la production.
+
+
+## Module 05
+
+Sur une base de recette sauvegardée avec pg_cron et le script 18, appliquer le script 19 avec le rôle propriétaire des tables. La migration programme immédiatement la tâche `fabri-departs`. Elle ne reprend pas les anciennes sorties. Ne pas exécuter la tâche avec une session applicative. Examiner les dossiers approuvés dont la date est passée avant activation.
+
+Contrôler les exécutions dans cron.job_run_details et les dossiers bloqués dans Accueil. Une erreur de traitement annule la sortie et le retrait des rôles ensemble. Le code SQLSTATE apparaît sur le dossier. En cas de blocage, faire vérifier immédiatement les accès par IT, les contrats, la réembauche et le dernier administrateur. Corriger ou annuler avant le prochain passage.
+
+Pour suspendre la tâche, un administrateur peut exécuter `select cron.unschedule('fabri-departs')` et doit alors traiter manuellement les échéances. Cette suspension ne réactive aucun rôle. Après réembauche, IT revalide les droits et le rattachement. Régénérer les types Supabase en recette et vérifier les deux signatures RPC.

@@ -23,6 +23,10 @@ L'interface propose le français et l'anglais (certains écrans et documents mé
 
 Depuis Accueil, la DRH peut ouvrir les dossiers complémentaires, structurer groupes et sociétés, suivre les effectifs, préparer des contrats et avenants, contrôler les pièces et comparer deux périodes. Le salarié retrouve ses signatures internes et références autorisées dans Mon profil. Voir [le guide HCM](docs/hcm.md) pour les limites, la configuration de Vault et les traitements privés facultatifs OCR et SMTP. Les sociétés partagent le même périmètre administratif.
 
+## Module 05 · Départs
+
+Dans Accueil → Gestion des départs, la DRH prépare le dossier puis une autre DRH le valide. IT, le responsable hiérarchique et la paie donnent chacun leur quitus. Le script 19 active une tâche pg_cron de sortie et de retrait des rôles FabriRH après le dernier jour travaillé. Voir [les procédures de départ](docs/guide-utilisation.md) et [la configuration SQL](docs/sql-manuel/README.md) avant activation.
+
 ## Architecture
 
 - Frontend et serveur : TanStack Start (React 19, Router et Query), Vite, Nitro ; Tailwind 4 et composants shadcn/ui/Radix ; Recharts.
@@ -74,7 +78,7 @@ Ne versionnez jamais `.env.local` ni les clés privées. Copiez le fichier `.env
 sh supabase/apply-all.sh
 ```
 
-Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `18-hcm.sql`. Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
+Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `19-departs.sql`. Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
 
 **Base existante :** sauvegarder, comparer les migrations déjà appliquées et exécuter seulement les scripts manquants ou corrections validés, dans l'ordre. Ne pas relancer toute l'initialisation en production. Voir `docs/sql-manuel/README.md` et `docs/hebergement.md`. Le script 17 rétablit la lecture de `v_employee_current` pour le rôle serveur `service_role`, sans donner de nouveaux droits RH à l'admin IT.
 
@@ -118,7 +122,7 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 | `docs/api.md` | API, clés et intégrations |
 | `docs/hebergement.md` | Installation, configuration Auth, déploiement et e-mails |
 | `docs/qualite-web.md` | Accessibilité, confidentialité, sécurité et performance |
-| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 18 et procédure |
+| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 19 et procédure |
 | `supabase/tests/local/README.md` | Tests SQL locaux isolés |
 | `src/routes/README.md` | Conventions de routage |
 | `AGENTS.md` | Règles de collaboration et de développement |

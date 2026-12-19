@@ -968,8 +968,14 @@ export const fr = {
   "imp.9": "Anomalies bloquantes à corriger.",
   "imp.10": "Aucune anomalie bloquante.",
   "imp.11": "Rapport d'anomalies (.xlsx)",
-  "imp.12":
-    "L'enregistrement en base (exécution transactionnelle) sera activé une fois la fonction d'import fournie avec l'application.",
+  "imp.12": "Création uniquement par la DRH. Un doublon annule le lot entier.",
+  "imp.confirm": "Confirmer la création des dossiers et contrats ? Effectif prévu",
+  "imp.done": "Dossiers créés",
+  "imp.failure": "Import non confirmé. Vérifiez les matricules, les référentiels, les droits et les dossiers avant de réessayer.",
+  "imp.commit": "3. Créer les dossiers",
+  "hcm.open": "Espace HCM",
+  "departures.open": "Gestion des départs",
+  "hcm.mine": "Mon dossier numérique et mes signatures",
   "sed.1": "Votre session a expiré",
   "sed.2":
     "Pour protéger les données du personnel, vous devez vous reconnecter. Ce que vous étiez en train de saisir a été conservé dans cet onglet : vous le retrouverez après la connexion.",

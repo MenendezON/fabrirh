@@ -2051,6 +2051,11 @@ export type Database = {
       };
     };
     Functions: {
+      departures: { Args: never; Returns: Json };
+      departure_action: { Args: { op: string; p: Json }; Returns: string };
+      hcm_import: { Args: { batch: Json }; Returns: number };
+      hcm_action: { Args: { cmd: string; arg: Json }; Returns: Json };
+      hcm_metrics: { Args: { d1: string; d2: string; team: string }; Returns: Json };
       renew_probation: { Args: { _contract_id: string }; Returns: undefined };
       generate_probation_notifications: { Args: never; Returns: number };
       employee_has_account: {

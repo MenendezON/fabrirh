@@ -1,3 +1,5 @@
+import { Departures } from "@/hcm/departures";
+import { Hcm } from "@/hcm/workspace";
 import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, History, SlidersHorizontal, Users } from "lucide-react";
@@ -13,7 +15,10 @@ export const Route = createFileRoute("/_authenticated/accueil")({
   head: () => ({
     meta: [
       { title: "Accueil — Fabri RH" },
-      { name: "description", content: "Tableau d'accueil de l'outil de gestion du personnel." },
+      {
+        name: "description",
+        content: "Tableau d'accueil de l'outil de gestion du personnel.",
+      },
       { property: "og:title", content: "Accueil — Fabri RH" },
       {
         property: "og:description",
@@ -34,16 +39,27 @@ function HomePage() {
   const firstName = user?.fullName?.split(" ")[0];
 
   // Un employé sans autre rôle arrive directement sur son espace personnel.
-  if (user?.role === "employe" && user.employeeId) return <Navigate to="/mon-profil" replace />;
+  if (user?.role === "employe" && user.employeeId)
+    return <Navigate to="/mon-profil" replace />;
 
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
         eyebrow={formatDate(new Date())}
-        title={firstName ? t("home.hello", { name: firstName }) : t("home.helloNoName")}
-        description={user?.role ? t("home.connectedAs", { role: t(`role.${user.role}`) }) : ""}
+        title={
+          firstName
+            ? t("home.hello", { name: firstName })
+            : t("home.helloNoName")
+        }
+        description={
+          user?.role
+            ? t("home.connectedAs", { role: t(`role.${user.role}`) })
+            : ""
+        }
       />
 
+      <Hcm />
+      <Departures />
       <section className="rounded-lg border bg-card">
         <div className="flex items-center justify-between border-b px-5 py-4">
           <h2 className="text-base font-semibold">{t("home.settingsTitle")}</h2>
@@ -60,7 +76,9 @@ function HomePage() {
               <dt className="text-xs text-muted-foreground">{s.label}</dt>
               <dd className="mt-1 font-display text-2xl font-bold">
                 {s.value}{" "}
-                <span className="text-sm font-medium text-muted-foreground">{s.unit}</span>
+                <span className="text-sm font-medium text-muted-foreground">
+                  {s.unit}
+                </span>
               </dd>
             </div>
           ))}

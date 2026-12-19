@@ -76,4 +76,25 @@ do $$ begin assert hcm.apply_departures()=0; end $$;
 set local role authenticated;
 select pg_temp.login(2);
 select departure_action('cancel',jsonb_build_object('id',departures()->0->>'id','note','Retrait'));
+-- Un licenciement validé ne doit pas retirer les droits d'une réembauche.
+do $$
+declare e uuid; d uuid;
+begin
+ select employee_id into e from profiles where email='test5@example.test';
+ d:=departure_action('propose',jsonb_build_object('employee',e,'day',current_date-3,'employer','FMS','position','Test','months',24,'hired',current_date-30,'reason','Licenciement','note','Décision'));
+ perform pg_temp.login(1);
+ perform departure_action('approve',jsonb_build_object('id',d));
+end $$;
+reset role;
+set local request.jwt.claims='{}';
+do $$
+declare e uuid;
+begin
+ select employee_id into e from profiles where email='test5@example.test';
+ update contracts set terminated_on=current_date-3 where employee_id=e;
+ insert into contracts(employee_id,type,start_date) values(e,'cdi',current_date-1);
+ assert hcm.apply_departures()=0;
+ assert exists(select from hcm.departures where employee=e and stage='blocked');
+ assert exists(select from user_roles where role='paie' and archived_at is null);
+end $$;
 rollback;

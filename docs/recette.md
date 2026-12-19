@@ -173,3 +173,13 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 - [ ] Refuser un avenant sans expression obligatoire et l’auto-approbation. Faire signer le bon salarié, contrôler le PDF, le refus du rejeu et du tiers.
 - [ ] Essayer une pièce expirée et une confidentielle. Contrôler index OCR, règles de classement et liens autorisés.
 - [ ] Rapprocher deux périodes connues, les données absentes, le destinataire et une relance sur SMTP de capture.
+
+
+## Départs · script 19
+
+- [ ] Base isolée uniquement. Préparer deux comptes DRH, un manager, IT, paie et un salarié fictif. Vérifier MFA et périmètre, refus de l’auto-approbation, de la lecture du motif et du solde par le manager.
+- [ ] Tester les trois motifs, la référence de retraite obligatoire, le refus d’une seconde procédure, l’annulation motivée et une échéance future.
+- [ ] Contrôler le passage pg_cron après minuit à Dakar, la clôture des contrats et affectations, le retrait des rôles et le refus du libre-service dans une session déjà ouverte. Rejouer sans doublon.
+- [ ] Vérifier le dernier administrateur, le blocage si nouveau contrat, la réembauche et le rétablissement manuel des seuls droits autorisés.
+- [ ] Refuser l’archivage incomplet. Relever une réserve après quitus, compléter puis archiver. Contrôler la date de revue, le certificat sans données sensibles et l’impression mobile.
+- [ ] Lancer `node supabase/tests/hcm.mjs` après installation temporaire de PGlite. Les identités, Vault et cron y sont simulés.

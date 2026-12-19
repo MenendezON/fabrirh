@@ -15,6 +15,8 @@ try {
         .map((x) => d + "/" + x),
     ),
     "docs/sql-manuel/18-hcm.sql",
+    "docs/sql-manuel/19-departs.sql",
+    "supabase/tests/departs.sql",
     "supabase/tests/hcm.sql",
   ])
     await db.exec(fs.readFileSync(file, "utf8"));

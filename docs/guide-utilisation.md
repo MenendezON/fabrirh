@@ -139,7 +139,7 @@ L'interrupteur de notifications e-mail contrôle la mise en file des alertes con
 
 Le bouton **Importer** sur la page Employés est réservé aux droits d'import (DRH/gestionnaire RH par défaut). Il permet de télécharger un modèle Excel/CSV (avec colonnes attendues), de sélectionner un fichier, de vérifier sa structure et de lancer une simulation. Les valeurs ou référentiels non reconnus et les anomalies sont signalés ; exportez le rapport disponible, corrigez le fichier ou les référentiels, puis recommencez.
 
-**La simulation n'enregistre aucune fiche dans la base.** L'exécution définitive transactionnelle n'est pas disponible dans cette interface ; faites valider le processus de reprise et le rapprochement des effectifs par RH/IT avant tout import réel.
+**La simulation ne crée aucune fiche.** Après correction des alertes, la DRH peut sélectionner **Créer les dossiers** puis confirmer le nombre de salariés. La reprise crée uniquement de nouveaux dossiers, par lots de 500 au maximum. Un matricule existant annule le lot. Rapprochez les effectifs, les contrats et les rémunérations après chaque import.
 
 ## 11. API et documentation technique (administrateur IT)
 
@@ -154,3 +154,11 @@ Le menu **Documentation API** donne accès à Swagger ; les intégrations de lec
 - Pour une invitation : distinguer erreur de préparation, absence d'adresse valide, compte déjà associé, échec de rattachement et e-mail non reçu. Ne pas modifier arbitrairement les droits RH ou recréer plusieurs comptes.
 - Pour une demande RH : vérifier le statut et l'historique avant de la soumettre à nouveau.
 - En cas de signalement, indiquer la page, la date, l'heure et le message d'erreur. Les tests de recette sont détaillés dans `docs/recette.md`.
+
+## 13. Espace HCM
+
+Dans **Accueil → Espace HCM**, la DRH choisit une fonction puis, si nécessaire, un salarié. Les modifications sont versionnées. Dans Organisation, créez le groupe, la société, le centre de coûts et la fiche de poste avant d’affecter les salariés. Dans Contrats, un deuxième responsable doit approuver le texte soumis.
+
+Dans **Mon profil → Mon dossier numérique et mes signatures**, relisez le texte approuvé avant de confirmer votre signature interne. Consultez les pièces partagées dans Documents selon vos habilitations.
+
+Le [guide HCM](hcm.md) décrit les parcours, les simulations, les règles documentaires, le calcul des indicateurs et les limites actuelles.

@@ -2,7 +2,9 @@
 
 État fonctionnel du code, non calendrier de livraison. Les éléments cochés existent dans le dépôt ; leur disponibilité en production dépend de la fusion, du déploiement, des migrations et de la recette.
 
-## Disponible dans le code
+Sur `dev`, les fonctions HCM sont intégrées à la fiche salarié et aux rubriques métier. La recette du script 20 doit inclure le rapprochement des anciens postes, la vérification des effectifs et le contrôle des droits dans Demandes et approbations.
+
+La priorité proposée est de valider le socle HCM et les départs en environnement isolé, puis de lancer le module 06, Congés et absences. Les échéances et les règles métier restent à valider par la DRH et l’IT.
 
 - [x] Socle : authentification, MFA selon le rôle, RLS, rôles/périmètres, audit, session et déconnexion.
 - [x] Personnel : fiches, matricule automatique, e-mail professionnel, nationalité, affectations, organigramme, exports, appréciations confidentielles et documents privés/versionnés.

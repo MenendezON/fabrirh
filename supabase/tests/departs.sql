@@ -25,6 +25,10 @@ begin
  begin perform departure_action('approve',p); raise exception 'auto-approbation'; exception when raise_exception then if sqlerrm='auto-approbation' then raise; end if; end;
  perform pg_temp.login(2);
  perform departure_action('approve',p);
+ begin
+  insert into exits(employee_id,exit_date,reason_id) select e,current_date-1,id from exit_reasons where name='Démission';
+  raise exception 'Sortie parallèle acceptée';
+ exception when raise_exception then if sqlerrm<>'Sortie gérée par la procédure de départ' then raise; end if; end;
  perform departure_action('interview',p);
  perform pg_temp.login(3);
  assert departures()='[]';

@@ -20,13 +20,17 @@ L'interface propose le français et l'anglais (certains écrans et documents mé
 
 **Limites actuelles :** la simulation Excel/CSV reste sans écriture. La DRH peut ensuite confirmer une création transactionnelle de nouveaux dossiers avec le script 18. Les alertes en cloche sont générées en base ; les notifications par e-mail sont mises en file d'attente et nécessitent un service d'envoi configuré. Les invitations et la réinitialisation du mot de passe utilisent Supabase Auth : leur réception dépend de la configuration e-mail et d'adresses réelles.
 
-## Espace HCM
+## Dossier salarié et pilotage RH
 
-Depuis Accueil, la DRH peut ouvrir les dossiers complémentaires, structurer groupes et sociétés, suivre les effectifs, préparer des contrats et avenants, contrôler les pièces et comparer deux périodes. Le salarié retrouve ses signatures internes et références autorisées dans Mon profil. Voir [le guide HCM](docs/hcm.md) pour les limites, la configuration de Vault et les traitements privés facultatifs OCR et SMTP. Les sociétés partagent le même périmètre administratif.
+Depuis la fiche salarié et les rubriques métier, la DRH peut gérer les informations complémentaires, structurer groupes et sociétés, suivre les effectifs, préparer des contrats et avenants, contrôler les pièces et comparer deux périodes. Le salarié retrouve ses signatures internes et références autorisées dans Mon profil. Voir [le guide HCM](docs/hcm.md) pour les limites, la configuration de Vault et les traitements privés facultatifs OCR et SMTP. Les sociétés partagent le même périmètre administratif.
+
+**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations.
+
+Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le script 20-dossier-unique.sql, puis déployer l’interface correspondante en recette.
 
 ## Module 05 · Départs
 
-Dans Accueil → Gestion des départs, la DRH prépare le dossier puis une autre DRH le valide. IT, le responsable hiérarchique et la paie donnent chacun leur quitus. Le script 19 active une tâche pg_cron de sortie et de retrait des rôles FabriRH après le dernier jour travaillé. Voir [les procédures de départ](docs/guide-utilisation.md) et [la configuration SQL](docs/sql-manuel/README.md) avant activation.
+Dans la fiche salarié → Contrats et sortie, la DRH prépare le dossier puis une autre DRH le valide. IT, le responsable hiérarchique et la paie donnent chacun leur quitus. Le script 19 active une tâche pg_cron de sortie et de retrait des rôles FabriRH après le dernier jour travaillé. Voir [les procédures de départ](docs/guide-utilisation.md) et [la configuration SQL](docs/sql-manuel/README.md) avant activation.
 
 ## Architecture
 
@@ -126,6 +130,7 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 | `docs/qualite-web.md` | Accessibilité, confidentialité, sécurité et performance |
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 | `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 19, 25 et 26 et procédure |
 =======
 | `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 23 et procédure |
@@ -133,6 +138,9 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 =======
 | `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 24 et procédure |
 >>>>>>> b84cdd6 (Déplacer le responsable hiérarchique vers Poste et lister tous les responsables directs pour HOD et COO)
+=======
+| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 20 et procédure |
+>>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
 | `supabase/tests/local/README.md` | Tests SQL locaux isolés |
 | `src/routes/README.md` | Conventions de routage |
 | `AGENTS.md` | Règles de collaboration et de développement |

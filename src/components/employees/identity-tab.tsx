@@ -41,11 +41,17 @@ import type { FicheContext } from "./fiche-context";
 
 const isProvisional = (m: string) => /^PROV-\d+$/.test(m);
 
-export function IdentityTab({ ctx }: { ctx: FicheContext }) {
+export function IdentityTab({
+  ctx,
+  includeSensitive = true,
+}: {
+  ctx: FicheContext;
+  includeSensitive?: boolean;
+}) {
   return (
     <div className="space-y-6">
       <CivilSection ctx={ctx} />
-      {ctx.can("sensitive_data", "view") && <SensitiveSection ctx={ctx} />}
+      {includeSensitive && ctx.can("sensitive_data", "view") && <SensitiveSection ctx={ctx} />}
     </div>
   );
 }
@@ -302,7 +308,13 @@ const sensitiveToForm = (s: SensitiveRecord | null): SensitiveForm => ({
   emergencyPhone: s?.emergency_contact_phone ?? "",
 });
 
-function SensitiveSection({ ctx }: { ctx: FicheContext }) {
+export function SensitiveSection({
+  ctx,
+  mode = "all",
+}: {
+  ctx: FicheContext;
+  mode?: "all" | "contact" | "document";
+}) {
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const canEdit = ctx.can("sensitive_data", "edit") && !ctx.record.archived_at;
@@ -329,7 +341,20 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
   const save = useEmployeeMutation(
     ctx.id,
     async (values: SensitiveForm) => {
-      const payload = toSensitivePayload(values);
+      const all = toSensitivePayload(values);
+      const payload =
+        mode === "all"
+          ? all
+          : mode === "contact"
+            ? {
+                emergency_contact_name: all.emergency_contact_name,
+                emergency_contact_relation: all.emergency_contact_relation,
+                emergency_contact_phone: all.emergency_contact_phone,
+              }
+            : {
+                id_document_type: all.id_document_type,
+                id_document_number: all.id_document_number,
+              };
       const { error } = data
         ? await supabase.from("employee_sensitive").update(payload).eq("id", data.id)
         : await supabase.from("employee_sensitive").insert({ ...payload, employee_id: ctx.id });
@@ -340,7 +365,9 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
 
   return (
     <Section
-      title={t("idt.25")}
+      title={t(
+        mode === "all" ? "idt.25" : mode === "contact" ? "fiche.primary" : "fiche.identityDoc",
+      )}
       description={t("idt.26")}
       actions={
         canEdit && !editing ? (
@@ -382,7 +409,7 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
                 : null,
             },
             { label: t("idt.31"), value: data?.emergency_contact_phone },
-          ]}
+          ].filter((_, i) => mode === "all" || (mode === "contact" ? i >= 2 : i < 2))}
         />
       ) : (
         <form
@@ -390,83 +417,96 @@ function SensitiveSection({ ctx }: { ctx: FicheContext }) {
           className="grid gap-4 px-5 py-5 sm:grid-cols-2"
           noValidate
         >
-          <FormRow label={t("idt.27")} error={errors.idDocumentType?.message}>
-            <Controller
-              control={control}
-              name="idDocumentType"
-              render={({ field }) => (
-                <SelectInput
-                  value={field.value}
-                  onChange={field.onChange}
-                  emptyLabel={t("idt.20")}
-                  options={ID_DOCUMENT_TYPES.map((t) => ({
-                    value: t,
-                    label: ID_DOCUMENT_LABELS[t],
-                  }))}
+          {mode !== "contact" && (
+            <>
+              <FormRow label={t("idt.27")} error={errors.idDocumentType?.message}>
+                <Controller
+                  control={control}
+                  name="idDocumentType"
+                  render={({ field }) => (
+                    <SelectInput
+                      value={field.value}
+                      onChange={field.onChange}
+                      emptyLabel={t("idt.20")}
+                      options={ID_DOCUMENT_TYPES.map((t) => ({
+                        value: t,
+                        label: ID_DOCUMENT_LABELS[t],
+                      }))}
+                    />
+                  )}
                 />
-              )}
-            />
-          </FormRow>
-          <FormRow
-            label={t("idt.28")}
-            htmlFor="idDocumentNumber"
-            error={errors.idDocumentNumber?.message}
-          >
-            <Input
-              id="idDocumentNumber"
-              className="font-mono"
-              autoComplete="off"
-              placeholder={t("idt.32")}
-              {...register("idDocumentNumber")}
-            />
-          </FormRow>
-          <FormRow
-            label={t("idt.29")}
-            htmlFor="emergencyName"
-            error={errors.emergencyName?.message}
-            hint={t("idt.33")}
-          >
-            <Input id="emergencyName" placeholder={t("idt.34")} {...register("emergencyName")} />
-          </FormRow>
-          <FormRow
-            label={t("idt.30")}
-            htmlFor="emergencyRelation"
-            error={errors.emergencyRelation?.message}
-          >
-            <Controller
-              control={control}
-              name="emergencyRelation"
-              render={({ field }) => (
-                <SelectInput
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("idt.35")}
-                  emptyLabel={t("idt.18")}
-                  invalid={!!errors.emergencyRelation}
-                  options={[
-                    ...KINSHIP_OPTIONS.map((k) => ({ value: k, label: kinshipLabel(k) })),
-                    // Une ancienne saisie libre reste sélectionnable : on ne la perd pas à la modification.
-                    ...(field.value && !(KINSHIP_OPTIONS as readonly string[]).includes(field.value)
-                      ? [{ value: field.value, label: field.value }]
-                      : []),
-                  ]}
+              </FormRow>
+              <FormRow
+                label={t("idt.28")}
+                htmlFor="idDocumentNumber"
+                error={errors.idDocumentNumber?.message}
+              >
+                <Input
+                  id="idDocumentNumber"
+                  className="font-mono"
+                  autoComplete="off"
+                  placeholder={t("idt.32")}
+                  {...register("idDocumentNumber")}
                 />
-              )}
-            />
-          </FormRow>
-          <FormRow
-            label={t("idt.31")}
-            htmlFor="emergencyPhone"
-            error={errors.emergencyPhone?.message}
-            hint={t("idt.36")}
-          >
-            <Input
-              id="emergencyPhone"
-              type="tel"
-              placeholder="+221 77 123 45 67"
-              {...register("emergencyPhone")}
-            />
-          </FormRow>
+              </FormRow>
+            </>
+          )}
+          {mode !== "document" && (
+            <>
+              <FormRow
+                label={t("idt.29")}
+                htmlFor="emergencyName"
+                error={errors.emergencyName?.message}
+                hint={t("idt.33")}
+              >
+                <Input
+                  id="emergencyName"
+                  placeholder={t("idt.34")}
+                  {...register("emergencyName")}
+                />
+              </FormRow>
+              <FormRow
+                label={t("idt.30")}
+                htmlFor="emergencyRelation"
+                error={errors.emergencyRelation?.message}
+              >
+                <Controller
+                  control={control}
+                  name="emergencyRelation"
+                  render={({ field }) => (
+                    <SelectInput
+                      value={field.value}
+                      onChange={field.onChange}
+                      placeholder={t("idt.35")}
+                      emptyLabel={t("idt.18")}
+                      invalid={!!errors.emergencyRelation}
+                      options={[
+                        ...KINSHIP_OPTIONS.map((k) => ({ value: k, label: kinshipLabel(k) })),
+                        // Une ancienne saisie libre reste sélectionnable : on ne la perd pas à la modification.
+                        ...(field.value &&
+                        !(KINSHIP_OPTIONS as readonly string[]).includes(field.value)
+                          ? [{ value: field.value, label: field.value }]
+                          : []),
+                      ]}
+                    />
+                  )}
+                />
+              </FormRow>
+              <FormRow
+                label={t("idt.31")}
+                htmlFor="emergencyPhone"
+                error={errors.emergencyPhone?.message}
+                hint={t("idt.36")}
+              >
+                <Input
+                  id="emergencyPhone"
+                  type="tel"
+                  placeholder="+221 77 123 45 67"
+                  {...register("emergencyPhone")}
+                />
+              </FormRow>
+            </>
+          )}
           <div className="flex items-end justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => setEditing(false)}>
               {t("common.cancel")}

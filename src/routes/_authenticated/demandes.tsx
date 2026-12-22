@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import { DailyRequests } from "@/components/daily-requests";
+=======
+>>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
 import { Departures } from "@/hcm/departures";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
@@ -94,7 +97,10 @@ function Requests() {
           </Button>
         )}
       </nav>
+<<<<<<< HEAD
       <DailyRequests />
+=======
+>>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
       <Departures />
       <RequestBoard />
     </main>

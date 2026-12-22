@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { printRecord } from "./model";
+import { printRecord, managedReasons } from "./model";
 
 const label: Record<string, string> = {
   proposed: "À valider",
@@ -62,7 +62,8 @@ function latest(d: Case, t: string) {
   return d.events.find((x) => x.task === t)?.details.ok === true;
 }
 
-export function Departures() {
+type Context = { employee?: string; active?: boolean };
+export function Departures({ employee = "", active = false }: Context) {
   const [open, setOpen] = useState(false);
   const { t } = useI18n();
   const roles = useQuery({
@@ -79,12 +80,14 @@ export function Departures() {
       <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t("departures.open")}
       </Button>
-      {open && <Desk hr={roles.data.includes("drh")} />}
+      {open && (
+        <Desk key={employee} employee={employee} hr={active && roles.data.includes("drh")} />
+      )}
     </section>
   );
 }
 
-function Desk({ hr }: { hr: boolean }) {
+function Desk({ hr, employee }: { hr: boolean; employee: string }) {
   const cache = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -97,29 +100,6 @@ function Desk({ hr }: { hr: boolean }) {
       const { data, error } = await supabase.rpc("departures");
       if (error) throw error;
       return data as Case[];
-    },
-  });
-  const people = useQuery({
-    queryKey: ["departure-options"],
-    enabled: hr,
-    queryFn: async () => {
-      const all: { id: string; name: string }[] = [];
-      for (let i = 0; ; i += 500) {
-        const { data, error } = await supabase
-          .from("v_employee_current")
-          .select("employee_id,matricule,first_names,last_name")
-          .eq("is_active", true)
-          .order("employee_id")
-          .range(i, i + 499);
-        if (error) throw error;
-        for (const x of data)
-          if (x.employee_id)
-            all.push({
-              id: x.employee_id,
-              name: [x.matricule, x.first_names, x.last_name].join(" "),
-            });
-        if (data.length < 500) return all;
-      }
     },
   });
   async function act(op: string, id: string, ev?: FormEvent<HTMLFormElement>) {
@@ -163,24 +143,16 @@ function Desk({ hr }: { hr: boolean }) {
   if (cases.isPending) return <p>Chargement…</p>;
   if (cases.isError)
     return <p role="alert">Départs indisponibles. Vérifiez la migration 19 et vos droits.</p>;
-  const rows = cases.data.filter((d) => !filter || filter === d.stage);
+  const rows = cases.data.filter(
+    (d) => (!employee || employee === d.employee) && (!filter || filter === d.stage),
+  );
   return (
     <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4">
       {hr && (
         <details>
           <summary className="cursor-pointer font-semibold">Préparer un départ</summary>
           <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={(e) => act("propose", "", e)}>
-            <label>
-              Salarié
-              <select name="employee" required className={input}>
-                <option value="">Choisir…</option>
-                {people.data?.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <input type="hidden" name="employee" value={employee} />
             <label>
               Motif
               <select
@@ -189,7 +161,7 @@ function Desk({ hr }: { hr: boolean }) {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               >
-                {["Démission", "Licenciement", "Départ à la retraite"].map((x) => (
+                {managedReasons.map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
@@ -229,15 +201,17 @@ function Desk({ hr }: { hr: boolean }) {
               jour travaillé, même si des quitus manquent. Une date passée déclenche le traitement
               au prochain passage.
             </p>
-            <Button disabled={!people.data}>Soumettre</Button>
-            {people.isError && <p role="alert">Liste du personnel indisponible.</p>}
+            <Button disabled={!employee}>Soumettre</Button>
           </form>
         </details>
       )}
       <label>
         État
         <select className={input} value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">Tous les dossiers ({cases.data.length})</option>
+          <option value="">
+            Tous les dossiers (
+            {cases.data.filter((x) => !employee || x.employee === employee).length})
+          </option>
           {["proposed", "approved", "blocked", "effective", "archived", "cancelled"].map((s) => (
             <option key={s} value={s}>
               {label[s]}

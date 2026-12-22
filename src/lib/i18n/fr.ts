@@ -12,16 +12,19 @@ export const fr = {
   // Navigation
   "nav.group.general": "Général",
   "nav.group.people": "Personnel",
-  "nav.group.contracts": "Contrats",
+  "nav.group.contracts": "Contrats et sorties",
   "nav.group.admin": "Administration",
   "nav.group.help": "Aide",
   "nav.main": "Navigation principale",
   "records.family": "Autres contacts et personnes à charge",
   "records.administration": "Protection sociale et expatriation",
+<<<<<<< HEAD
   "records.assignmentHelp":
     "Le centre de coûts indique quel budget supporte les dépenses du poste. Une simulation montre un changement de responsable sans modifier la fiche. La délégation affiche un remplacement temporaire sans transférer les droits de signature.",
   "records.bankHelp":
     "Le numéro est masqué. Pour le consulter, la DRH habilitée doit se connecter avec un second facteur puis choisir « Afficher sous MFA ». Chaque consultation est enregistrée.",
+=======
+>>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
   "records.bank": "Coordonnées bancaires sécurisées",
   "records.organisation": "Entreprises, centres de coûts et effectifs",
   "records.assignment": "Centre de coûts, simulation et délégation",
@@ -42,11 +45,11 @@ export const fr = {
   "records.unavailable": "Validations contractuelles indisponibles",
   "nav.home": "Accueil",
   "nav.profile": "Mon profil",
-  "nav.dashboards": "Tableaux de bord",
+  "nav.dashboards": "Pilotage et rapports",
   "nav.employees": "Employés",
   "nav.contactRequests": "Demandes de coordonnées",
   "nav.accessRequests": "Demandes d'accès",
-  "nav.orgChart": "Organigramme",
+  "nav.orgChart": "Organisation et organigramme",
   "nav.contractEnds": "Fins de contrat",
   "nav.retirements": "Retraites",
   "nav.toRegularize": "À régulariser",
@@ -269,7 +272,7 @@ export const fr = {
   "fiche.tab.contracts": "Contrats et sortie",
   "fiche.tab.compensation": "Rémunération",
   "fiche.tab.documents": "Documents",
-  "fiche.tab.reviews": "Appréciations",
+  "fiche.tab.reviews": "Performance",
   "fiche.tab.history": "Historique",
   "fiche.historyTitle": "Historique du dossier",
   "fiche.noTabAccess": "Votre rôle n'a pas accès à cet onglet.",
@@ -360,7 +363,7 @@ export const fr = {
   "ctt.22": "Sortie enregistrée.",
   "ctt.23": "Sortie",
   "ctt.24": "Enregistrer une sortie met fin au contrat et à l'affectation en cours.",
-  "ctt.25": "Enregistrer une sortie",
+  "ctt.25": "Autre motif de sortie",
   "ctt.26": "Aucune sortie enregistrée.",
   "ctt.27": "Confidentiel",
   "ctt.28": "Date de sortie",
@@ -1001,9 +1004,7 @@ export const fr = {
   "imp.failure":
     "Import non confirmé. Vérifiez les matricules, les référentiels, les droits et les dossiers avant de réessayer.",
   "imp.commit": "3. Créer les dossiers",
-  "hcm.open": "Espace HCM",
   "departures.open": "Gestion des départs",
-  "hcm.mine": "Mon dossier numérique et mes signatures",
   "sed.1": "Votre session a expiré",
   "sed.2":
     "Pour protéger les données du personnel, vous devez vous reconnecter. Ce que vous étiez en train de saisir a été conservé dans cet onglet : vous le retrouverez après la connexion.",

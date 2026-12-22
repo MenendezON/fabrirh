@@ -182,11 +182,13 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 - [ ] Contrôler le passage pg_cron après minuit à Dakar, la clôture des contrats et affectations, le retrait des rôles et le refus du libre-service dans une session déjà ouverte. Rejouer sans doublon.
 - [ ] Vérifier le dernier administrateur, le blocage si nouveau contrat, la réembauche et le rétablissement manuel des seuls droits autorisés.
 - [ ] Refuser l’archivage incomplet. Relever une réserve après quitus, compléter puis archiver. Contrôler la date de revue, le certificat sans données sensibles et l’impression mobile.
-- [ ] Lancer `node supabase/tests/hcm.mjs` après installation temporaire de PGlite. Les identités, Vault et cron y sont simulés.
+- [ ] Lancer `node supabase/tests/hcm.mjs` après `npm ci`. Les identités, Vault et cron y sont simulés.
 
-## Contrôles de la branche de production
+## Dossier unique
 
-- Exécuter `npm run test:sql` sur PGlite puis tester sur une instance de recette isolée. PGlite simule les services Supabase et ne valide pas les tâches pg_cron réelles.
-- Vérifier sur une sortie confidentielle que la DRH habilitée voit le motif, que la paie et la direction voient « Motif confidentiel » sans notes et que l’administrateur IT seul ne voit aucune ligne.
-- Importer en simulation deux lignes 7 et 0007 portant des identités différentes. Vérifier que la validation bloque avant l’écriture.
-- Vérifier la double authentification, les téléchargements privés, les invitations vers des adresses de test et la restauration de la sauvegarde avant ouverture.
+Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le script 20-dossier-unique.sql, puis déployer l’interface correspondante en recette.
+
+- Modifier le contact principal et vérifier que la pièce d’identité reste inchangée, puis tester dans l’autre sens.
+- Vérifier les droits DRH, IT et salarié sur Demandes et approbations. Faire approuver un avenant par une autre DRH et vérifier sa disparition de la file.
+- Contrôler les anciens rattachements avant et après rapprochement. Comparer les effectifs avec les affectations actives.
+- Ouvrir une procédure de départ et vérifier le refus d’une sortie manuelle concurrente.

@@ -17,11 +17,14 @@ try {
     "docs/sql-manuel/18-hcm.sql",
     "docs/sql-manuel/19-departs.sql",
     "docs/sql-manuel/20-dossier-unique.sql",
+<<<<<<< HEAD
     "docs/sql-manuel/21-superviseur.sql",
     "docs/sql-manuel/22-journaliers.sql",
     "docs/sql-manuel/23-annuaire-journaliers.sql",
     "docs/sql-manuel/24-responsables-hierarchiques.sql",
     "supabase/tests/journaliers.sql",
+=======
+>>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
     "supabase/tests/departs.sql",
     "supabase/tests/hcm.sql",
   ])

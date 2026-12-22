@@ -10,16 +10,19 @@ export const en: Record<MessageKey, string> = {
   // Navigation
   "nav.group.general": "General",
   "nav.group.people": "People",
-  "nav.group.contracts": "Contracts",
+  "nav.group.contracts": "Contracts and departures",
   "nav.group.admin": "Administration",
   "nav.group.help": "Help",
   "nav.main": "Main navigation",
   "records.family": "Other contacts and dependants",
   "records.administration": "Social security and expatriation",
+<<<<<<< HEAD
   "records.assignmentHelp":
     "The cost centre identifies the budget charged for the position. Simulation previews a manager change. Delegation shows temporary cover without transferring signing rights.",
   "records.bankHelp":
     "The account number is masked. Authorised HR directors must sign in with a second factor before revealing it. Each view is recorded.",
+=======
+>>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
   "records.bank": "Secure bank details",
   "records.organisation": "Companies, cost centres and staffing",
   "records.assignment": "Cost centre, simulation and delegation",
@@ -40,11 +43,11 @@ export const en: Record<MessageKey, string> = {
   "records.unavailable": "Contract approvals unavailable",
   "nav.home": "Home",
   "nav.profile": "My profile",
-  "nav.dashboards": "Dashboards",
+  "nav.dashboards": "Analytics and reports",
   "nav.employees": "Employees",
   "nav.contactRequests": "Contact detail requests",
   "nav.accessRequests": "Access requests",
-  "nav.orgChart": "Organization chart",
+  "nav.orgChart": "Organisation and chart",
   "nav.contractEnds": "Contract end dates",
   "nav.retirements": "Retirements",
   "nav.toRegularize": "To regularize",
@@ -266,7 +269,7 @@ export const en: Record<MessageKey, string> = {
   "fiche.tab.contracts": "Contracts and exit",
   "fiche.tab.compensation": "Compensation",
   "fiche.tab.documents": "Documents",
-  "fiche.tab.reviews": "Reviews",
+  "fiche.tab.reviews": "Performance",
   "fiche.tab.history": "History",
   "fiche.historyTitle": "Record history",
   "fiche.noTabAccess": "Your role does not have access to this tab.",
@@ -357,7 +360,7 @@ export const en: Record<MessageKey, string> = {
   "ctt.22": "Exit recorded.",
   "ctt.23": "Exit",
   "ctt.24": "Recording an exit ends the current contract and assignment.",
-  "ctt.25": "Record an exit",
+  "ctt.25": "Other exit reason",
   "ctt.26": "No exit recorded.",
   "ctt.27": "Confidential",
   "ctt.28": "Exit date",
@@ -992,9 +995,7 @@ export const en: Record<MessageKey, string> = {
   "imp.failure":
     "Import unconfirmed. Check IDs, reference data, permissions and records before retrying.",
   "imp.commit": "3. Create records",
-  "hcm.open": "HCM workspace",
   "departures.open": "Offboarding",
-  "hcm.mine": "My digital folder and signatures",
   "sed.1": "Your session has expired",
   "sed.2":
     "To protect staff data, you need to sign in again. What you were entering has been kept in this tab: you will find it again after signing in.",

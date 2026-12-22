@@ -1,6 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 19, puis 25 et 26 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
+Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 20 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
 
 | Script | Contenu | Domaine |
 |---|---|---|
@@ -24,6 +24,7 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `18-hcm.sql` | Import transactionnel, versions privées, historique des responsables, moteur de rapports et validation de contrats. Voir [HCM](../hcm.md) pour Vault et les tâches privées. | HCM |
 | `19-departs.sql` | Départs, journal des quitus, protection du libre-service après retrait des rôles et tâche pg_cron toutes les cinq minutes | Module 05 |
 <<<<<<< HEAD
+<<<<<<< HEAD
 | `25-securite-production.sql` | Vue des sorties sous RLS, masquage des motifs, permissions des fonctions et optimisation des politiques | Production |
 | `26-index-production.sql` | Index des 19 clés étrangères concernées de cette branche | Production |
 =======
@@ -35,6 +36,9 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 =======
 | `23-annuaire-journaliers.sql` | Départements actifs et responsables issus de l’organigramme | Demandes |
 >>>>>>> d43b6b1 (Relier les demandes de journaliers aux départements et responsables de l’organigramme, préciser la portée des unités)
+=======
+| `20-dossier-unique.sql` | Lecture par rubrique, contrôles des rattachements et des sorties concurrentes après les quatre scripts 18 et 19 | Dossier salarié |
+>>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
 
 ## Procédure — base neuve ou existante
 

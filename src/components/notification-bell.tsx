@@ -68,14 +68,14 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
                 <li key={n.id}>
                   <button
                     type="button"
-                    disabled={!isUnread && n.kind!=="hr_request"}
+                    disabled={!isUnread && n.kind !== "hr_request"}
                     onClick={() => {
-                      if(n.kind==="hr_request"){
-                        const openRequest=()=>{
-                          window.location.assign("/demandes#"+n.payload["request_id"]);
-                          if(window.location.pathname==="/demandes") window.location.reload();
+                      if (n.kind === "hr_request") {
+                        const openRequest = () => {
+                          window.location.assign("/demandes#" + n.payload["request_id"]);
+                          if (window.location.pathname === "/demandes") window.location.reload();
                         };
-                        if(isUnread) markRead.mutate([n.id],{onSettled:openRequest});
+                        if (isUnread) markRead.mutate([n.id], { onSettled: openRequest });
                         else openRequest();
                       } else markRead.mutate([n.id]);
                     }}

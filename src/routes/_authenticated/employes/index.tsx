@@ -64,7 +64,6 @@ import {
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { usePermissions } from "@/lib/permissions";
-import { useCurrentUser } from "@/lib/roles";
 import {
   buildOrgTree,
   categoriesQuery,
@@ -97,11 +96,7 @@ function EmployeesPage() {
   const search = parseListSearch(Route.useSearch());
   const { can, ready } = usePermissions();
   const canExport = can("import_export", "export");
-  // La base n'accorde pas encore `import_export:import` (voir docs/sql-manuel) :
-  // en attendant, le bouton (contrôle local du fichier, sans écriture) est visible des rôles prévus.
-  const { data: me } = useCurrentUser();
-  const canImport =
-    can("import_export", "import") || me?.role === "drh" || me?.role === "gestionnaire_rh";
+  const canImport = can("import_export", "import");
   const [importOpen, setImportOpen] = useState(false);
   const canExportSalary = can("compensation", "view") && can("compensation", "export");
   const canCreate = can("employees", "create");

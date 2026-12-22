@@ -11,20 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AgencesRouteImport } from './routes/agences'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConditionsRouteImport } from './routes/conditions'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
-import { Route as AgencesRouteImport } from './routes/agences'
 import { Route as MfaRouteImport } from './routes/mfa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAccesDocumentsRouteImport } from './routes/_authenticated/acces-documents'
 import { Route as AuthenticatedAccueilRouteImport } from './routes/_authenticated/accueil'
-import { Route as AuthenticatedDemandesRouteImport } from './routes/_authenticated/demandes'
 import { Route as AuthenticatedAideRouteImport } from './routes/_authenticated/aide'
 import { Route as AuthenticatedApiClesRouteImport } from './routes/_authenticated/api-cles'
 import { Route as AuthenticatedApiDocsRouteImport } from './routes/_authenticated/api-docs'
+import { Route as AuthenticatedDemandesRouteImport } from './routes/_authenticated/demandes'
 import { Route as AuthenticatedDemandesAccesRouteImport } from './routes/_authenticated/demandes-acces'
 import { Route as AuthenticatedDemandesAttestationsRouteImport } from './routes/_authenticated/demandes-attestations'
 import { Route as AuthenticatedDemandesCoordonneesRouteImport } from './routes/_authenticated/demandes-coordonnees'
@@ -36,13 +36,13 @@ import { Route as AuthenticatedParametresRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPermissionsRouteImport } from './routes/_authenticated/permissions'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 import { Route as AuthenticatedUtilisateursRouteImport } from './routes/_authenticated/utilisateurs'
+import { Route as ApiTravelRouteImport } from './routes/api/travel'
 import { Route as AuthenticatedContratsARegulariserRouteImport } from './routes/_authenticated/contrats/a-regulariser'
 import { Route as AuthenticatedContratsEcheancesRouteImport } from './routes/_authenticated/contrats/echeances'
 import { Route as AuthenticatedContratsEssaiRouteImport } from './routes/_authenticated/contrats/essai'
 import { Route as AuthenticatedContratsRetraitesRouteImport } from './routes/_authenticated/contrats/retraites'
 import { Route as AuthenticatedEmployesIndexRouteImport } from './routes/_authenticated/employes/index'
 import { Route as AuthenticatedEmployesEmployeeIdRouteImport } from './routes/_authenticated/employes/$employeeId'
-import { Route as ApiTravelRouteImport } from './routes/api/travel'
 import { Route as ApiV1ContractsRouteImport } from './routes/api/v1/contracts'
 import { Route as ApiV1EmployeesIndexRouteImport } from './routes/api/v1/employees/index'
 import { Route as ApiV1EmployeesMatriculeRouteImport } from './routes/api/v1/employees/$matricule'
@@ -54,6 +54,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgencesRoute = AgencesRouteImport.update({
+  id: '/agences',
+  path: '/agences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -69,11 +74,6 @@ const ConditionsRoute = ConditionsRouteImport.update({
 const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
   id: '/confidentialite',
   path: '/confidentialite',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AgencesRoute = AgencesRouteImport.update({
-  id: '/agences',
-  path: '/agences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MfaRoute = MfaRouteImport.update({
@@ -107,11 +107,6 @@ const AuthenticatedAccueilRoute = AuthenticatedAccueilRouteImport.update({
   path: '/accueil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedDemandesRoute = AuthenticatedDemandesRouteImport.update({
-  id: '/demandes',
-  path: '/demandes',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAideRoute = AuthenticatedAideRouteImport.update({
   id: '/aide',
   path: '/aide',
@@ -125,6 +120,11 @@ const AuthenticatedApiClesRoute = AuthenticatedApiClesRouteImport.update({
 const AuthenticatedApiDocsRoute = AuthenticatedApiDocsRouteImport.update({
   id: '/api-docs',
   path: '/api-docs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDemandesRoute = AuthenticatedDemandesRouteImport.update({
+  id: '/demandes',
+  path: '/demandes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDemandesAccesRoute =
@@ -190,6 +190,11 @@ const AuthenticatedUtilisateursRoute =
     path: '/utilisateurs',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiTravelRoute = ApiTravelRouteImport.update({
+  id: '/api/travel',
+  path: '/api/travel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedContratsARegulariserRoute =
   AuthenticatedContratsARegulariserRouteImport.update({
     id: '/contrats/a-regulariser',
@@ -226,11 +231,6 @@ const AuthenticatedEmployesEmployeeIdRoute =
     path: '/employes/$employeeId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiTravelRoute = ApiTravelRouteImport.update({
-  id: '/api/travel',
-  path: '/api/travel',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiV1ContractsRoute = ApiV1ContractsRouteImport.update({
   id: '/api/v1/contracts',
   path: '/api/v1/contracts',
@@ -249,20 +249,20 @@ const ApiV1EmployeesMatriculeRoute = ApiV1EmployeesMatriculeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agences': typeof AgencesRoute
   '/auth': typeof AuthRoute
   '/conditions': typeof ConditionsRoute
   '/confidentialite': typeof ConfidentialiteRoute
-  '/agences': typeof AgencesRoute
   '/mfa': typeof MfaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/acces-documents': typeof AuthenticatedAccesDocumentsRoute
   '/accueil': typeof AuthenticatedAccueilRoute
-  '/demandes': typeof AuthenticatedDemandesRoute
   '/aide': typeof AuthenticatedAideRoute
   '/api-cles': typeof AuthenticatedApiClesRoute
   '/api-docs': typeof AuthenticatedApiDocsRoute
+  '/demandes': typeof AuthenticatedDemandesRoute
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
@@ -274,12 +274,12 @@ export interface FileRoutesByFullPath {
   '/permissions': typeof AuthenticatedPermissionsRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/utilisateurs': typeof AuthenticatedUtilisateursRoute
+  '/api/travel': typeof ApiTravelRoute
   '/contrats/a-regulariser': typeof AuthenticatedContratsARegulariserRoute
   '/contrats/echeances': typeof AuthenticatedContratsEcheancesRoute
   '/contrats/essai': typeof AuthenticatedContratsEssaiRoute
   '/contrats/retraites': typeof AuthenticatedContratsRetraitesRoute
   '/employes/$employeeId': typeof AuthenticatedEmployesEmployeeIdRoute
-  '/api/travel': typeof ApiTravelRoute
   '/api/v1/contracts': typeof ApiV1ContractsRoute
   '/employes/': typeof AuthenticatedEmployesIndexRoute
   '/api/v1/employees/$matricule': typeof ApiV1EmployeesMatriculeRoute
@@ -287,20 +287,20 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agences': typeof AgencesRoute
   '/auth': typeof AuthRoute
   '/conditions': typeof ConditionsRoute
   '/confidentialite': typeof ConfidentialiteRoute
-  '/agences': typeof AgencesRoute
   '/mfa': typeof MfaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/acces-documents': typeof AuthenticatedAccesDocumentsRoute
   '/accueil': typeof AuthenticatedAccueilRoute
-  '/demandes': typeof AuthenticatedDemandesRoute
   '/aide': typeof AuthenticatedAideRoute
   '/api-cles': typeof AuthenticatedApiClesRoute
   '/api-docs': typeof AuthenticatedApiDocsRoute
+  '/demandes': typeof AuthenticatedDemandesRoute
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
@@ -312,12 +312,12 @@ export interface FileRoutesByTo {
   '/permissions': typeof AuthenticatedPermissionsRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/utilisateurs': typeof AuthenticatedUtilisateursRoute
+  '/api/travel': typeof ApiTravelRoute
   '/contrats/a-regulariser': typeof AuthenticatedContratsARegulariserRoute
   '/contrats/echeances': typeof AuthenticatedContratsEcheancesRoute
   '/contrats/essai': typeof AuthenticatedContratsEssaiRoute
   '/contrats/retraites': typeof AuthenticatedContratsRetraitesRoute
   '/employes/$employeeId': typeof AuthenticatedEmployesEmployeeIdRoute
-  '/api/travel': typeof ApiTravelRoute
   '/api/v1/contracts': typeof ApiV1ContractsRoute
   '/employes': typeof AuthenticatedEmployesIndexRoute
   '/api/v1/employees/$matricule': typeof ApiV1EmployeesMatriculeRoute
@@ -327,20 +327,20 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/agences': typeof AgencesRoute
   '/auth': typeof AuthRoute
   '/conditions': typeof ConditionsRoute
   '/confidentialite': typeof ConfidentialiteRoute
-  '/agences': typeof AgencesRoute
   '/mfa': typeof MfaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/acces-documents': typeof AuthenticatedAccesDocumentsRoute
   '/_authenticated/accueil': typeof AuthenticatedAccueilRoute
-  '/_authenticated/demandes': typeof AuthenticatedDemandesRoute
   '/_authenticated/aide': typeof AuthenticatedAideRoute
   '/_authenticated/api-cles': typeof AuthenticatedApiClesRoute
   '/_authenticated/api-docs': typeof AuthenticatedApiDocsRoute
+  '/_authenticated/demandes': typeof AuthenticatedDemandesRoute
   '/_authenticated/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/_authenticated/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/_authenticated/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
@@ -352,12 +352,12 @@ export interface FileRoutesById {
   '/_authenticated/permissions': typeof AuthenticatedPermissionsRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/_authenticated/utilisateurs': typeof AuthenticatedUtilisateursRoute
+  '/api/travel': typeof ApiTravelRoute
   '/_authenticated/contrats/a-regulariser': typeof AuthenticatedContratsARegulariserRoute
   '/_authenticated/contrats/echeances': typeof AuthenticatedContratsEcheancesRoute
   '/_authenticated/contrats/essai': typeof AuthenticatedContratsEssaiRoute
   '/_authenticated/contrats/retraites': typeof AuthenticatedContratsRetraitesRoute
   '/_authenticated/employes/$employeeId': typeof AuthenticatedEmployesEmployeeIdRoute
-  '/api/travel': typeof ApiTravelRoute
   '/api/v1/contracts': typeof ApiV1ContractsRoute
   '/_authenticated/employes/': typeof AuthenticatedEmployesIndexRoute
   '/api/v1/employees/$matricule': typeof ApiV1EmployeesMatriculeRoute
@@ -367,20 +367,20 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/agences'
     | '/auth'
     | '/conditions'
     | '/confidentialite'
-    | '/agences'
     | '/mfa'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/acces-documents'
     | '/accueil'
-    | '/demandes'
     | '/aide'
     | '/api-cles'
     | '/api-docs'
+    | '/demandes'
     | '/demandes-acces'
     | '/demandes-attestations'
     | '/demandes-coordonnees'
@@ -392,12 +392,12 @@ export interface FileRouteTypes {
     | '/permissions'
     | '/tableau-de-bord'
     | '/utilisateurs'
+    | '/api/travel'
     | '/contrats/a-regulariser'
     | '/contrats/echeances'
     | '/contrats/essai'
     | '/contrats/retraites'
     | '/employes/$employeeId'
-    | '/api/travel'
     | '/api/v1/contracts'
     | '/employes/'
     | '/api/v1/employees/$matricule'
@@ -405,20 +405,20 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/agences'
     | '/auth'
     | '/conditions'
     | '/confidentialite'
-    | '/agences'
     | '/mfa'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/acces-documents'
     | '/accueil'
-    | '/demandes'
     | '/aide'
     | '/api-cles'
     | '/api-docs'
+    | '/demandes'
     | '/demandes-acces'
     | '/demandes-attestations'
     | '/demandes-coordonnees'
@@ -430,12 +430,12 @@ export interface FileRouteTypes {
     | '/permissions'
     | '/tableau-de-bord'
     | '/utilisateurs'
+    | '/api/travel'
     | '/contrats/a-regulariser'
     | '/contrats/echeances'
     | '/contrats/essai'
     | '/contrats/retraites'
     | '/employes/$employeeId'
-    | '/api/travel'
     | '/api/v1/contracts'
     | '/employes'
     | '/api/v1/employees/$matricule'
@@ -444,20 +444,20 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/agences'
     | '/auth'
     | '/conditions'
     | '/confidentialite'
-    | '/agences'
     | '/mfa'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_authenticated/acces-documents'
     | '/_authenticated/accueil'
-    | '/_authenticated/demandes'
     | '/_authenticated/aide'
     | '/_authenticated/api-cles'
     | '/_authenticated/api-docs'
+    | '/_authenticated/demandes'
     | '/_authenticated/demandes-acces'
     | '/_authenticated/demandes-attestations'
     | '/_authenticated/demandes-coordonnees'
@@ -469,12 +469,12 @@ export interface FileRouteTypes {
     | '/_authenticated/permissions'
     | '/_authenticated/tableau-de-bord'
     | '/_authenticated/utilisateurs'
+    | '/api/travel'
     | '/_authenticated/contrats/a-regulariser'
     | '/_authenticated/contrats/echeances'
     | '/_authenticated/contrats/essai'
     | '/_authenticated/contrats/retraites'
     | '/_authenticated/employes/$employeeId'
-    | '/api/travel'
     | '/api/v1/contracts'
     | '/_authenticated/employes/'
     | '/api/v1/employees/$matricule'
@@ -484,10 +484,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AgencesRoute: typeof AgencesRoute
   AuthRoute: typeof AuthRoute
   ConditionsRoute: typeof ConditionsRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
-  AgencesRoute: typeof AgencesRoute
   MfaRoute: typeof MfaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -514,6 +514,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agences': {
+      id: '/agences'
+      path: '/agences'
+      fullPath: '/agences'
+      preLoaderRoute: typeof AgencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -533,13 +540,6 @@ declare module '@tanstack/react-router' {
       path: '/confidentialite'
       fullPath: '/confidentialite'
       preLoaderRoute: typeof ConfidentialiteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/agences': {
-      id: '/agences'
-      path: '/agences'
-      fullPath: '/agences'
-      preLoaderRoute: typeof AgencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mfa': {
@@ -584,13 +584,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccueilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/demandes': {
-      id: '/_authenticated/demandes'
-      path: '/demandes'
-      fullPath: '/demandes'
-      preLoaderRoute: typeof AuthenticatedDemandesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/aide': {
       id: '/_authenticated/aide'
       path: '/aide'
@@ -610,6 +603,13 @@ declare module '@tanstack/react-router' {
       path: '/api-docs'
       fullPath: '/api-docs'
       preLoaderRoute: typeof AuthenticatedApiDocsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/demandes': {
+      id: '/_authenticated/demandes'
+      path: '/demandes'
+      fullPath: '/demandes'
+      preLoaderRoute: typeof AuthenticatedDemandesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/demandes-acces': {
@@ -689,6 +689,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUtilisateursRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/travel': {
+      id: '/api/travel'
+      path: '/api/travel'
+      fullPath: '/api/travel'
+      preLoaderRoute: typeof ApiTravelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/contrats/a-regulariser': {
       id: '/_authenticated/contrats/a-regulariser'
       path: '/contrats/a-regulariser'
@@ -731,13 +738,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmployesEmployeeIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/travel': {
-      id: '/api/travel'
-      path: '/api/travel'
-      fullPath: '/api/travel'
-      preLoaderRoute: typeof ApiTravelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/v1/contracts': {
       id: '/api/v1/contracts'
       path: '/api/v1/contracts'
@@ -765,10 +765,10 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccesDocumentsRoute: typeof AuthenticatedAccesDocumentsRoute
   AuthenticatedAccueilRoute: typeof AuthenticatedAccueilRoute
-  AuthenticatedDemandesRoute: typeof AuthenticatedDemandesRoute
   AuthenticatedAideRoute: typeof AuthenticatedAideRoute
   AuthenticatedApiClesRoute: typeof AuthenticatedApiClesRoute
   AuthenticatedApiDocsRoute: typeof AuthenticatedApiDocsRoute
+  AuthenticatedDemandesRoute: typeof AuthenticatedDemandesRoute
   AuthenticatedDemandesAccesRoute: typeof AuthenticatedDemandesAccesRoute
   AuthenticatedDemandesAttestationsRoute: typeof AuthenticatedDemandesAttestationsRoute
   AuthenticatedDemandesCoordonneesRoute: typeof AuthenticatedDemandesCoordonneesRoute
@@ -791,10 +791,10 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccesDocumentsRoute: AuthenticatedAccesDocumentsRoute,
   AuthenticatedAccueilRoute: AuthenticatedAccueilRoute,
-  AuthenticatedDemandesRoute: AuthenticatedDemandesRoute,
   AuthenticatedAideRoute: AuthenticatedAideRoute,
   AuthenticatedApiClesRoute: AuthenticatedApiClesRoute,
   AuthenticatedApiDocsRoute: AuthenticatedApiDocsRoute,
+  AuthenticatedDemandesRoute: AuthenticatedDemandesRoute,
   AuthenticatedDemandesAccesRoute: AuthenticatedDemandesAccesRoute,
   AuthenticatedDemandesAttestationsRoute:
     AuthenticatedDemandesAttestationsRoute,
@@ -822,10 +822,10 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AgencesRoute: AgencesRoute,
   AuthRoute: AuthRoute,
   ConditionsRoute: ConditionsRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
-  AgencesRoute: AgencesRoute,
   MfaRoute: MfaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

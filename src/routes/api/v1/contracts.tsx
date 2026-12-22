@@ -42,7 +42,7 @@ export const Route = createFileRoute("/api/v1/contracts")({
           await ctx.log(500);
           return json({ error: "Erreur interne." }, 500);
         }
-        const out = (data ?? []).map((c: Record<string, any>) => ({
+        const out = (data ?? []).map((c) => ({
           matricule: c["employees"]?.matricule,
           type: c["type"],
           debut: c["start_date"],

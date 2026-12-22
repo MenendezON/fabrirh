@@ -182,4 +182,4 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 - [ ] Contrôler le passage pg_cron après minuit à Dakar, la clôture des contrats et affectations, le retrait des rôles et le refus du libre-service dans une session déjà ouverte. Rejouer sans doublon.
 - [ ] Vérifier le dernier administrateur, le blocage si nouveau contrat, la réembauche et le rétablissement manuel des seuls droits autorisés.
 - [ ] Refuser l’archivage incomplet. Relever une réserve après quitus, compléter puis archiver. Contrôler la date de revue, le certificat sans données sensibles et l’impression mobile.
-- [ ] Lancer `node supabase/tests/hcm.mjs` après installation temporaire de PGlite. Les identités, Vault et cron y sont simulés.
+- [ ] Lancer `node supabase/tests/hcm.mjs` après `npm ci`. Les identités, Vault et cron y sont simulés.

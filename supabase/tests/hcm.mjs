@@ -14,13 +14,50 @@ try {
         .sort()
         .map((x) => d + "/" + x),
     ),
+    "docs/sql-manuel/18-demandes.sql",
     "docs/sql-manuel/18-hcm.sql",
+    "docs/sql-manuel/19-demandes-drh.sql",
     "docs/sql-manuel/19-departs.sql",
     "supabase/tests/departs.sql",
+    "supabase/tests/demandes.sql",
     "supabase/tests/hcm.sql",
   ])
     await db.exec(fs.readFileSync(file, "utf8"));
-  console.log("OK intégration");
+  console.log("OK intégration HCM, demandes et départs");
+  file = "supabase/seed.sql";
+  await db.exec(fs.readFileSync(file, "utf8"));
+  const suites = fs
+    .readdirSync("supabase/tests")
+    .filter((name) => name.endsWith(".test.sql"))
+    .sort();
+  for (const suite of suites) {
+    file = "supabase/tests/" + suite;
+    // Les séquences PostgreSQL survivent au rollback du test d’épuisement.
+    const seq = await db.query(
+      "select last_value::text, is_called from public.employee_matricule_seq",
+    );
+    try {
+      await db.exec(fs.readFileSync(file, "utf8"));
+      throw Error("Résultats SQL manquants");
+    } catch (err) {
+      // Ces suites annulent volontairement leurs écritures par une exception finale.
+      if (!/^RÉSULTATS : \d+ vérifications, 0 échec/.test(err.message)) {
+        console.error(
+          file,
+          err.message
+            .split("\n")
+            .filter((s) => !s.includes("OK"))
+            .join("\n"),
+        );
+        process.exitCode = 1;
+      } else console.log(suite, err.message.split("\n")[0]);
+    } finally {
+      await db.query("select setval('public.employee_matricule_seq', $1::bigint, $2::boolean)", [
+        seq.rows[0].last_value,
+        seq.rows[0].is_called,
+      ]);
+    }
+  }
 } catch (e) {
   console.log(file, e.message, e.where, e.detail, e.position, e.internalQuery);
   process.exitCode = 1;

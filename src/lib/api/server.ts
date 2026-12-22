@@ -1,6 +1,7 @@
 /** Accès serveur de l'API publique : authentification par clé, journal d'appels, lectures. Importer uniquement depuis des routes serveur. */
 import { toApiCsv } from "./keys";
 import {
+  API_LEVELS,
   clientStatus,
   extractKey,
   hashKey,
@@ -10,12 +11,9 @@ import {
   type ApiLevel,
   hasLevel,
 } from "./keys";
-
-// Les tables api_* ne sont pas dans les types générés tant que types.ts n'est pas régénéré.
-/* eslint-disable @typescript-eslint/no-explicit-any */
-async function admin(): Promise<any> {
+async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin as any;
+  return supabaseAdmin;
 }
 
 const limiter = makeRateLimiter(120);
@@ -57,10 +55,12 @@ export async function authenticate(
   if (!data || !sameHash(String(data.key_hash), hash))
     return json({ error: "Clé d'API invalide." }, 401);
 
+  const level = API_LEVELS.find((value) => value === data.level);
+  if (!level) return json({ error: "Niveau d’accès inconnu." }, 403);
   const client: ApiClient = {
     id: data.id,
     name: data.name,
-    level: data.level,
+    level,
     site_id: data.site_id,
     expires_at: data.expires_at,
     revoked_at: data.revoked_at,

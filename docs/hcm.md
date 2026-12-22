@@ -43,4 +43,4 @@ Utiliser un hôte de confiance isolé, Python 3.11+, psycopg 3, des connexions T
 
 ## Vérifications
 
-Dans une copie de test avec les dépendances du projet, installer temporairement `@electric-sql/pglite` sans modifier le verrou. Lancer `node supabase/tests/hcm.mjs` depuis la racine. Ce banc utilise uniquement une base embarquée, les stubs du projet et un Vault fictif. Il saute pg_cron et applique deux fois le script 18. Ne jamais exécuter directement les fixtures sur un vrai projet. Lancer aussi `npx vitest run src/hcm/model.test.ts`. Une recette sur Supabase isolé reste requise pour le stockage, les secrets, les sessions et les envois.
+Après `npm ci`, lancer `npm run test:sql` depuis la racine. PGlite est inclus dans les dépendances de développement. Ce banc utilise uniquement une base embarquée, les stubs du projet et un Vault fictif. Il saute pg_cron et rejoue les quatre scripts 18 et 19 puis exécute les suites historiques. Ne jamais exécuter directement les fixtures sur un vrai projet. Lancer aussi `npx vitest run src/hcm/model.test.ts`. Une recette sur Supabase isolé reste requise pour le stockage, les secrets, les sessions et les envois.

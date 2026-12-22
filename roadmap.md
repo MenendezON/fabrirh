@@ -1,6 +1,6 @@
 # FabriRH · Feuille de route HCM
 
-**19 décembre 2026 · Branche `feature/hcm-fabrirh`**
+**22 décembre 2026 · Consolidation après fusion HCM et Demandes**
 
 La priorité proposée est de valider le socle HCM et les départs en environnement isolé, puis de lancer le module 06, Congés et absences. Les échéances et les règles métier restent à valider par la DRH et l’IT.
 
@@ -19,6 +19,8 @@ Les tests ciblés ont couvert les migrations sur PostgreSQL embarqué avec servi
 
 **Point de vigilance.** Le script 19 programme immédiatement la tâche de départ. Examiner les dates déjà échues avant son activation. Conserver un plan de reprise et faire signer la [recette](docs/recette.md) avant la mise en production.
 
+Le [compte rendu de consolidation](docs/audit-consolidation.md) distingue les contrôles locaux des validations sur Supabase.
+
 ## 2. Périmètre des 36 modules
 
 **Présent** indique que le parcours principal existe dans la branche. **Partiel** indique que seules certaines étapes sont disponibles. **Prévu** désigne un développement proposé. Ces statuts décrivent le code et ne garantissent pas une disponibilité en production.
@@ -33,12 +35,12 @@ Les tests ciblés ont couvert les migrations sur PostgreSQL embarqué avec servi
 | 06 | Congés et absences | Prévu | Droits, soldes, demandes, justificatifs, validations, calendrier et export paie. |
 | 07 | Pointage | Prévu | Import des pointeuses, anomalies, corrections tracées et clôture. |
 | 08 | Plannings | Prévu | Rotations 2×8 et 3×8, nuits, repos et remplacements. |
-| 09 | Heures supplémentaires | Prévu | Autorisation, calcul selon les règles validées et transmission à la paie. |
+| 09 | Heures supplémentaires | Partiel | Demande du manager et décision RH. Rapprocher les pointages, calculer et transmettre à la paie. |
 | 10 | Rémunérations | Partiel | Historique lié aux contrats. Ajouter grilles, primes et campagnes de révision. |
 | 11 | Paie | Prévu | Prioriser l’interface avec le logiciel de paie, les variables et les bulletins. Décider séparément du moteur de calcul. |
 | 12 | Avantages sociaux | Prévu | Bénéficiaires, droits, prestations et suivi des coûts. |
 | 13 | Avances et prêts | Prévu | Demandes, échéanciers, retenues et rapprochement. |
-| 14 | Missions et frais | Prévu | Ordres de mission, justificatifs, approbations et remboursements. |
+| 14 | Missions et frais | Partiel | Demande de voyage, devis des agences et décision. Reste à couvrir les justificatifs et remboursements. |
 | 15 | Recrutement | Prévu | Besoins, candidatures, entretiens et embauche. |
 | 16 | Intégration | Partiel | Création du dossier et du compte. Ajouter tâches par service et suivi de prise de poste. |
 | 17 | Performance | Partiel | Appréciations confidentielles. Ajouter objectifs, campagnes et entretiens. |

@@ -56,8 +56,7 @@ type Case = {
   failure?: string;
 };
 const input = "block w-full rounded-md border bg-background p-2 text-sm";
-const date = (s: string) =>
-  new Date(s).toLocaleDateString("fr-SN", { timeZone: "Africa/Dakar" });
+const date = (s: string) => new Date(s).toLocaleDateString("fr-SN", { timeZone: "Africa/Dakar" });
 const required = ["interview", "it", "equipment", "pay", "hr"];
 function latest(d: Case, t: string) {
   return d.events.find((x) => x.task === t)?.details.ok === true;
@@ -74,17 +73,10 @@ export function Departures() {
       return data;
     },
   });
-  if (
-    !roles.data?.some((x) => ["drh", "paie", "admin_it", "manager"].includes(x))
-  )
-    return null;
+  if (!roles.data?.some((x) => ["drh", "paie", "admin_it", "manager"].includes(x))) return null;
   return (
     <section className="mb-5 rounded-xl border bg-card p-4">
-      <Button
-        variant="outline"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
+      <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t("departures.open")}
       </Button>
       {open && <Desk hr={roles.data.includes("drh")} />}
@@ -170,23 +162,14 @@ function Desk({ hr }: { hr: boolean }) {
   }
   if (cases.isPending) return <p>Chargement…</p>;
   if (cases.isError)
-    return (
-      <p role="alert">
-        Départs indisponibles. Vérifiez la migration 19 et vos droits.
-      </p>
-    );
+    return <p role="alert">Départs indisponibles. Vérifiez la migration 19 et vos droits.</p>;
   const rows = cases.data.filter((d) => !filter || filter === d.stage);
   return (
     <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4">
       {hr && (
         <details>
-          <summary className="cursor-pointer font-semibold">
-            Préparer un départ
-          </summary>
-          <form
-            className="mt-3 grid gap-3 sm:grid-cols-2"
-            onSubmit={(e) => act("propose", "", e)}
-          >
+          <summary className="cursor-pointer font-semibold">Préparer un départ</summary>
+          <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={(e) => act("propose", "", e)}>
             <label>
               Salarié
               <select name="employee" required className={input}>
@@ -206,11 +189,9 @@ function Desk({ hr }: { hr: boolean }) {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               >
-                {["Démission", "Licenciement", "Départ à la retraite"].map(
-                  (x) => (
-                    <option key={x}>{x}</option>
-                  ),
-                )}
+                {["Démission", "Licenciement", "Départ à la retraite"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
               </select>
             </label>
             <label>
@@ -235,50 +216,29 @@ function Desk({ hr }: { hr: boolean }) {
             </label>
             {reason === "Départ à la retraite" && (
               <label>
-                Vérification des droits, dossier de pension et date de
-                transmission
+                Vérification des droits, dossier de pension et date de transmission
                 <textarea name="pension" className={input} required />
               </label>
             )}
             <label>
               Durée de conservation validée par RH (mois)
-              <input
-                type="number"
-                min="1"
-                name="months"
-                className={input}
-                required
-              />
+              <input type="number" min="1" name="months" className={input} required />
             </label>
             <p className="text-sm sm:col-span-2">
-              Après validation par une autre DRH, les rôles FabriRH seront
-              retirés après le dernier jour travaillé, même si des quitus
-              manquent. Une date passée déclenche le traitement au prochain
-              passage.
+              Après validation par une autre DRH, les rôles FabriRH seront retirés après le dernier
+              jour travaillé, même si des quitus manquent. Une date passée déclenche le traitement
+              au prochain passage.
             </p>
             <Button disabled={!people.data}>Soumettre</Button>
-            {people.isError && (
-              <p role="alert">Liste du personnel indisponible.</p>
-            )}
+            {people.isError && <p role="alert">Liste du personnel indisponible.</p>}
           </form>
         </details>
       )}
       <label>
         État
-        <select
-          className={input}
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
+        <select className={input} value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="">Tous les dossiers ({cases.data.length})</option>
-          {[
-            "proposed",
-            "approved",
-            "blocked",
-            "effective",
-            "archived",
-            "cancelled",
-          ].map((s) => (
+          {["proposed", "approved", "blocked", "effective", "archived", "cancelled"].map((s) => (
             <option key={s} value={s}>
               {label[s]}
             </option>
@@ -306,13 +266,12 @@ function Desk({ hr }: { hr: boolean }) {
                   <p>{d.evidence}</p>
                   <p>{d.pension}</p>
                   <p>
-                    Conservation {d.retention} mois{" "}
-                    {d.review && " · Révision le " + date(d.review)}
+                    Conservation {d.retention} mois {d.review && " · Révision le " + date(d.review)}
                   </p>
                   {d.failure && (
                     <p role="alert">
-                      Échec {d.failure}. Contrôler le contrat, une éventuelle
-                      réembauche et la présence d’un autre administrateur IT.
+                      Échec {d.failure}. Contrôler le contrat, une éventuelle réembauche et la
+                      présence d’un autre administrateur IT.
                     </p>
                   )}
                 </div>
@@ -320,36 +279,29 @@ function Desk({ hr }: { hr: boolean }) {
               {d.stage === "proposed" &&
                 manager &&
                 (d.canApprove ? (
-                  <Button onClick={() => act("approve", d.id)}>
-                    Valider le départ
-                  </Button>
+                  <Button onClick={() => act("approve", d.id)}>Valider le départ</Button>
                 ) : (
                   <p>Validation par une seconde DRH requise.</p>
                 ))}
-              {manager &&
-                ["proposed", "approved", "blocked"].includes(d.stage) && (
-                  <form onSubmit={(e) => act("cancel", d.id, e)}>
-                    <label>
-                      Motif d’annulation
-                      <input className={input} required name="note" />
-                    </label>
-                    <Button type="submit" variant="outline">
-                      Annuler le départ
-                    </Button>
-                  </form>
-                )}
+              {manager && ["proposed", "approved", "blocked"].includes(d.stage) && (
+                <form onSubmit={(e) => act("cancel", d.id, e)}>
+                  <label>
+                    Motif d’annulation
+                    <input className={input} required name="note" />
+                  </label>
+                  <Button type="submit" variant="outline">
+                    Annuler le départ
+                  </Button>
+                </form>
+              )}
               {["approved", "blocked", "effective"].includes(d.stage) &&
                 tasks.map((t) => (
                   <details key={t} className="rounded border p-2">
                     <summary className="cursor-pointer">
                       {label[t]} · {latest(d, t) ? "Validé" : "En attente"}
                     </summary>
-                    {(d.tasks.includes(t) ||
-                      (t === "interview" && manager)) && (
-                      <form
-                        className="space-y-2"
-                        onSubmit={(e) => act(t, d.id, e)}
-                      >
+                    {(d.tasks.includes(t) || (t === "interview" && manager)) && (
+                      <form className="space-y-2" onSubmit={(e) => act(t, d.id, e)}>
                         <label>
                           {instructions[t]}
                           <textarea className={input} name="note" required />
@@ -368,9 +320,7 @@ function Desk({ hr }: { hr: boolean }) {
                         )}
                         <label>
                           <input type="checkbox" name="ok" value="true" />{" "}
-                          {t === "interview"
-                            ? "Entretien traité"
-                            : "Quitus accordé"}
+                          {t === "interview" ? "Entretien traité" : "Quitus accordé"}
                         </label>
                         <Button type="submit" variant="outline">
                           Enregistrer l’avis
@@ -383,8 +333,8 @@ function Desk({ hr }: { hr: boolean }) {
                 <article className="rounded border p-4">
                   <h3>Certificat de travail</h3>
                   <p>
-                    {d.employer} certifie avoir employé {d.full_name} du{" "}
-                    {date(d.hired!)} au {date(d.last_day)}.
+                    {d.employer} certifie avoir employé {d.full_name} du {date(d.hired!)} au{" "}
+                    {date(d.last_day)}.
                   </p>
                   <p>Fonctions exercées et périodes</p>
                   <p className="whitespace-pre-wrap">{d.position}</p>
@@ -392,33 +342,24 @@ function Desk({ hr }: { hr: boolean }) {
                   <p>Nom, qualité et signature de l’employeur</p>
                   <Button
                     variant="outline"
-                    onClick={(e) =>
-                      printRecord(e.currentTarget.closest("article")!)
-                    }
+                    onClick={(e) => printRecord(e.currentTarget.closest("article")!)}
                   >
                     Imprimer / PDF
                   </Button>
                 </article>
               )}
               {manager && d.stage === "effective" && (
-                <Button
-                  disabled={!complete}
-                  onClick={() => act("archive", d.id)}
-                >
+                <Button disabled={!complete} onClick={() => act("archive", d.id)}>
                   Archiver le dossier complet
                 </Button>
               )}
               <h4>Historique</h4>
               {d.events.map((x, i) => (
                 <p className="break-words" key={i}>
-                  {date(x.at)} · {label[x.task]} ·{" "}
-                  {x.actor ?? "Tâche automatique"} {x.details.note}{" "}
-                  {x.details.amount != null &&
-                    x.details.amount.toLocaleString("fr-SN") + " FCFA"}{" "}
-                  {x.details.roles != null &&
-                    x.details.roles + " rôle(s) retiré(s)"}{" "}
-                  {x.details.ok != null &&
-                    (x.details.ok ? " · Validé" : " · En attente")}
+                  {date(x.at)} · {label[x.task]} · {x.actor ?? "Tâche automatique"} {x.details.note}{" "}
+                  {x.details.amount != null && x.details.amount.toLocaleString("fr-SN") + " FCFA"}{" "}
+                  {x.details.roles != null && x.details.roles + " rôle(s) retiré(s)"}{" "}
+                  {x.details.ok != null && (x.details.ok ? " · Validé" : " · En attente")}
                 </p>
               ))}
             </div>

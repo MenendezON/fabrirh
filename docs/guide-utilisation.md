@@ -139,6 +139,8 @@ L'interrupteur de notifications e-mail contrôle la mise en file des alertes con
 
 Le bouton **Importer** sur la page Employés est réservé aux droits d'import (DRH/gestionnaire RH par défaut). Il permet de télécharger un modèle Excel/CSV (avec colonnes attendues), de sélectionner un fichier, de vérifier sa structure et de lancer une simulation. Les valeurs ou référentiels non reconnus et les anomalies sont signalés ; exportez le rapport disponible, corrigez le fichier ou les référentiels, puis recommencez.
 
+La simulation reprend la durée maximale configurée par les RH et signale les écarts entre catégorie et statut. Les matricules numériques courts sont complétés sur quatre chiffres. Vérifiez le nom et les prénoms de la première ligne de chaque salarié. Des identités divergentes pour un même matricule bloquent la création.
+
 **La simulation ne crée aucune fiche.** Après correction des alertes, la DRH peut sélectionner **Créer les dossiers** puis confirmer le nombre de salariés. La reprise crée uniquement de nouveaux dossiers, par lots de 500 au maximum. Un matricule existant annule le lot. Rapprochez les effectifs, les contrats et les rémunérations après chaque import.
 
 ## 11. API et documentation technique (administrateur IT)

@@ -10,6 +10,7 @@ Application interne de gestion des ressources humaines : un dossier salarié uni
 | Organisation | Organigramme hiérarchique, sites, postes, catégories et référentiels |
 | Contrats et sorties | CDI, CDD, stage, consultant, renouvellement, conversion, période d'essai, échéances, retraites, sorties et génération de contrats Word |
 | Rémunération et documents | Historique des rémunérations, documents privés et versionnés, liens signés, appréciations confidentielles |
+| Demandes | Voyages, consultation des agences, demandes d’heures supplémentaires et de journaliers. Voir [la recette Demandes](docs/demandes.md). |
 | Libre-service | Mon profil, demandes de modification de coordonnées et d'attestations de travail ou de congé |
 | Comptes et accès | Invitations individuelles ou groupées, demandes d'accès RH vers IT, rattachement compte–dossier, rôles, périmètres et MFA |
 | Pilotage | Tableaux de bord RH, exports CSV/Excel, alertes, journal d'audit et accès aux documents |
@@ -78,7 +79,7 @@ Ne versionnez jamais `.env.local` ni les clés privées. Copiez le fichier `.env
 sh supabase/apply-all.sh
 ```
 
-Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `19-departs.sql`. Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
+Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `19-departs.sql`. Les numéros 18 et 19 comprennent chacun deux fichiers distincts. Vérifier les quatre noms dans [l’inventaire SQL](docs/sql-manuel/README.md). Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
 
 **Base existante :** sauvegarder, comparer les migrations déjà appliquées et exécuter seulement les scripts manquants ou corrections validés, dans l'ordre. Ne pas relancer toute l'initialisation en production. Voir `docs/sql-manuel/README.md` et `docs/hebergement.md`. Le script 17 rétablit la lecture de `v_employee_current` pour le rôle serveur `service_role`, sans donner de nouveaux droits RH à l'admin IT.
 
@@ -87,6 +88,7 @@ Créer le premier compte depuis Supabase Auth (invitation ou ajout contrôlé). 
 ## Vérifications et tests
 
 ```sh
+npm run test:sql             # Base jetable PGlite, sans connexion à Supabase
 npm test                     # Vitest : règles métier, UI, routes, permissions, import et sécurité
 npx tsc --noEmit             # TypeScript
 npm run lint                 # ESLint

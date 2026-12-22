@@ -39,23 +39,14 @@ function HomePage() {
   const firstName = user?.fullName?.split(" ")[0];
 
   // Un employé sans autre rôle arrive directement sur son espace personnel.
-  if (user?.role === "employe" && user.employeeId)
-    return <Navigate to="/mon-profil" replace />;
+  if (user?.role === "employe" && user.employeeId) return <Navigate to="/mon-profil" replace />;
 
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
         eyebrow={formatDate(new Date())}
-        title={
-          firstName
-            ? t("home.hello", { name: firstName })
-            : t("home.helloNoName")
-        }
-        description={
-          user?.role
-            ? t("home.connectedAs", { role: t(`role.${user.role}`) })
-            : ""
-        }
+        title={firstName ? t("home.hello", { name: firstName }) : t("home.helloNoName")}
+        description={user?.role ? t("home.connectedAs", { role: t(`role.${user.role}`) }) : ""}
       />
 
       <Hcm />
@@ -76,9 +67,7 @@ function HomePage() {
               <dt className="text-xs text-muted-foreground">{s.label}</dt>
               <dd className="mt-1 font-display text-2xl font-bold">
                 {s.value}{" "}
-                <span className="text-sm font-medium text-muted-foreground">
-                  {s.unit}
-                </span>
+                <span className="text-sm font-medium text-muted-foreground">{s.unit}</span>
               </dd>
             </div>
           ))}

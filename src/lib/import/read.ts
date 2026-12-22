@@ -27,7 +27,7 @@ export function gridToRows(grid: unknown[][]): { rows: SourceRow[]; missing: str
 }
 
 function parseCsv(text: string): string[][] {
-  const t = text.replace(/^﻿/, "");
+  const t = text.replace(/^\uFEFF/, "");
   const sep = (t.split("\n")[0] ?? "").includes(";") ? ";" : ",";
   const out: string[][] = [];
   let row: string[] = [],

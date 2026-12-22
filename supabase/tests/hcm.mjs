@@ -19,6 +19,7 @@ try {
     "docs/sql-manuel/20-dossier-unique.sql",
     "docs/sql-manuel/21-superviseur.sql",
     "docs/sql-manuel/22-journaliers.sql",
+    "docs/sql-manuel/23-annuaire-journaliers.sql",
     "supabase/tests/journaliers.sql",
     "supabase/tests/departs.sql",
     "supabase/tests/hcm.sql",

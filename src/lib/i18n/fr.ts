@@ -810,6 +810,8 @@ export const fr = {
   "usr.descEdit": "Un utilisateur peut cumuler plusieurs rôles : ses droits s'additionnent.",
   "usr.legendRoles": "Rôles",
   "usr.legendSites": "Sites (pour les rôles à périmètre « sites »)",
+  "usr.unitHelp":
+    "Facultatif. Les unités et leurs sous-unités ne s’appliquent qu’aux permissions de portée « unité ». Ce choix ne limite pas un accès global et ne désigne pas un responsable.",
   "usr.legendUnits": "Unités (pour les rôles à périmètre « unités »)",
   "usr.accessGiven": "{n} accès donné(s).",
   "usr.toCheck": "{n} fiche(s) à vérifier.",

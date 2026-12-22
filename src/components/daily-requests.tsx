@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 type Details = {
   job: string;
   department: string;
+  department_id: string | null;
   quantity: number;
   starts: string;
   ends: string;
@@ -36,7 +37,8 @@ type Board = {
   me: string;
   name: string;
   create: boolean;
-  people: { id: string; name: string; director: boolean }[];
+  departments: { id: string; name: string; parent: string | null }[];
+  people: { id: string; name: string; unit: string }[];
   items: Item[];
 };
 const field = "mt-1 block w-full min-w-0 rounded-md border bg-background px-3 py-2";
@@ -152,20 +154,41 @@ export function DailyRequests() {
                       l("Date de fin", "End date"),
                     ][i]
                   }
-                  <input
-                    className={field}
-                    required
-                    name={key}
-                    defaultValue={d?.[key]}
-                    type={i < 2 ? "text" : i === 2 ? "number" : "date"}
-                    min={i === 2 ? 1 : key === "ends" ? d?.starts : undefined}
-                    maxLength={160}
-                    onChange={(e) => {
-                      const f = e.currentTarget.form!;
-                      if (key === "starts")
-                        (f.elements.namedItem("ends") as HTMLInputElement).min = e.target.value;
-                    }}
-                  />
+                  {key === "department" ? (
+                    <select
+                      name="department_id"
+                      required
+                      className={field}
+                      defaultValue={d?.department_id || ""}
+                    >
+                      <option value="">
+                        {b!.departments.length
+                          ? l("Choisir un département", "Select department")
+                          : l("Aucun département actif", "No active departments")}
+                      </option>
+                      {b!.departments.map((u) => (
+                        <option value={u.id} key={u.id}>
+                          {u.name}
+                          {u.parent ? " · " + u.parent : ""}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      className={field}
+                      required
+                      name={key}
+                      defaultValue={d?.[key]}
+                      type={i < 2 ? "text" : i === 2 ? "number" : "date"}
+                      min={i === 2 ? 1 : key === "ends" ? d?.starts : undefined}
+                      maxLength={160}
+                      onChange={(e) => {
+                        const f = e.currentTarget.form!;
+                        if (key === "starts")
+                          (f.elements.namedItem("ends") as HTMLInputElement).min = e.target.value;
+                      }}
+                    />
+                  )}
                 </label>
               ))}
               <label>
@@ -199,14 +222,16 @@ export function DailyRequests() {
                       );
                     }}
                   >
-                    <option value="">{l("Choisir un responsable", "Select approver")}</option>
-                    {b!.people
-                      .filter((p) => !i || p.director)
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name || p.id}
-                        </option>
-                      ))}
+                    <option value="">
+                      {b!.people.length
+                        ? l("Choisir un responsable", "Select approver")
+                        : l("Aucun responsable éligible", "No eligible approvers")}
+                    </option>
+                    {b!.people.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name || p.id} · {p.unit}
+                      </option>
+                    ))}
                   </select>
                 </label>
               ))}

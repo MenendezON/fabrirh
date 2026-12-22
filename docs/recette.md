@@ -84,13 +84,13 @@ Légende : **[Auto]** couvert en tout ou partie par des tests automatisés ; **[
 - [ ] Journal d'audit : filtres date/utilisateur/table/action ; avant/après en lecture seule ; aucun bouton de modification.
 - [ ] Accès aux documents : journal complet des ouvertures.
 
-## 9. Import Excel/CSV — simulation disponible
+## 9. Import Excel/CSV
 - [ ] Bouton Importer visible pour drh et gestionnaire_rh uniquement (page Employés).
 - [ ] Simulation : aucune écriture ; rapport d'anomalies exportable.
 - [ ] Valeurs non reconnues (départements, postes, catégories) : anomalies signalées ; correction du fichier/référentiel et nouvelle simulation.
 - [ ] Bouton Importer : modèle Excel/CSV téléchargeable ; le modèle rempli est reconnu sans erreur de structure ; une colonne obligatoire absente est signalée.
-- [ ] En fin de simulation, aucun bouton d’exécution réelle et aucune fiche/affectation/contrat créé dans la base.
-- À recetter seulement lorsqu’une exécution réelle sera implémentée : transaction atomique, relance sans doublon, rapprochement effectif/contrats et rapport d’anomalies. Ne pas annoncer `run_import` comme disponible.
+- [ ] Aucun dossier avant confirmation. Exécution réservée à la DRH. Vérifier une création puis un lot avec doublon en fin de fichier.
+- [ ] Contrôler le rejet intégral, les droits et le rapprochement des affectations, sites, contrats, salaires et sorties.
 
 ## 10. API et clés (admin_it)
 - [ ] Seul admin_it voit « API et clés » ; un autre rôle qui ouvre l'adresse voit « Accès réservé » et les fonctions serveur refusent.
@@ -163,3 +163,23 @@ Légende : **[Auto]** couvert en tout ou partie par des tests automatisés ; **[
 
 ## Signature
 Recette validée par : ____________  Date : ____________  Réserves : ____________
+
+## Recette HCM sur environnement isolé
+
+- [ ] Refuser la consultation globale au salarié, à IT et aux rôles limités. Vérifier MFA et refus après retrait des droits.
+- [ ] Contrôler chiffrement et masquage bancaire, puis journal de consultation. Tester une édition concurrente et les archives.
+- [ ] Créer deux sociétés et comparer effectifs, vacances, hiérarchie datée et simulation sans changement réel.
+- [ ] Vérifier les dates de délégation et le refus des chevauchements.
+- [ ] Refuser un avenant sans expression obligatoire et l’auto-approbation. Faire signer le bon salarié, contrôler le PDF, le refus du rejeu et du tiers.
+- [ ] Essayer une pièce expirée et une confidentielle. Contrôler index OCR, règles de classement et liens autorisés.
+- [ ] Rapprocher deux périodes connues, les données absentes, le destinataire et une relance sur SMTP de capture.
+
+
+## Départs · script 19
+
+- [ ] Base isolée uniquement. Préparer deux comptes DRH, un manager, IT, paie et un salarié fictif. Vérifier MFA et périmètre, refus de l’auto-approbation, de la lecture du motif et du solde par le manager.
+- [ ] Tester les trois motifs, la référence de retraite obligatoire, le refus d’une seconde procédure, l’annulation motivée et une échéance future.
+- [ ] Contrôler le passage pg_cron après minuit à Dakar, la clôture des contrats et affectations, le retrait des rôles et le refus du libre-service dans une session déjà ouverte. Rejouer sans doublon.
+- [ ] Vérifier le dernier administrateur, le blocage si nouveau contrat, la réembauche et le rétablissement manuel des seuls droits autorisés.
+- [ ] Refuser l’archivage incomplet. Relever une réserve après quitus, compléter puis archiver. Contrôler la date de revue, le certificat sans données sensibles et l’impression mobile.
+- [ ] Lancer `node supabase/tests/hcm.mjs` après installation temporaire de PGlite. Les identités, Vault et cron y sont simulés.

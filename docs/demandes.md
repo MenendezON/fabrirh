@@ -1,0 +1,19 @@
+# Demandes FabriRH
+
+## Installation sur un environnement de recette isolé
+
+1. Après les scripts 01–17, exécuter docs/sql-manuel/18-demandes.sql avec le propriétaire de la base. Pour une base ayant déjà reçu le script 18, appliquer uniquement docs/sql-manuel/19-demandes-drh.sql. Ne pas exposer le schéma demandes dans PostgREST. Régénérer les types Supabase à partir de la base de recette. Seules les deux fonctions publiques ont été ajoutées manuellement au typage.
+2. Vérifier les rattachements profiles.employee_id et employees.manager_id et les rôles actifs. Les RPC travaillent directement sur la même source que l’API employés, sans distribuer de clé API au navigateur. Une absence de manager bloque la soumission voyage.
+3. Dans /demandes, le DRH associe les trois titulaires et les deux intérimaires à leurs profils internes. Réserve signifie aucun accès de gestion. Activer et désactiver manuellement les intérims. Enregistrer une adresse de confiance par agence. La désactivation bloque aussi les liens en cours. Ne pas réattribuer une adresse à un tiers.
+4. Sur Vercel, ajouter côté serveur TRAVEL_BASE_URL (origine HTTPS), TRAVEL_FROM (expéditeur vérifié), RESEND_API_KEY, CRON_SECRET et TRAVEL_LINK_SECRET (deux secrets aléatoires distincts de 32 octets ou plus), en plus de la configuration Supabase existante. Pour l’envoi automatique, activer pg_net et pg_cron dans Supabase. Créer dans Vault travel_cron_secret (même valeur que CRON_SECRET) et travel_dispatch_url (origine HTTPS suivie de /api/travel). Vérifier le domaine avant de transmettre ce secret. Exécuter supabase/travel-cron.sql sur la base cible. Pour une recette, appeler GET /api/travel avec Authorization Bearer CRON_SECRET depuis un outil serveur. Utiliser uniquement des adresses de test.
+5. Les liens de connexion sont personnels à une boîte agence et une consultation, réutilisables sept jours. Toute personne disposant du lien peut agir pour cette agence. Ne pas transférer. Renvoyer le lien invalide le précédent. Aucun compte RH externe. Les journaux identifient la boîte agence et non la personne physique. Les échecs d’envoi sont réessayés après 30 minutes. L’acceptation par le prestataire ne prouve pas la réception. Surveiller les erreurs, les envois et les doublons éventuels après expiration de l’idempotence chez le prestataire.
+
+## Recette avec données fictives
+
+- Lancer le test src/test/travel.test.ts, le contrôle TypeScript, le build et les tests SQL du dépôt. Tester en français et anglais.
+- Demandeur avec manager actif → soumission → notification du seul manager. Tester le refus motivé, le hors périmètre, le double clic et l’auto-approbation.
+- Après accord, sélectionner deux ou trois agences. Contrôler le résumé sans motif RH, passeport ni bénéficiaire. Vérifier le refus des liens falsifiés et l’absence des autres devis dans les réponses réseau.
+- Une offre finale en FCFA par agence. La direction peut choisir dès deux offres même si une troisième est attendue. Tester le blocage à une offre, sans commentaire et avec une offre d’une autre consultation. Le choix clôt les soumissions. Seule l’agence retenue reçoit l’achat et le bénéficiaire. Elle confirme la date d’émission et ses commentaires. Aucun billet ou passeport n’est stocké.
+- Vérifier les traces dans le dossier et audit_log. Contrôler le passage de réserve à actif et les plafonds 3 + 2. Les comptes sans profil salarié ne sont pas proposés pour la gestion.
+- Manager → heures sur un ou plusieurs subordonnés directs ou journaliers (effectif, date, jours) → décision de gestionnaire_rh ou drh. Vérifier le rejet d’un salarié d’une autre équipe côté RPC. Ce circuit RH est provisoire.
+- Tester les accès concurrents et la charge avant ouverture aux 700 utilisateurs. Pas de reprise des lignes du classeur ni de stockage du passeport. Pour la production, valider le traitement des données par le prestataire de messagerie et le mode de connexion par lien.

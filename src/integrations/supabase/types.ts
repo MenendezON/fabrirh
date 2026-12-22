@@ -2051,6 +2051,8 @@ export type Database = {
       };
     };
     Functions: {
+      fr_requests: { Args: { op: string; body: Json }; Returns: Json };
+      fr_partner: { Args: { op: string; body: Json }; Returns: Json };
       departures: { Args: never; Returns: Json };
       departure_action: { Args: { op: string; p: Json }; Returns: string };
       hcm_import: { Args: { batch: Json }; Returns: number };

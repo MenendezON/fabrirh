@@ -17,9 +17,10 @@ function mount(items: unknown[] = []) {
       me: "a",
       name: "Ali",
       create: true,
+      departments: [{ id: "prod", name: "Production", parent: "Usine" }],
       people: [
-        { id: "b", name: "Binta", director: false },
-        { id: "c", name: "Cheikh", director: true },
+        { id: "b", name: "Binta", unit: "Production" },
+        { id: "c", name: "Cheikh", unit: "Usine" },
       ],
       items,
     },
@@ -35,14 +36,17 @@ it("soumet les responsables choisis sans usurper la date ni le demandeur", async
   fireEvent.click(await screen.findByText("+ Nouvelle demande"));
   for (const [label, value] of [
     ["Poste du journalier", "Agent"],
-    ["Département", "Production"],
+
     ["Nombre de journaliers", "2"],
     ["Date de début", "2027-01-01"],
     ["Date de fin", "2027-01-02"],
   ]) {
     fireEvent.change(screen.getByLabelText(label!), { target: { value } });
   }
-  const [, hod, coo] = screen.getAllByRole("combobox");
+  const [dept, , hod, coo] = screen.getAllByRole("combobox");
+  expect(screen.getAllByText("Binta · Production")).toHaveLength(2);
+  expect(screen.getAllByText("Cheikh · Usine")).toHaveLength(2);
+  fireEvent.change(dept!, { target: { value: "prod" } });
   fireEvent.change(hod!, { target: { value: "b" } });
   fireEvent.change(coo!, { target: { value: "c" } });
   fireEvent.click(screen.getByText("Soumettre au HOD"));
@@ -54,7 +58,7 @@ it("soumet les responsables choisis sans usurper la date ni le demandeur", async
         quantity: "2",
         starts: "2027-01-01",
         ends: "2027-01-02",
-        department: "Production",
+        department_id: "prod",
         shift: "morning",
         hod: "b",
         coo: "c",

@@ -24,8 +24,8 @@
 
 ## Demandes de journaliers
 
-Après le script 20, appliquer le script 21 puis le 22 dans deux transactions distinctes. Attribuer Superviseur via Utilisateurs. Ce rôle seul ne donne aucun accès aux dossiers RH. Les anciennes demandes restent dans leur circuit RH. Le script 22 bloque les nouvelles insertions de journaliers dans ce circuit.
+Après le script 20, appliquer le script 21 puis le 22 dans deux transactions distinctes. Appliquer ensuite le script 23. Attribuer Superviseur via Utilisateurs. Ce rôle seul ne donne aucun accès aux dossiers RH. Les anciennes demandes restent dans leur circuit RH. Le script 22 bloque les nouvelles insertions de journaliers dans ce circuit.
 
-- Vérifier avec trois comptes actifs distincts. Le superviseur ou le manager choisit un HOD parmi les managers et la direction et un COO parmi la direction. Le système contrôle les rôles et les identités, sans vérifier la responsabilité effective du département saisi.
+- Vérifier avec trois comptes actifs distincts. Vérifier que les deux listes proposent les mêmes chefs de département et de direction. Un compte Manager ou Direction doit être lié à un salarié actif affecté directement à la direction ou au département et encadrer au moins un salarié actif de cette branche. Les deux choix sont indépendants du département demandé. Les demandes antérieures au script 23 conservent leur circuit jusqu’à une nouvelle soumission.
 - Refuser au HOD, corriger et soumettre. Valider au HOD puis refuser au COO. Vérifier que la correction suivante retourne au HOD. Contrôler les versions et les motifs dans Historique.
 - Vérifier qu’un tiers ne peut ni lire ni valider, qu’un double clic ne valide pas deux étapes et que le demandeur ne peut pas s’approuver. Les dossiers sont visibles par le demandeur et les deux responsables actuellement désignés. Le suivi se fait dans l’application.

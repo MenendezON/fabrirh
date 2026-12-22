@@ -804,6 +804,8 @@ export const en: Record<MessageKey, string> = {
   "usr.descEdit": "A user can hold several roles: their rights add up.",
   "usr.legendRoles": "Roles",
   "usr.legendSites": "Sites (for roles scoped to “sites”)",
+  "usr.unitHelp":
+    "Optional. Units and their children apply only to unit-scoped permissions. This selection does not restrict global access or designate a manager.",
   "usr.legendUnits": "Units (for roles scoped to “units”)",
   "usr.accessGiven": "{n} access(es) granted.",
   "usr.toCheck": "{n} record(s) to check.",

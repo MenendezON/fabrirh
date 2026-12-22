@@ -186,12 +186,16 @@ Ouvrir **Fiche salarié → Contrats et sortie** pour créer le dossier, puis **
 
 ## 15. Demandes de journaliers
 
-Dans **Demandes et approbations → Demandes de journaliers**, un superviseur ou un manager choisit **Nouvelle demande**. Le compte connecté et la date sont enregistrés automatiquement. Indiquez le poste, le département, la quantité, les dates de début et de fin et le shift du matin ou du soir.
+Dans **Demandes et approbations → Demandes de journaliers**, un superviseur ou un manager choisit **Nouvelle demande**. Le compte connecté et la date sont enregistrés automatiquement. Sélectionnez le département parmi les départements actifs. Indiquez le poste, la quantité, les dates de début et de fin et le shift du matin ou du soir.
 
-Choisissez deux autres personnes distinctes. Le chef du département (HOD) doit avoir le rôle Manager ou Direction. Le chef des opérations (COO) doit avoir le rôle Direction. Vérifiez les noms avant de soumettre.
+Choisissez deux autres personnes distinctes. Les listes HOD et COO présentent les mêmes responsables avec leur unité. Pour y figurer, il faut un compte Manager ou Direction lié à un salarié en poste, une affectation directe à un département ou une direction et au moins un collaborateur direct en poste dans cette unité ou ses sous-unités. Le demandeur est exclu. Vérifiez les noms avant de soumettre.
 
 Les responsables utilisent **À traiter**. Le HOD valide en premier et le COO en dernier. Pour retourner le dossier, indiquez un motif. Le demandeur retrouve la demande dans **Mes demandes**, la corrige et la renvoie au HOD, même après un retour du COO. Ouvrez **Historique** pour comparer les soumissions et lire les commentaires.
 
 ## 16. Consultation bancaire
 
 Dans **Personnel → fiche salarié → Rémunération → Coordonnées bancaires sécurisées**, seuls les quatre derniers caractères du numéro sont visibles par défaut. Pour afficher le numéro complet, ouvrir une session avec double authentification puis choisir **Afficher sous MFA**. Cette action est journalisée. Elle nécessite le rôle DRH et les droits globaux de consultation et modification du personnel ainsi que de consultation des rémunérations. Le chiffrement nécessite la clé hcm_bank_key dans Vault.
+
+## 17. Unités du compte utilisateur
+
+La sélection est facultative. Elle indique le périmètre des permissions configurées avec la portée « unité ». Par exemple, sélectionner Production couvre aussi les services rattachés à Production pour ces permissions. Les droits globaux restent globaux. Le rôle Manager standard suit les liens hiérarchiques. L’affectation professionnelle se règle dans la fiche salarié, onglet Poste.

@@ -128,7 +128,7 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 | `docs/api.md` | API, clés et intégrations |
 | `docs/hebergement.md` | Installation, configuration Auth, déploiement et e-mails |
 | `docs/qualite-web.md` | Accessibilité, confidentialité, sécurité et performance |
-| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 22 et procédure |
+| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 23 et procédure |
 | `supabase/tests/local/README.md` | Tests SQL locaux isolés |
 | `src/routes/README.md` | Conventions de routage |
 | `AGENTS.md` | Règles de collaboration et de développement |

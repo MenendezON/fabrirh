@@ -18,6 +18,10 @@ export const fr = {
   "nav.main": "Navigation principale",
   "records.family": "Autres contacts et personnes à charge",
   "records.administration": "Protection sociale et expatriation",
+  "records.assignmentHelp":
+    "Le centre de coûts indique quel budget supporte les dépenses du poste. Une simulation montre un changement de responsable sans modifier la fiche. La délégation affiche un remplacement temporaire sans transférer les droits de signature.",
+  "records.bankHelp":
+    "Le numéro est masqué. Pour le consulter, la DRH habilitée doit se connecter avec un second facteur puis choisir « Afficher sous MFA ». Chaque consultation est enregistrée.",
   "records.bank": "Coordonnées bancaires sécurisées",
   "records.organisation": "Entreprises, centres de coûts et effectifs",
   "records.assignment": "Centre de coûts, simulation et délégation",
@@ -62,6 +66,7 @@ export const fr = {
   "role.gestionnaire_rh": "Gestionnaire RH",
   "role.paie": "Paie",
   "role.manager": "Manager",
+  "role.superviseur": "Superviseur",
   "role.direction": "Direction",
   "role.auditeur": "Auditeur",
   "role.employe": "Employé",

@@ -16,6 +16,10 @@ export const en: Record<MessageKey, string> = {
   "nav.main": "Main navigation",
   "records.family": "Other contacts and dependants",
   "records.administration": "Social security and expatriation",
+  "records.assignmentHelp":
+    "The cost centre identifies the budget charged for the position. Simulation previews a manager change. Delegation shows temporary cover without transferring signing rights.",
+  "records.bankHelp":
+    "The account number is masked. Authorised HR directors must sign in with a second factor before revealing it. Each view is recorded.",
   "records.bank": "Secure bank details",
   "records.organisation": "Companies, cost centres and staffing",
   "records.assignment": "Cost centre, simulation and delegation",
@@ -60,6 +64,7 @@ export const en: Record<MessageKey, string> = {
   "role.gestionnaire_rh": "HR officer",
   "role.paie": "Payroll",
   "role.manager": "Manager",
+  "role.superviseur": "Supervisor",
   "role.direction": "Management",
   "role.auditeur": "Auditor",
   "role.employe": "Employee",

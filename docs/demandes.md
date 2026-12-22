@@ -15,9 +15,17 @@
 - Après accord, sélectionner deux ou trois agences. Contrôler le résumé sans motif RH, passeport ni bénéficiaire. Vérifier le refus des liens falsifiés et l’absence des autres devis dans les réponses réseau.
 - Une offre finale en FCFA par agence. La direction peut choisir dès deux offres même si une troisième est attendue. Tester le blocage à une offre, sans commentaire et avec une offre d’une autre consultation. Le choix clôt les soumissions. Seule l’agence retenue reçoit l’achat et le bénéficiaire. Elle confirme la date d’émission et ses commentaires. Aucun billet ou passeport n’est stocké.
 - Vérifier les traces dans le dossier et audit_log. Contrôler le passage de réserve à actif et les plafonds 3 + 2. Les comptes sans profil salarié ne sont pas proposés pour la gestion.
-- Manager → heures sur un ou plusieurs subordonnés directs ou journaliers (effectif, date, jours) → décision de gestionnaire_rh ou drh. Vérifier le rejet d’un salarié d’une autre équipe côté RPC. Ce circuit RH est provisoire.
+- Manager → heures sur un ou plusieurs subordonnés directs → décision de gestionnaire_rh ou drh. Vérifier le rejet d’un salarié d’une autre équipe côté RPC. Ce circuit RH est provisoire.
 - Tester les accès concurrents et la charge avant ouverture aux 700 utilisateurs. Pas de reprise des lignes du classeur ni de stockage du passeport. Pour la production, valider le traitement des données par le prestataire de messagerie et le mode de connexion par lien.
 
 ## Navigation
 
 **Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations.
+
+## Demandes de journaliers
+
+Après le script 20, appliquer le script 21 puis le 22 dans deux transactions distinctes. Attribuer Superviseur via Utilisateurs. Ce rôle seul ne donne aucun accès aux dossiers RH. Les anciennes demandes restent dans leur circuit RH. Le script 22 bloque les nouvelles insertions de journaliers dans ce circuit.
+
+- Vérifier avec trois comptes actifs distincts. Le superviseur ou le manager choisit un HOD parmi les managers et la direction et un COO parmi la direction. Le système contrôle les rôles et les identités, sans vérifier la responsabilité effective du département saisi.
+- Refuser au HOD, corriger et soumettre. Valider au HOD puis refuser au COO. Vérifier que la correction suivante retourne au HOD. Contrôler les versions et les motifs dans Historique.
+- Vérifier qu’un tiers ne peut ni lire ni valider, qu’un double clic ne valide pas deux étapes et que le demandeur ne peut pas s’approuver. Les dossiers sont visibles par le demandeur et les deux responsables actuellement désignés. Le suivi se fait dans l’application.

@@ -2051,6 +2051,7 @@ export type Database = {
       };
     };
     Functions: {
+      daily_requests: { Args: { op: string; body?: Json }; Returns: Json };
       fiche_records: { Args: { area: string; employee_key?: string | null }; Returns: Json };
       fr_requests: { Args: { op: string; body: Json }; Returns: Json };
       fr_partner: { Args: { op: string; body: Json }; Returns: Json };
@@ -2186,6 +2187,7 @@ export type Database = {
         | "drh"
         | "paie"
         | "manager"
+        | "superviseur"
         | "auditeur"
         | "employe";
       contract_type: "cdi" | "cdd" | "stage" | "consultant";
@@ -2320,6 +2322,7 @@ export const Constants = {
         "drh",
         "paie",
         "manager",
+        "superviseur",
         "auditeur",
         "employe",
       ],

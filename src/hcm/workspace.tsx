@@ -67,6 +67,11 @@ export function Records({ area, employee = "" }: Props) {
       >
         {t(`records.${area}` as const)}
       </Button>
+      {open && (area === "assignment" || area === "bank") && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t(area === "assignment" ? "records.assignmentHelp" : "records.bankHelp")}
+        </p>
+      )}
       {open && (
         <Panel key={area + employee + focus} area={area} employee={employee} focus={focus} />
       )}

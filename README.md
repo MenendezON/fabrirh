@@ -10,7 +10,7 @@ Application interne de gestion des ressources humaines : un dossier salarié uni
 | Organisation | Organigramme hiérarchique, sites, postes, catégories et référentiels |
 | Contrats et sorties | CDI, CDD, stage, consultant, renouvellement, conversion, période d'essai, échéances, retraites, sorties et génération de contrats Word |
 | Rémunération et documents | Historique des rémunérations, documents privés et versionnés, liens signés, appréciations confidentielles |
-| Demandes | Voyages, consultation des agences, demandes d’heures supplémentaires et de journaliers. Voir [la recette Demandes](docs/demandes.md). |
+| Demandes | Voyages, consultation des agences, demandes d’heures supplémentaires et de journaliers (Superviseur ou Manager → HOD → COO). Voir [la recette Demandes](docs/demandes.md). |
 | Libre-service | Mon profil, demandes de modification de coordonnées et d'attestations de travail ou de congé |
 | Comptes et accès | Invitations individuelles ou groupées, demandes d'accès RH vers IT, rattachement compte–dossier, rôles, périmètres et MFA |
 | Pilotage | Tableaux de bord RH, exports CSV/Excel, alertes, journal d'audit et accès aux documents |
@@ -128,7 +128,7 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 | `docs/api.md` | API, clés et intégrations |
 | `docs/hebergement.md` | Installation, configuration Auth, déploiement et e-mails |
 | `docs/qualite-web.md` | Accessibilité, confidentialité, sécurité et performance |
-| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 20 et procédure |
+| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 22 et procédure |
 | `supabase/tests/local/README.md` | Tests SQL locaux isolés |
 | `src/routes/README.md` | Conventions de routage |
 | `AGENTS.md` | Règles de collaboration et de développement |

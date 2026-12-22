@@ -1,3 +1,4 @@
+import { DailyRequests } from "@/components/daily-requests";
 import { Departures } from "@/hcm/departures";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
@@ -93,6 +94,7 @@ function Requests() {
           </Button>
         )}
       </nav>
+      <DailyRequests />
       <Departures />
       <RequestBoard />
     </main>
@@ -183,7 +185,7 @@ function RequestBoard() {
     return <p>{query.isError ? l("Chargement impossible", "Could not load requests") : "…"}</p>;
   const labels: Record<string, string> = {
     travel: l("Voyage", "Travel"),
-    daily: l("Journaliers", "Daily workers"),
+    daily: l("Journaliers · ancien circuit RH", "Daily workers · legacy HR process"),
     extra: l("Heures supplémentaires", "Overtime"),
     manager: l("Validation manager", "Manager review"),
     hr: l("Validation RH", "HR review"),
@@ -276,10 +278,10 @@ function RequestBoard() {
       )}
       <details className={panel}>
         <summary className="cursor-pointer font-semibold">
-          ＋ {l("Nouvelle demande", "New request")}
+          ＋ {l("Voyages et heures supplémentaires", "Travel and overtime")}
         </summary>
         <div className="flex flex-wrap gap-2">
-          {(b.manager ? ["travel", "extra", "daily"] : ["travel"]).map((k) => (
+          {(b.manager ? ["travel", "extra"] : ["travel"]).map((k) => (
             <Button key={k} variant={kind === k ? "default" : "outline"} onClick={() => choose(k)}>
               {labels[k]}
             </Button>
@@ -315,12 +317,6 @@ function RequestBoard() {
           {kind === "travel"
             ? input("end", l("Retour (facultatif)", "Return (optional)"), "date", false)
             : input("reason", l("Travaux et motif", "Work and reason"))}
-          {kind === "daily" && (
-            <>
-              {input("quantity", l("Effectif", "Headcount"), "number")}
-              {input("days", l("Durée en jours", "Duration in days"), "number")}
-            </>
-          )}
           {kind === "extra" && (
             <>
               <label>

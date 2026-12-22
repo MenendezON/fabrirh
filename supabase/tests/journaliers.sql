@@ -1,0 +1,53 @@
+-- Exclusivement sur la base jetable du banc hcm.mjs.
+begin;
+insert into auth.users(id,email) select ('10000000-0000-4000-8000-00000000000'||n)::uuid,'test'||n||'@example.test' from generate_series(1,5) n;
+create function pg_temp.login(n int) returns void language sql as $$
+ select set_config('request.jwt.claims',jsonb_build_object('sub','10000000-0000-4000-8000-00000000000'||n,'role','authenticated','aal','aal2')::text,true)
+$$;
+insert into user_roles(user_id,role) values
+ ('10000000-0000-4000-8000-000000000002','superviseur'),
+ ('10000000-0000-4000-8000-000000000004','manager'),
+ ('10000000-0000-4000-8000-000000000005','direction');
+set local role authenticated;
+do $$
+declare b jsonb:='{"job":"Agent","quantity":2,"department":"Logistique","starts":"2027-01-01","ends":"2027-01-02","shift":"morning","hod":"10000000-0000-4000-8000-000000000004","coo":"10000000-0000-4000-8000-000000000005"}';
+ d jsonb;
+begin
+ perform pg_temp.login(3);
+ begin perform daily_requests('submit',b); raise exception 'employee'; exception when insufficient_privilege then null; end;
+ perform pg_temp.login(2);
+ begin perform daily_requests('submit',b||'{"quantity":0}'); raise exception 'quantity'; exception when check_violation then null; end;
+ b:=b||jsonb_build_object('id',daily_requests('submit',b));
+ perform pg_temp.login(3);
+ assert daily_requests('list')->'items'='[]';
+ perform pg_temp.login(5);
+ begin perform daily_requests('approve',b||'{"rev":1}'); raise exception 'early'; exception when insufficient_privilege then null; end;
+ perform pg_temp.login(4);
+ assert daily_requests('list')->>'create'='true';
+ begin
+  perform fr_requests('create',jsonb_build_object('kind','daily','details',jsonb_build_object('reason','test','start',current_date,'days',1,'quantity',2)));
+  raise exception 'Ancien circuit actif';
+ exception when raise_exception then
+  if sqlerrm<>'Utiliser le circuit HOD / COO' then raise; end if;
+ end;
+ perform daily_requests('return',b||'{"rev":1,"note":"effectif"}');
+ perform pg_temp.login(2);
+ perform daily_requests('submit',b||'{"rev":2,"quantity":3}');
+ perform pg_temp.login(4);
+ begin perform daily_requests('approve',b||'{"rev":1}'); raise exception 'stale'; exception when insufficient_privilege then null; end;
+ perform daily_requests('approve',b||'{"rev":3}');
+ perform pg_temp.login(5);
+ perform daily_requests('return',b||'{"rev":4,"note":"shift"}');
+ perform pg_temp.login(2);
+ perform daily_requests('submit',b||'{"rev":5,"shift":"evening"}');
+ assert daily_requests('list')#>>'{items,0,stage}'='hod';
+ perform pg_temp.login(4);
+ perform daily_requests('approve',b||'{"rev":6}');
+ perform pg_temp.login(5);
+ perform daily_requests('approve',b||'{"rev":7}');
+ d:=daily_requests('list')#>'{items,0}';
+ assert d->>'stage'='approved' and jsonb_array_length(d->'events')=8;
+ assert d#>>'{events,0,note}' is not null and d#>>'{events,1,note}'='effectif' and d#>>'{events,4,note}'='shift';
+ assert d#>>'{events,2,snapshot,quantity}'='3';
+end $$;
+rollback;

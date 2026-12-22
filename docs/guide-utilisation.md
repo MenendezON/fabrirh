@@ -180,6 +180,14 @@ Ouvrir **Accueil → Gestion des départs**. Le module concerne les nouvelles pr
 6. Après sortie, la DRH ouvre **Imprimer / PDF**, contrôle le projet de certificat, l’enregistre via le navigateur et le fait signer. Le motif, les notes et les montants sont exclus du certificat.
 7. Lorsque les cinq contrôles sont validés, archiver le dossier. L’historique est figé dans le module. La date de révision est calculée à partir de l’archivage. RH doit valider les règles de conservation et organiser la revue à échéance. Aucune purge automatique ni certification de conformité juridique n’est fournie.
 
-## Contrôles avant import
+## 15. Demandes de journaliers
 
-Un matricule numérique de un à quatre chiffres est complété à gauche par des zéros. Ainsi 7 et 0007 désignent le même dossier. Vérifiez les conflits signalés entre les lignes avant de relancer l’import. Un nom manquant ou une identité contradictoire bloque l’écriture. La simulation utilise la durée maximale de contrat configurée dans les paramètres.
+Dans **Demandes et approbations → Demandes de journaliers**, un superviseur ou un manager choisit **Nouvelle demande**. Le compte connecté et la date sont enregistrés automatiquement. Indiquez le poste, le département, la quantité, les dates de début et de fin et le shift du matin ou du soir.
+
+Choisissez deux autres personnes distinctes. Le chef du département (HOD) doit avoir le rôle Manager ou Direction. Le chef des opérations (COO) doit avoir le rôle Direction. Vérifiez les noms avant de soumettre.
+
+Les responsables utilisent **À traiter**. Le HOD valide en premier et le COO en dernier. Pour retourner le dossier, indiquez un motif. Le demandeur retrouve la demande dans **Mes demandes**, la corrige et la renvoie au HOD, même après un retour du COO. Ouvrez **Historique** pour comparer les soumissions et lire les commentaires.
+
+## 16. Consultation bancaire
+
+Dans **Personnel → fiche salarié → Rémunération → Coordonnées bancaires sécurisées**, seuls les quatre derniers caractères du numéro sont visibles par défaut. Pour afficher le numéro complet, ouvrir une session avec double authentification puis choisir **Afficher sous MFA**. Cette action est journalisée. Elle nécessite le rôle DRH et les droits globaux de consultation et modification du personnel ainsi que de consultation des rémunérations. Le chiffrement nécessite la clé hcm_bank_key dans Vault.

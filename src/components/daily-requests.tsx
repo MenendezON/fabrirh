@@ -1,0 +1,375 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+
+type Details = {
+  job: string;
+  department: string;
+  quantity: number;
+  starts: string;
+  ends: string;
+  shift: string;
+  hod: string;
+  coo: string;
+  names: string[];
+};
+type Item = Details & {
+  id: string;
+  rev: number;
+  created: string;
+  requester: string;
+  stage: "returned" | "hod" | "coo" | "approved";
+  events: {
+    rev: number;
+    name: string;
+    action: "submit" | "return" | "approve";
+    note: string;
+    happened: string;
+    snapshot: Details;
+  }[];
+};
+type Board = {
+  me: string;
+  name: string;
+  create: boolean;
+  people: { id: string; name: string; director: boolean }[];
+  items: Item[];
+};
+const field = "mt-1 block w-full min-w-0 rounded-md border bg-background px-3 py-2";
+
+export function DailyRequests() {
+  const { session } = useAuth();
+  const { lang } = useI18n();
+  const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
+  const [mode, setMode] = useState<"all" | "todo" | "mine">("all");
+  const [adding, add] = useState(false);
+  const q = useQuery({
+    queryKey: ["daily", session?.user.id],
+    enabled: !!session,
+    refetchInterval: 60000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("daily_requests", { op: "list" });
+      if (error) throw error;
+      return data as unknown as Board;
+    },
+  });
+  const save = useMutation({
+    mutationFn: async ({ op, body }: { op: string; body: Record<string, string | number> }) => {
+      const { error } = await supabase.rpc("daily_requests", { op, body });
+      if (error) throw error;
+    },
+    onSuccess: async (_, v) => {
+      if (!v.body["id"]) add(false);
+      await q.refetch();
+    },
+    onError: () => q.refetch(),
+  });
+  const b = q.data;
+  if (q.isError)
+    return (
+      <p role="alert">
+        {l("Demandes de journaliers indisponibles.", "Daily worker requests unavailable.")}{" "}
+        <button onClick={() => q.refetch()}>{l("Réessayer", "Retry")}</button>
+      </p>
+    );
+  if (!b || (!b.create && !b.items.length)) return null;
+  const todo = (d: Item) =>
+    d.stage === "returned"
+      ? d.requester === b.me
+      : d.stage === "approved"
+        ? false
+        : d[d.stage] === b.me;
+  const list = b.items
+    .filter((d) => mode === "all" || (mode === "mine" ? d.requester === b.me : todo(d)))
+    .sort((x, y) => Number(todo(y)) - Number(todo(x)));
+  const steps = [
+    l("Demandeur", "Requester"),
+    l("Chef du département (HOD)", "Department head (HOD)"),
+    l("Chef des opérations (COO)", "Operations chief (COO)"),
+    l("Approuvée", "Approved"),
+  ];
+  const shifts = [l("Matin", "Morning"), l("Soir", "Evening")];
+  const actions = {
+    submit: l("Soumission", "Submitted"),
+    approve: l("Validation", "Approved"),
+    return: l("Retour pour correction", "Returned for changes"),
+  };
+  function summary(d: Details) {
+    return (
+      <p className="text-muted-foreground">
+        {d.department} · {d.quantity} × {d.job} · {formatDate(d.starts)} – {formatDate(d.ends)} ·{" "}
+        {shifts[Number(d.shift === "evening")]}
+      </p>
+    );
+  }
+  function form(d?: Item) {
+    function decide(button: HTMLButtonElement, op: "return" | "approve") {
+      if (!d) return;
+      const note = button.form!.querySelector("textarea")!;
+      if (op === "return" && !note.value.trim()) {
+        note.setCustomValidity(l("Indiquez le motif du retour.", "Explain the return."));
+        note.reportValidity();
+        return;
+      }
+      save.mutate({ op, body: { id: d.id, rev: d.rev, note: note.value.trim() } });
+    }
+    const edit = !d || d.stage === "returned";
+    return (
+      <form
+        key={d?.rev || "new"}
+        className="space-y-3 rounded-lg bg-muted/40 p-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          if (!edit) return;
+          const body: Record<string, string | number> = {};
+          data.forEach((v, k) => (body[k] = String(v).trim()));
+          if (d) {
+            body["id"] = d.id;
+            body["rev"] = d.rev;
+          }
+          save.mutate({ op: "submit", body });
+        }}
+      >
+        {edit && (
+          <>
+            <p>
+              {steps[0]} · {b!.name} · {formatDate(d?.created || new Date())}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {(["job", "department", "quantity", "starts", "ends"] as const).map((key, i) => (
+                <label key={key}>
+                  {
+                    [
+                      l("Poste du journalier", "Job"),
+                      l("Département", "Department"),
+                      l("Nombre de journaliers", "Workers"),
+                      l("Date de début", "Start date"),
+                      l("Date de fin", "End date"),
+                    ][i]
+                  }
+                  <input
+                    className={field}
+                    required
+                    name={key}
+                    defaultValue={d?.[key]}
+                    type={i < 2 ? "text" : i === 2 ? "number" : "date"}
+                    min={i === 2 ? 1 : key === "ends" ? d?.starts : undefined}
+                    maxLength={160}
+                    onChange={(e) => {
+                      const f = e.currentTarget.form!;
+                      if (key === "starts")
+                        (f.elements.namedItem("ends") as HTMLInputElement).min = e.target.value;
+                    }}
+                  />
+                </label>
+              ))}
+              <label>
+                Shift
+                <select className={field} name="shift" defaultValue={d?.shift}>
+                  <option value="morning">{shifts[0]}</option>
+                  <option value="evening">{shifts[1]}</option>
+                </select>
+              </label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(["hod", "coo"] as const).map((key, i) => (
+                <label key={key}>
+                  {steps[i + 1]}
+                  <select
+                    className={field}
+                    required
+                    name={key}
+                    defaultValue={d?.[key] || ""}
+                    onChange={(e) => {
+                      const f = e.currentTarget.form!;
+                      const coo = f.elements.namedItem("coo") as HTMLSelectElement;
+                      coo.setCustomValidity(
+                        coo.value &&
+                          coo.value === (f.elements.namedItem("hod") as HTMLSelectElement).value
+                          ? l(
+                              "Choisissez deux responsables distincts.",
+                              "Choose two different approvers.",
+                            )
+                          : "",
+                      );
+                    }}
+                  >
+                    <option value="">{l("Choisir un responsable", "Select approver")}</option>
+                    {b!.people
+                      .filter((p) => !i || p.director)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name || p.id}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+        <label className="block">
+          {edit
+            ? l("Commentaire", "Comment")
+            : l("Commentaire obligatoire en cas de retour", "Comment required for returns")}
+          <textarea
+            className={field}
+            name="note"
+            maxLength={2000}
+            onChange={(e) => e.target.setCustomValidity("")}
+          />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {edit ? (
+            <Button disabled={save.isPending}>
+              {d ? l("Renvoyer au HOD", "Resubmit to HOD") : l("Soumettre au HOD", "Submit to HOD")}
+            </Button>
+          ) : (
+            <>
+              <Button
+                disabled={save.isPending}
+                type="button"
+                onClick={(e) => decide(e.currentTarget, "approve")}
+              >
+                {d.stage === "hod"
+                  ? l("Valider et transmettre au COO", "Approve and forward to COO")
+                  : l("Approuver", "Approve")}
+              </Button>
+              <Button
+                disabled={save.isPending}
+                type="button"
+                onClick={(e) => decide(e.currentTarget, "return")}
+                variant="outline"
+              >
+                {l("Retourner au demandeur", "Return to requester")}
+              </Button>
+            </>
+          )}
+        </div>
+      </form>
+    );
+  }
+  return (
+    <section className="space-y-4 rounded-xl border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">
+          {l("Demandes de journaliers", "Daily worker requests")}
+        </h2>
+        {b.create && (
+          <Button onClick={() => add(!adding)}>
+            {adding ? l("Annuler", "Cancel") : l("+ Nouvelle demande", "+ New request")}
+          </Button>
+        )}
+      </div>
+      {save.isError && (
+        <p role="alert" className="text-destructive">
+          {l(
+            "Action refusée. Vérifiez les dates, les responsables et l’étape en cours.",
+            "Action failed. Check dates, approvers and current stage.",
+          )}
+        </p>
+      )}
+      {adding && form()}
+      <div className="flex flex-wrap gap-2">
+        {(["all", "todo", "mine"] as const).map((k, i) => (
+          <Button
+            key={k}
+            size="sm"
+            variant={mode === k ? "secondary" : "ghost"}
+            aria-pressed={mode === k}
+            onClick={() => setMode(k)}
+          >
+            {
+              [
+                l("Toutes", "All"),
+                l("À traiter", "Pending") + " (" + b.items.filter(todo).length + ")",
+                l("Mes demandes", "My requests"),
+              ][i]
+            }
+          </Button>
+        ))}
+      </div>
+      {!list.length && <p>{l("Aucune demande dans cette vue.", "No requests in this view.")}</p>}
+      {list.map((d) => {
+        const n = ["returned", "hod", "coo", "approved"].indexOf(d.stage);
+        return (
+          <article key={d.id} className="space-y-3 border-t pt-4">
+            <div className="flex flex-wrap justify-between gap-2">
+              <strong>
+                {formatDate(d.created)} · {d.names[0]}
+              </strong>
+              <span className="font-medium">
+                {
+                  [
+                    l("À corriger", "Changes needed"),
+                    l("En attente du HOD", "Awaiting HOD"),
+                    l("En attente du COO", "Awaiting COO"),
+                    steps[3],
+                  ][n]
+                }
+              </span>
+            </div>
+            {summary(d)}
+            <ol className="grid gap-y-2 py-2 sm:grid-cols-4">
+              {steps.map((label, i) => (
+                <li
+                  key={i}
+                  aria-current={i === n ? "step" : undefined}
+                  className="relative flex items-center gap-2 sm:flex-col sm:text-center"
+                >
+                  {i > 0 && (
+                    <span className="absolute top-4 right-1/2 hidden w-full border-t-2 border-dashed sm:block" />
+                  )}
+                  <span
+                    className={
+                      "relative z-10 grid size-8 shrink-0 place-items-center rounded-full border " +
+                      (i === n
+                        ? "bg-primary text-primary-foreground"
+                        : i < n
+                          ? "bg-emerald-700 text-white"
+                          : "bg-muted")
+                    }
+                  >
+                    {i < n ? "✓" : i + 1}
+                  </span>
+                  <div>
+                    {label}
+                    <div className="font-medium">{d.names[i]}</div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {n === 0 && (
+              <p className="break-words border-l-2 border-primary pl-3">{d.events.at(-1)?.note}</p>
+            )}
+            <details>
+              <summary className="cursor-pointer">
+                {l("Historique", "History")} ({d.events.length})
+              </summary>
+              {d.events.map((e) => (
+                <div key={e.rev} className="mt-2 border-l pl-3">
+                  <strong>
+                    {formatDateTime(e.happened)} · {e.name} · {actions[e.action]}
+                  </strong>
+                  <p className="whitespace-pre-wrap break-words">{e.note}</p>
+                  {e.action === "submit" && (
+                    <>
+                      {summary(e.snapshot)}
+                      <p>{e.snapshot.names.join(" → ")}</p>
+                    </>
+                  )}
+                </div>
+              ))}
+            </details>
+            {todo(d) && (n !== 0 || b.create) && form(d)}
+          </article>
+        );
+      })}
+    </section>
+  );
+}

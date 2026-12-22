@@ -44,7 +44,14 @@ export function Hcm({ mine = false }: { mine?: boolean }) {
       <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t(mine ? "hcm.mine" : "hcm.open")}
       </Button>
-      {open && <Panel mine={mine} />}
+      {open && (area === "assignment" || area === "bank") && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t(area === "assignment" ? "records.assignmentHelp" : "records.bankHelp")}
+        </p>
+      )}
+      {open && (
+        <Panel key={area + employee + focus} area={area} employee={employee} focus={focus} />
+      )}
     </section>
   );
 }

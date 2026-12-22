@@ -23,8 +23,14 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `17-invitations-acces.sql` | ajoute au rôle serveur `service_role` le droit de lire `v_employee_current` pour préparer les invitations ; aucun élargissement des droits des utilisateurs | invitations / accès |
 | `18-hcm.sql` | Import transactionnel, versions privées, historique des responsables, moteur de rapports et validation de contrats. Voir [HCM](../hcm.md) pour Vault et les tâches privées. | HCM |
 | `19-departs.sql` | Départs, journal des quitus, protection du libre-service après retrait des rôles et tâche pg_cron toutes les cinq minutes | Module 05 |
+<<<<<<< HEAD
 | `25-securite-production.sql` | Vue des sorties sous RLS, masquage des motifs, permissions des fonctions et optimisation des politiques | Production |
 | `26-index-production.sql` | Index des 19 clés étrangères concernées de cette branche | Production |
+=======
+| `20-dossier-unique.sql` | Lecture par rubrique, contrôles des rattachements et des sorties concurrentes après les quatre scripts 18 et 19 | Dossier salarié |
+| `21-superviseur.sql` | Ajouter le rôle à l’énumération puis valider la transaction avant le script 22 | Comptes |
+| `22-journaliers.sql` | Rôle Superviseur, demandes, décisions et historique HOD et COO | Demandes |
+>>>>>>> 805d10a (Ajouter le rôle Superviseur et le circuit HOD puis COO des demandes de journaliers)
 
 ## Procédure — base neuve ou existante
 

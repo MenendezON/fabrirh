@@ -16,9 +16,10 @@ try {
     ),
     "docs/sql-manuel/18-hcm.sql",
     "docs/sql-manuel/19-departs.sql",
-    "docs/sql-manuel/25-securite-production.sql",
-    "docs/sql-manuel/26-index-production.sql",
-    "supabase/tests/hardening.sql",
+    "docs/sql-manuel/20-dossier-unique.sql",
+    "docs/sql-manuel/21-superviseur.sql",
+    "docs/sql-manuel/22-journaliers.sql",
+    "supabase/tests/journaliers.sql",
     "supabase/tests/departs.sql",
     "supabase/tests/hcm.sql",
   ])

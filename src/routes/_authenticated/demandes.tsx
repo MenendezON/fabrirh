@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Departures } from "@/hcm/departures";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { usePermissions } from "@/lib/permissions";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
 import { formatDate, formatDateTime, formatFCFA } from "@/lib/format";
@@ -69,6 +71,68 @@ type Board = {
 const field = "block w-full rounded-md border bg-background px-3 py-2 text-sm";
 const panel = "space-y-4 rounded-xl border bg-card p-5 shadow-sm";
 function Requests() {
+  const { canBeyondSelf } = usePermissions();
+  const { t } = useI18n();
+  return (
+    <main className="mx-auto max-w-5xl space-y-5 p-4 text-sm">
+      <h1 className="text-2xl font-bold">{t("nav.requests")}</h1>
+      <nav className="flex flex-wrap gap-3" aria-label={t("nav.requests")}>
+        {canBeyondSelf("employees", "edit") && (
+          <>
+            <Button asChild variant="outline">
+              <Link to="/demandes-coordonnees">{t("nav.contactRequests")}</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/demandes-attestations">{t("nav.docRequests")}</Link>
+            </Button>
+          </>
+        )}
+        {canBeyondSelf("users", "create") && (
+          <Button asChild variant="outline">
+            <Link to="/demandes-acces">{t("nav.accessRequests")}</Link>
+          </Button>
+        )}
+      </nav>
+      <Departures />
+      <RequestBoard />
+    </main>
+  );
+}
+function ContractInbox() {
+  const { t } = useI18n();
+  const { session } = useAuth();
+  const inbox = useQuery({
+    queryKey: ["hcm", "pending", session?.user.id],
+    refetchInterval: 60000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("fiche_records", { area: "pending" });
+      if (error) throw error;
+      return data as { employee: string; name: string; title: string; kind: string }[];
+    },
+  });
+  if (inbox.isError) return <p role="alert">{t("records.unavailable")}</p>;
+  if (!inbox.data?.length) return null;
+  return (
+    <details className={panel}>
+      <summary className="cursor-pointer font-semibold">
+        {t("records.pending")} ({inbox.data.length})
+      </summary>
+      {inbox.data.map((x, i) => (
+        <Link
+          key={i}
+          className="block underline"
+          to="/employes/$employeeId"
+          params={{ employeeId: x.employee }}
+          search={{ onglet: "contrats" }}
+          hash={x.kind}
+        >
+          {x.name} · {x.title}
+        </Link>
+      ))}
+    </details>
+  );
+}
+function RequestBoard() {
   const { lang } = useI18n();
   const { session } = useAuth();
   const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
@@ -199,10 +263,8 @@ function Requests() {
     </fieldset>
   );
   return (
-    <main className="mx-auto max-w-5xl space-y-5 p-4 text-sm">
-      <h1 className="text-2xl font-bold">
-        {l("Demandes et approbations", "Requests and approvals")}
-      </h1>
+    <div className="space-y-5">
+      {b.admin && <ContractInbox />}
       {notice && (
         <button
           role="status"
@@ -459,6 +521,6 @@ function Requests() {
           →
         </Button>
       </div>
-    </main>
+    </div>
   );
 }

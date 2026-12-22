@@ -19,6 +19,8 @@ Une période d'inactivité entraîne la déconnexion automatique (30 minutes par
 
 ## 2. Accueil et droits d'accès
 
+**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations.
+
 L'accueil présente les informations et raccourcis disponibles selon votre rôle. Les accès peuvent être limités à un site, une unité, une équipe ou à vos seules données. Un même compte peut cumuler plusieurs rôles ; le rôle affiché dans le menu du compte n'énumère pas toutes vos permissions.
 
 | Profil | Usage courant (matrice de droits par défaut) |
@@ -39,7 +41,7 @@ La matrice réelle dans **Permissions** prime sur ce tableau indicatif. Ne tente
 - **Identité** : état civil, genre, nationalité (Sénégal proposé par défaut), e-mail personnel et professionnel, téléphone, autres coordonnées. Vérifiez l'adresse professionnelle avant de demander un compte. Le genre « Homme » est proposé à la création : corrigez-le si nécessaire.
 - **Poste** : affectations, unité, poste et sites ; lors d'une nouvelle affectation, la précédente est fermée à la veille de la nouvelle date de début.
 - **Organigramme** : explorer les directions, départements, services et équipes. Les référentiels (postes, catégories, sites, motifs de sortie) sont gérés par les personnes autorisées.
-- **Archivage** : il remplace la suppression ; la fiche et les actions restent traçables. Les onglets sont visibles selon les droits : Identité, Poste, Contrats et sortie, Rémunération, Documents, Appréciations, Historique.
+- **Archivage** : il remplace la suppression ; la fiche et les actions restent traçables. Les onglets sont visibles selon les droits : Identité, Famille et contacts, Administration, Poste, Contrats et sortie, Rémunération, Documents, Performance, Historique.
 
 ## 4. Contrats, périodes d'essai et sorties
 
@@ -50,15 +52,15 @@ La matrice réelle dans **Permissions** prime sur ce tableau indicatif. Ne tente
 
 ### Période d'essai
 
-À la création d'un contrat, choisissez aucune, 1 mois ou 2 mois. L'essai est renouvelable une fois, pour la même durée, par **Renouveler l'essai** dans l'onglet Contrats. Le suivi des essais existe à l'adresse `/contrats/essai` (selon les droits, il n'est pas actuellement listé dans le menu latéral). Il présente la fin d'essai et le temps restant. Les alertes sont gérées par le paramètre `notice_days_probation` (15 jours par défaut).
+À la création d'un contrat, choisissez aucune, 1 mois ou 2 mois. L'essai est renouvelable une fois, pour la même durée, par **Renouveler l'essai** dans l'onglet Contrats. Le suivi des essais existe à l'adresse `/contrats/essai` (menu Périodes d’essai selon vos droits). Il présente la fin d'essai et le temps restant. Les alertes sont gérées par le paramètre `notice_days_probation` (15 jours par défaut).
 
 ### Sorties et réembauches
 
-Dans la fiche, choisissez **Enregistrer une sortie** et renseignez la date et le motif. Le contrat et l'affectation en cours sont clos à la date de sortie. Certains motifs sont confidentiels. Une réembauche est enregistrée en créant un nouveau contrat ; l'employé redevient actif selon les règles de la base et son ancienneté actuelle repart de la nouvelle entrée.
+Pour une démission, un licenciement ou une retraite, suivez la procédure de la section 14. Pour tout autre cas sans procédure en cours, choisissez **Autre motif de sortie** et renseignez la date et le motif. Le contrat et l'affectation en cours sont clos à la date de sortie. Certains motifs sont confidentiels. Une réembauche est enregistrée en créant un nouveau contrat ; l'employé redevient actif selon les règles de la base et son ancienneté actuelle repart de la nouvelle entrée.
 
 ### Contrat de travail Word
 
-Renseignez l'identité, le poste, le contrat, la période d'essai et la rémunération (base, sursalaire, transport, autres avantages, catégorie conventionnelle). Dans Contrats, utilisez le bouton **Contrat** pour afficher le modèle puis **Télécharger (.docx)**. Les champs manquants sont laissés en pointillés et signalés ; complétez-les et régénérez.
+Renseignez l'identité, le poste, le contrat, la période d'essai et la rémunération (base, sursalaire, transport, autres avantages, catégorie conventionnelle). Dans **Contrats et sortie**, utilisez le bouton **Contrat** pour afficher le modèle puis **Télécharger (.docx)**. Les champs manquants sont laissés en pointillés et signalés ; complétez-les et régénérez.
 
 Le modèle adapte le titre, la qualité, la durée et la rupture au type de contrat, ainsi que les accords au genre indiqué. Le salaire brut regroupe base et sursalaire ; vérifiez les montants et les formulations avant signature. Les adaptations contractuelles doivent être validées par les responsables compétents. Le modèle source se trouve dans `scripts/MODELE_CDD_HOMME_SEBIKHOTANE.docx` ; le script `scripts/build-contract-template.py` régénère le modèle balisé. Chaque génération est tracée.
 
@@ -104,7 +106,7 @@ Les notifications d'attestation utilisent le type de demande et la décision pou
 
 ### Administrateur IT — traiter une demande
 
-1. Ouvrez **Demandes d'accès** dans le menu. Les demandes visibles sont enrichies côté serveur avec le nom, le matricule et l'adresse d'invitation : vous n'avez pas besoin d'un accès global aux dossiers RH.
+1. Ouvrez **Demandes et approbations → Demandes d'accès**. Les demandes visibles sont enrichies côté serveur avec le nom, le matricule et l'adresse d'invitation : vous n'avez pas besoin d'un accès global aux dossiers RH.
 2. Vérifiez le destinataire ; l'adresse professionnelle valide est prioritaire, sinon l'adresse personnelle valide est utilisée. Une adresse absente/invalide ou une fiche introuvable est indiquée explicitement ; demandez une correction à la RH.
 3. Ajoutez une note (facultative), puis **Accepter et inviter** ou **Refuser**. La demande ne doit devenir acceptée qu'après la création ou le rattachement vérifié du compte. L'historique des demandes traitées reste visible.
 
@@ -157,18 +159,18 @@ Le menu **Documentation API** donne accès à Swagger ; les intégrations de lec
 - Pour une demande RH : vérifier le statut et l'historique avant de la soumettre à nouveau.
 - En cas de signalement, indiquer la page, la date, l'heure et le message d'erreur. Les tests de recette sont détaillés dans `docs/recette.md`.
 
-## 13. Espace HCM
+## 13. Dossier salarié et pilotage
 
-Dans **Accueil → Espace HCM**, la DRH choisit une fonction puis, si nécessaire, un salarié. Les modifications sont versionnées. Dans Organisation, créez le groupe, la société, le centre de coûts et la fiche de poste avant d’affecter les salariés. Dans Contrats, un deuxième responsable doit approuver le texte soumis.
+Ouvrez la fiche salarié. Utilisez **Famille et contacts** pour les urgences et les personnes à charge, **Administration** pour la pièce d’identité, la protection sociale et l’expatriation, **Rémunération** pour la banque et **Documents** pour les pièces partagées. Retrouvez les clauses et règles dans **Paramètres**, les comparaisons dans **Pilotage et rapports**. Les modifications sont versionnées. Dans **Organisation et organigramme**, créez le groupe, la société, le centre de coûts et la fiche de poste avant d’affecter les salariés. Dans **Contrats et sortie**, un deuxième responsable doit approuver le texte soumis.
 
-Dans **Mon profil → Mon dossier numérique et mes signatures**, relisez le texte approuvé avant de confirmer votre signature interne. Consultez les pièces partagées dans Documents selon vos habilitations.
+Dans **Mon profil → Documents → Documents partagés et signatures**, relisez le texte approuvé avant de confirmer votre signature interne. Consultez les pièces partagées dans Documents selon vos habilitations.
 
 Le [guide HCM](hcm.md) décrit les parcours, les simulations, les règles documentaires, le calcul des indicateurs et les limites actuelles.
 
 
 ## 14. Gestion des départs
 
-Ouvrir **Accueil → Gestion des départs**. Le module concerne les nouvelles procédures. Les sorties historiques restent visibles dans la fiche. Ne pas saisir une deuxième sortie manuelle pour un dossier planifié.
+Ouvrir **Fiche salarié → Contrats et sortie** pour créer le dossier, puis **Demandes et approbations** pour suivre les quitus et la **Gestion des départs**. Le module concerne les nouvelles procédures. Les sorties historiques restent visibles dans la fiche. Ne pas saisir une deuxième sortie manuelle pour un dossier planifié.
 
 1. La DRH choisit un salarié, le motif, les dates, l’employeur et les fonctions exercées avec leurs périodes. Vérifier la date d’embauche pour le certificat. Renseigner les références de notification et de préavis ainsi que la durée de conservation validée pour ce dossier. Pour la retraite, documenter aussi la vérification des droits, la référence de pension et la transmission. Les démarches auprès des organismes restent à effectuer hors FabriRH.
 2. Une autre personne habilitée DRH contrôle puis valide. Le salarié concerné ne peut pas intervenir sur son propre départ. Une annulation motivée reste possible tant que la sortie n’a pas été exécutée. Corriger une erreur en annulant puis en recréant la demande.

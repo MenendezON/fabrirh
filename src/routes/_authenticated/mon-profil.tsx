@@ -1,4 +1,4 @@
-import { Hcm } from "@/hcm/workspace";
+import { Records } from "@/hcm/workspace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
@@ -117,7 +117,6 @@ function MyProfilePage() {
         </div>
       </header>
 
-      <Hcm mine />
       <Tabs
         value={tab}
         onValueChange={(v) =>
@@ -154,6 +153,7 @@ function MyProfilePage() {
           )}
         </TabsContent>
         <TabsContent value="documents">
+          <Records area="mine" />
           {can("documents", "view") || can("confidential_documents", "view") ? (
             <DocumentsTab ctx={ctx} />
           ) : (

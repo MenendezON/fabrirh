@@ -1,3 +1,4 @@
+import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,6 +8,8 @@ import { usePermissions } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import {
   sections,
+  type Area,
+  scopedAreas,
   fields,
   personal,
   labels,
@@ -25,10 +28,24 @@ async function action<T>(cmd: string, arg: Json = {}) {
   if (error) throw error;
   return data as T;
 }
-export function Hcm({ mine = false }: { mine?: boolean }) {
+type Staff = { employee: string; position: string; matched: boolean };
+async function readSection<T>(area: string, employee = "") {
+  const { data, error } = await supabase.rpc("fiche_records", {
+    area,
+    employee_key: employee || null,
+  });
+  if (error) throw error;
+  return data as T;
+}
+type Location = Area | "mine" | "history";
+type Props = { area: Location; employee?: string };
+export function Records({ area, employee = "" }: Props) {
+  const hash = useLocation({ select: (location) => location.hash });
+  const focus = area === "contracts" && (hash === "contract" || hash === "amendment") ? hash : "";
+  const mine = area === "mine";
   const { t } = useI18n();
   const { canBeyondSelf } = usePermissions();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!focus);
   const role = useQuery({
     queryKey: ["hcm-role"],
     enabled: !mine && canBeyondSelf("employees", "edit"),
@@ -38,42 +55,45 @@ export function Hcm({ mine = false }: { mine?: boolean }) {
       return data;
     },
   });
-  if (!mine && !role.data?.includes("drh")) return null;
+  if (!mine && (!canBeyondSelf("employees", "edit") || !role.data?.includes("drh"))) return null;
+  if (area !== "mine" && (area === "history" || scopedAreas.has(area)) !== !!employee) return null;
   return (
-    <section className="mb-5 rounded-xl border bg-card p-4">
-      <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {t(mine ? "hcm.mine" : "hcm.open")}
+    <section className="my-5 rounded-lg border bg-card p-4">
+      <Button
+        variant="outline"
+        className="h-auto max-w-full whitespace-normal text-left"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {t(`records.${area}` as const)}
       </Button>
-      {open && <Panel mine={mine} />}
+      {open && (
+        <Panel key={area + employee + focus} area={area} employee={employee} focus={focus} />
+      )}
     </section>
   );
 }
-function Panel({ mine }: { mine: boolean }) {
-  const [employee, setEmployee] = useState("");
-  const [section, choose] = useState("Personnel");
-  const [kind, setKind] = useState("contact");
+function Panel({ area, employee, focus }: Required<Props> & { focus: string }) {
+  const mine = area === "mine";
+  const journal = area === "history";
+  const kinds: readonly string[] = mine || journal ? [] : sections[area];
+  const [kind, setKind] = useState<string>(focus || kinds[0] || "");
+  const organisation = area === "organisation" || area === "assignment";
   const [edit, setEdit] = useState<Entry>();
   const [history, setHistory] = useState<Entry[]>([]);
-  const legacy = useQuery({
-    queryKey: ["hcm", "legacy", employee],
-    enabled: !!employee && kind === "contact" && !mine,
-    queryFn: () =>
-      action<{ name: string; relation: string; phone: string }[]>("legacy", {
-        employee,
-      }),
-  });
+  const [saveCount, markSaved] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const cache = useQueryClient();
   const list = useQuery({
-    queryKey: ["hcm", mine, employee],
+    queryKey: ["hcm", area, employee],
     retry: false,
     queryFn: async () => {
-      const entries = await action<Entry[]>(mine ? "mine" : "list", {
-        employee: employee || null,
-      });
+      const entries = mine
+        ? await action<Entry[]>("mine")
+        : await readSection<Entry[]>(area, employee);
       const people: Choice[] = [];
-      if (!mine) {
+      if (organisation) {
         for (let start = 0; ; start += 500) {
           const page = await supabase
             .from("employees")
@@ -91,39 +111,44 @@ function Panel({ mine }: { mine: boolean }) {
           if (page.data.length < 500) break;
         }
       }
-      const [contracts, docs, types, staff] = await Promise.all([
-        employee
+      const [contracts, docs, types, staff, jobs, current] = await Promise.all([
+        area === "contracts"
           ? supabase
               .from("contracts")
               .select("id,type,start_date")
               .eq("employee_id", employee)
               .is("archived_at", null)
           : null,
-        employee || mine
+        area === "documents"
           ? supabase
               .from("documents")
               .select(
                 "id,file_name,employee_id,document_type_id,document_date,created_at,expires_on",
               )
-              .eq(
-                "employee_id",
-                employee ||
-                  entries.find((x) => x.employee)?.employee ||
-                  "00000000-0000-0000-0000-000000000000",
-              )
+              .eq("employee_id", employee)
               .is("archived_at", null)
           : null,
-        !mine
+        area === "documents" || area === "requirements"
           ? supabase
               .from("document_types")
               .select("id,name,retention_months")
               .is("archived_at", null)
           : null,
-        !mine ? action<{ employee: string; position: string }[]>("staff") : [],
+        area === "organisation" ? readSection<Staff[]>("staff") : [],
+        organisation ? supabase.from("job_titles").select("id,name").is("archived_at", null) : null,
+        area === "assignment"
+          ? supabase
+              .from("v_employee_current")
+              .select("assignment_id,job_title_id,job_title_name,is_active")
+              .eq("employee_id", employee)
+              .maybeSingle()
+          : null,
       ]);
+      if (jobs?.error || current?.error) throw Error();
       if (contracts?.error || docs?.error || types?.error) throw Error();
       const options: Record<string, Choice[]> = {
-        manager: people,
+        manager: people.filter((p) => p.id !== employee),
+        job: jobs?.data ?? [],
         contract:
           contracts?.data.map((c) => ({
             id: c.id,
@@ -136,7 +161,24 @@ function Panel({ mine }: { mine: boolean }) {
         options[key] = entries
           .filter((x) => x.kind === key)
           .map((x) => ({ id: x.id, name: x.body["name"] ?? "" }));
+      if (area === "assignment")
+        options["position"] = entries
+          .filter(
+            (x) =>
+              x.kind === "position" &&
+              current?.data?.is_active &&
+              current.data.job_title_id &&
+              x.body["job"] === current.data.job_title_id,
+          )
+          .map((x) => ({
+            id: x.id,
+            name:
+              x.body["name"] +
+              " · " +
+              (entries.find((c) => c.id === x.body["cost"])?.body["name"] ?? ""),
+          }));
       return {
+        current: current?.data,
         entries,
         people,
         options,
@@ -180,24 +222,26 @@ function Panel({ mine }: { mine: boolean }) {
         kind: x?.kind ?? kind,
         id: x?.id ?? null,
         rev: x?.rev ?? null,
-        body: body ?? null,
+        body:
+          body && kind === "placement"
+            ? { ...body, assignment: list.data?.current?.assignment_id ?? "" }
+            : (body ?? null),
         consent: cmd === "sign" ? "yes" : "no",
       });
       if (cmd === "reveal") window.alert(String(result));
       reset();
+      markSaved((n) => n + 1);
       await cache.invalidateQueries({ queryKey: ["hcm"] });
     });
   }
   if (list.isPending) return <p>Chargement…</p>;
   if (!list.data || list.isError)
-    return (
-      <p role="alert">Dossier indisponible. Vérifiez les habilitations et la migration HCM.</p>
-    );
+    return <p role="alert">Dossier indisponible. Vérifiez les droits et le script SQL 20.</p>;
   const { entries, options, people, staff, docs, types } = list.data;
   const name = (key: string, id: string) => options[key]?.find((v) => v.id === id)?.name ?? id;
-  const rows = mine ? entries : entries.filter((x) => x.kind === kind);
+  const rows = mine || journal ? entries : entries.filter((x) => x.kind === kind);
   function card(x: Entry, past = false) {
-    const count = staff.filter((y) => y.position === x.id).length;
+    const count = staff.filter((y) => y.matched && y.position === x.id).length;
     return (
       <article
         key={x.id + "-" + x.rev}
@@ -206,7 +250,15 @@ function Panel({ mine }: { mine: boolean }) {
         <h3 className="font-semibold">
           {fields[x.kind]?.[0]} · {states[x.state]} · v{x.rev}
         </h3>
-        {x.employee && !mine && <p>{name("manager", x.employee)}</p>}
+        {!past &&
+          x.kind === "placement" &&
+          (!x.body["assignment"] ||
+            x.body["assignment"] !== list.data?.current?.assignment_id ||
+            !options["position"]?.some((p) => p.id === x.body["position"])) && (
+            <p role="status">
+              Rattachement à vérifier · Sélectionnez une fiche compatible avec le poste actuel.
+            </p>
+          )}
         {Object.entries(x.body).map(([key, val]) => (
           <div key={key} className="whitespace-pre-wrap">
             <strong>{labels[key] ?? key}</strong> · {name(key, val)}
@@ -292,73 +344,38 @@ function Panel({ mine }: { mine: boolean }) {
   }
   return (
     <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4">
-      {!mine && (
+      {!mine && !journal && (
         <>
-          <nav className="flex flex-wrap gap-2">
-            {Object.keys(sections).map((s) => (
-              <Button
-                key={s}
-                variant={s === section ? "default" : "outline"}
-                onClick={() => {
-                  reset();
-                  choose(s);
-                  setKind(sections[s]![0]!);
-                }}
-              >
-                {s}
-              </Button>
-            ))}
-          </nav>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label>
-              Fonction
-              <select
-                className={input}
-                value={kind}
-                onChange={(e) => {
-                  reset();
-                  setKind(e.target.value);
-                }}
-              >
-                {sections[section]?.map((k) => (
-                  <option key={k} value={k}>
-                    {fields[k]?.[0]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Salarié
-              <select
-                className={input}
-                value={employee}
-                onChange={(e) => {
-                  reset();
-                  setEmployee(e.target.value);
-                }}
-              >
-                <option value="">Sélectionner un dossier</option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {kind === "contact" &&
-            legacy.data?.map((c, i) => (
-              <p key={i}>
-                Contact initial · {c.name} · {c.relation} · {c.phone}
-              </p>
-            ))}
-          {section === "Organisation" && (
-            <Structure entries={entries} people={people} staff={staff} />
+          {kinds.length > 1 && (
+            <div>
+              <label>
+                Fonction
+                <select
+                  className={input}
+                  value={kind}
+                  onChange={(e) => {
+                    reset();
+                    setKind(e.target.value);
+                  }}
+                >
+                  {kinds.map((k) => (
+                    <option key={k} value={k}>
+                      {fields[k]?.[0]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           )}
-          {section === "Organisation" && (
-            <Tree people={people} records={entries} employee={employee} />
+          {area === "assignment" && (
+            <p className="text-sm">
+              Poste de référence · {list.data.current?.job_title_name ?? "Aucun poste actif"}.
+              Seules les fiches du poste actuel peuvent être rattachées.
+            </p>
           )}
-          {section === "Documents" && employee && (
+          {area === "organisation" && <Structure entries={entries} people={people} staff={staff} />}
+          {organisation && <Tree people={people} records={entries} employee={employee} />}
+          {area === "documents" && (
             <Folder
               key={employee}
               employee={employee}
@@ -367,12 +384,15 @@ function Panel({ mine }: { mine: boolean }) {
               types={types}
             />
           )}
-          {section === "Pilotage" && <Reports entries={entries} />}
-          {personal.has(kind) && !employee ? (
-            <p>Choisissez un salarié pour accéder à cette fonction.</p>
+          {area === "reports" && <Reports entries={entries} />}
+          {kind === "placement" && !options["position"]?.length ? (
+            <p>
+              Complétez l’affectation principale et associez une fiche au même poste dans
+              Organisation.
+            </p>
           ) : (
             <Editor
-              key={[kind, employee, edit?.id, list.dataUpdatedAt].join("-")}
+              key={[kind, employee, edit?.id, edit?.rev, saveCount].join("-")}
               kind={kind}
               edit={edit}
               entries={entries}
@@ -389,8 +409,8 @@ function Panel({ mine }: { mine: boolean }) {
         </p>
       )}
       {!rows.length && <p className="text-muted-foreground">Aucune fiche visible.</p>}
-      {rows.map((x) => card(x))}
-      {!mine && (
+      {rows.map((x) => card(x, journal))}
+      {!mine && !journal && (
         <Button
           variant="outline"
           onClick={() =>
@@ -446,6 +466,10 @@ function Editor({
           string,
           string
         >;
+        if (kind === "placement" || kind === "share") {
+          const key = kind === "placement" ? "position" : "document";
+          b["name"] = options[key]?.find((o) => o.id === b[key])?.name ?? "";
+        }
         if (kind === "report") {
           b["indicators"] = data.getAll("indicators").join(",");
           if (!b["indicators"]) return setError("Choisissez un indicateur.");
@@ -460,7 +484,10 @@ function Editor({
         {edit ? "Modifier" : "Créer"} · {fields[kind]?.[0]}
       </h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        {["name", ...fields[kind]!.slice(1)].map((key) => {
+        {[
+          ...(["placement", "share"].includes(kind) ? [] : ["name"]),
+          ...fields[kind]!.slice(1),
+        ].map((key) => {
           const value = edit?.body[key] ?? "";
           const required = !["notes", "team"].includes(key);
           if (key === "indicators")
@@ -835,7 +862,7 @@ function Structure({
 }: {
   entries: Entry[];
   people: Choice[];
-  staff: { employee: string; position: string }[];
+  staff: Staff[];
 }) {
   const [company, select] = useState("");
   const find = (key: string | undefined) => entries.find((x) => x.id === key);
@@ -843,12 +870,30 @@ function Structure({
     (x) => x.kind === "position" && (!company || find(x.body["cost"])?.body["company"] === company),
   );
   const count = positions.reduce((n, x) => n + Number(x.body["target"]), 0);
-  const active = staff.filter((s) => positions.some((x) => x.id === s.position));
+  const active = staff.filter((s) => s.matched && positions.some((x) => x.id === s.position));
   return (
     <details>
       <summary className="cursor-pointer font-medium">
         Effectifs par entreprise et centre de coûts
       </summary>
+      {staff.some((x) => !x.matched) && (
+        <div className="my-3 rounded border p-3">
+          <p>À rapprocher du poste officiel · exclus du décompte</p>
+          {staff
+            .filter((x) => !x.matched)
+            .map((x) => (
+              <Link
+                className="block underline"
+                key={x.employee}
+                to="/employes/$employeeId"
+                params={{ employeeId: x.employee }}
+                search={{ onglet: "poste" }}
+              >
+                {people.find((p) => p.id === x.employee)?.name ?? x.employee}
+              </Link>
+            ))}
+        </div>
+      )}
       <label>
         Entreprise
         <select value={company} className={input} onChange={(e) => select(e.target.value)}>

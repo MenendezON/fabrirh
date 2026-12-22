@@ -2051,6 +2051,7 @@ export type Database = {
       };
     };
     Functions: {
+      fiche_records: { Args: { area: string; employee_key?: string | null }; Returns: Json };
       fr_requests: { Args: { op: string; body: Json }; Returns: Json };
       fr_partner: { Args: { op: string; body: Json }; Returns: Json };
       departures: { Args: never; Returns: Json };

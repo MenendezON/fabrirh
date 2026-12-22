@@ -3,13 +3,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { installGlobalErrorLogging } from "@/lib/log";
 import { Link } from "@tanstack/react-router";
 import {
-  UserPlus,
   CalendarClock,
   FileCode,
   FileSearch,
   ShieldCheck,
   BookOpen,
-  FileCheck,
   FileText,
   KeyRound,
   ChartColumn,
@@ -43,16 +41,15 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 type NavItem = {
   to:
     | "/accueil"
+    | "/demandes"
     | "/mon-profil"
-    | "/demandes-coordonnees"
-    | "/demandes-acces"
-    | "/demandes-attestations"
     | "/tableau-de-bord"
     | "/permissions"
     | "/acces-documents"
     | "/employes"
     | "/organigramme"
     | "/contrats/echeances"
+    | "/contrats/essai"
     | "/contrats/retraites"
     | "/contrats/a-regulariser"
     | "/parametres"
@@ -76,6 +73,7 @@ type NavGroup = "general" | "people" | "contracts" | "admin" | "help";
 const GROUP_ORDER: NavGroup[] = ["general", "people", "contracts", "admin", "help"];
 
 const NAV: NavItem[] = [
+  { to: "/demandes", labelKey: "nav.requests", group: "general", icon: ClipboardCheck },
   { to: "/accueil", labelKey: "nav.home", group: "general", icon: Home },
   {
     to: "/mon-profil",
@@ -99,27 +97,6 @@ const NAV: NavItem[] = [
     permission: ["employees", "view"],
   },
   {
-    to: "/demandes-coordonnees",
-    labelKey: "nav.contactRequests",
-    group: "people",
-    icon: ClipboardCheck,
-    permission: ["employees", "edit"],
-  },
-  {
-    to: "/demandes-attestations",
-    labelKey: "nav.docRequests",
-    group: "people",
-    icon: FileCheck,
-    permission: ["employees", "edit"],
-  },
-  {
-    to: "/demandes-acces",
-    labelKey: "nav.accessRequests",
-    group: "people",
-    icon: UserPlus,
-    permission: ["users", "create"],
-  },
-  {
     to: "/organigramme",
     labelKey: "nav.orgChart",
     group: "people",
@@ -131,6 +108,13 @@ const NAV: NavItem[] = [
     labelKey: "nav.contractEnds",
     group: "contracts",
     icon: CalendarClock,
+    permission: ["contracts", "view"],
+  },
+  {
+    to: "/contrats/essai",
+    labelKey: "nav.probation",
+    group: "contracts",
+    icon: Hourglass,
     permission: ["contracts", "view"],
   },
   {
@@ -243,7 +227,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const { data: user, isLoading } = useCurrentUser();
   const signOut = useSignOut();
@@ -273,9 +257,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           />
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <LanguageSwitcher inverted />
-            <Link to="/demandes" className="text-sm font-semibold hover:underline">
-              {lang === "fr" ? "Demandes" : "Requests"}
-            </Link>
+
             <NotificationBell inverted />
             <AccountMenu user={user} onSignOut={signOut} inverted />
             <Sheet open={open} onOpenChange={setOpen}>
@@ -298,9 +280,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sticky top-0 z-20 hidden items-center justify-end border-b bg-background px-8 py-2 lg:flex">
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
-            <Link to="/demandes" className="text-sm font-semibold hover:underline">
-              {lang === "fr" ? "Demandes" : "Requests"}
-            </Link>
+
             <NotificationBell />
             <AccountMenu user={user} onSignOut={signOut} />
           </div>

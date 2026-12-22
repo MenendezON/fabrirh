@@ -17,3 +17,7 @@
 - Vérifier les traces dans le dossier et audit_log. Contrôler le passage de réserve à actif et les plafonds 3 + 2. Les comptes sans profil salarié ne sont pas proposés pour la gestion.
 - Manager → heures sur un ou plusieurs subordonnés directs ou journaliers (effectif, date, jours) → décision de gestionnaire_rh ou drh. Vérifier le rejet d’un salarié d’une autre équipe côté RPC. Ce circuit RH est provisoire.
 - Tester les accès concurrents et la charge avant ouverture aux 700 utilisateurs. Pas de reprise des lignes du classeur ni de stockage du passeport. Pour la production, valider le traitement des données par le prestataire de messagerie et le mode de connexion par lien.
+
+## Navigation
+
+**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations.

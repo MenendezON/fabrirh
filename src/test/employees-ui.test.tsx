@@ -245,13 +245,17 @@ vi.mock("@/integrations/supabase/client", () => {
       rpc: (name: string) =>
         Promise.resolve({
           data:
-            name === "get_my_role"
-              ? "drh"
-              : name === "get_my_permissions"
-                ? PERMS.map(([resource, action]) => ({ resource, action, scope: "all" }))
-                : name === "my_mfa_required"
-                  ? true
-                  : null,
+            name === "get_my_roles"
+              ? ["drh"]
+              : name === "fiche_records"
+                ? []
+                : name === "get_my_role"
+                  ? "drh"
+                  : name === "get_my_permissions"
+                    ? PERMS.map(([resource, action]) => ({ resource, action, scope: "all" }))
+                    : name === "my_mfa_required"
+                      ? true
+                      : null,
           error: null,
         }),
       storage: {
@@ -374,22 +378,26 @@ describe("module Employés (rendu réel)", () => {
     expect(reactErrors()).toEqual([]);
   });
 
-  it("rend la fiche et chacun de ses six onglets", async () => {
+  it("sépare les données sensibles et conserve les onglets métier", async () => {
     await renderAt(`/employes/${EMP}`);
     expect(
       await screen.findByRole("heading", { name: "Awa Diop" }, { timeout: 5000 }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
       "Identité",
+      "Famille et contacts",
+      "Administration",
       "Poste",
       "Contrats et sortie",
       "Rémunération",
       "Documents",
       "Historique",
     ]);
-    expect(await screen.findByText("1234567890")).toBeInTheDocument();
+    expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
 
     const expectations: [string, RegExp][] = [
+      ["Famille et contacts", /Moussa Diop/],
+      ["Administration", /1234567890/],
       ["Poste", /Historique/],
       ["Contrats et sortie", /Échéance proche/],
       ["Rémunération", /480\s?000/],
@@ -400,6 +408,16 @@ describe("module Employés (rendu réel)", () => {
       fireEvent.mouseDown(screen.getByRole("tab", { name: tab }));
       fireEvent.click(screen.getByRole("tab", { name: tab }));
       expect(await screen.findByText(text, undefined, { timeout: 5000 })).toBeInTheDocument();
+      if (tab === "Famille et contacts") {
+        expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
+        fireEvent.click(
+          await screen.findByRole("button", { name: "Autres contacts et personnes à charge" }),
+        );
+        expect(await screen.findByText("Contact supplémentaire")).toBeInTheDocument();
+        expect(screen.queryByRole("combobox", { name: "Salarié" })).not.toBeInTheDocument();
+      }
+      if (tab === "Administration")
+        expect(screen.queryByText("Moussa Diop")).not.toBeInTheDocument();
       if (tab === "Documents") expect(screen.getByText("Expiré")).toBeInTheDocument();
     }
     expect(reactErrors()).toEqual([]);
@@ -427,7 +445,11 @@ describe("module Employés (rendu réel)", () => {
   it("rend l'organigramme et son filtre par site", async () => {
     await renderAt("/organigramme");
     expect(
-      await screen.findByRole("heading", { name: "Organigramme" }, { timeout: 5000 }),
+      await screen.findByRole(
+        "heading",
+        { name: "Organisation et organigramme" },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(await screen.findByText("Usinage", undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText(/1 collaborateur en poste/)).toBeInTheDocument();

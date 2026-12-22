@@ -18,6 +18,7 @@ try {
     "docs/sql-manuel/18-hcm.sql",
     "docs/sql-manuel/19-demandes-drh.sql",
     "docs/sql-manuel/19-departs.sql",
+    "docs/sql-manuel/20-dossier-unique.sql",
     "supabase/tests/departs.sql",
     "supabase/tests/demandes.sql",
     "supabase/tests/hcm.sql",

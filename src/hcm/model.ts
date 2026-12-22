@@ -9,29 +9,45 @@ export type Entry = {
   at_time: string;
 };
 export type Choice = { id: string; name: string };
-export const sections: Record<string, string[]> = {
-  Personnel: ["contact", "dependent", "social", "bank", "expat"],
-  Organisation: ["group", "company", "cost", "position", "placement", "scenario", "delegation"],
-  Contrats: ["clause", "rule", "contract", "amendment"],
-  Documents: ["policy", "share"],
-  Pilotage: ["measure", "report"],
-};
+// Every editable dataset has one home. Read-only projections reuse the same records.
+export const sections = {
+  family: ["contact", "dependent"],
+  administration: ["social", "expat"],
+  bank: ["bank"],
+  organisation: ["group", "company", "cost", "position"],
+  assignment: ["placement", "scenario", "delegation"],
+  contracts: ["contract", "amendment"],
+  templates: ["clause", "rule"],
+  documents: ["share"],
+  requirements: ["policy"],
+  reports: ["measure", "report"],
+} as const;
+export type Area = keyof typeof sections;
+export const scopedAreas = new Set<Area>([
+  "family",
+  "administration",
+  "bank",
+  "assignment",
+  "contracts",
+  "documents",
+]);
+export const managedReasons = ["Démission", "Licenciement", "Départ à la retraite"];
 export const personal = new Set(
   "contact dependent social bank expat placement scenario delegation contract amendment share".split(
     " ",
   ),
 );
 export const fields: Record<string, string[]> = {
-  contact: ["Contact d’urgence", "relation", "phone"],
+  contact: ["Contact supplémentaire", "relation", "phone"],
   dependent: ["Personne à charge", "relation", "birth", "notes"],
-  social: ["Identifiants administratifs et sociaux", "identity", "ipres", "css", "ipm"],
+  social: ["Identifiants sociaux", "ipres", "css", "ipm"],
   bank: ["Banque", "account"],
   expat: ["Expatriation", "country", "permit", "start", "end"],
   group: ["Groupe"],
   company: ["Société ou filiale", "group", "registration"],
   cost: ["Centre de coûts", "company", "code"],
-  position: ["Fiche de poste", "cost", "target", "duties", "skills"],
-  placement: ["Affectation HCM", "position"],
+  position: ["Fiche de poste", "job", "cost", "target", "duties", "skills"],
+  placement: ["Rattachement analytique", "position"],
   scenario: ["Simulation de réorganisation", "manager", "start", "notes"],
   delegation: ["Délégation de responsabilité", "manager", "start", "end", "duties"],
   clause: ["Clause réutilisable", "text"],
@@ -77,7 +93,9 @@ export const labels: Record<string, string> = {
   target: "Effectif théorique",
   duties: "Missions",
   skills: "Compétences",
-  position: "Poste",
+  position: "Fiche de poste",
+  job: "Poste du référentiel",
+  assignment: "Affectation de référence",
   manager: "Responsable ou délégataire",
   text: "Texte intégral",
   term: "Expression requise",

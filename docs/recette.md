@@ -183,3 +183,12 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 - [ ] Vérifier le dernier administrateur, le blocage si nouveau contrat, la réembauche et le rétablissement manuel des seuls droits autorisés.
 - [ ] Refuser l’archivage incomplet. Relever une réserve après quitus, compléter puis archiver. Contrôler la date de revue, le certificat sans données sensibles et l’impression mobile.
 - [ ] Lancer `node supabase/tests/hcm.mjs` après `npm ci`. Les identités, Vault et cron y sont simulés.
+
+## Dossier unique
+
+Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le script 20-dossier-unique.sql, puis déployer l’interface correspondante en recette.
+
+- Modifier le contact principal et vérifier que la pièce d’identité reste inchangée, puis tester dans l’autre sens.
+- Vérifier les droits DRH, IT et salarié sur Demandes et approbations. Faire approuver un avenant par une autre DRH et vérifier sa disparition de la file.
+- Contrôler les anciens rattachements avant et après rapprochement. Comparer les effectifs avec les affectations actives.
+- Ouvrir une procédure de départ et vérifier le refus d’une sortie manuelle concurrente.

@@ -179,6 +179,7 @@ export function useEmployeeMutation<TVars>(
       toast.success(options.success, options.next ? { description: options.next } : undefined);
       queryClient.invalidateQueries({ queryKey: employeeKey(employeeId) });
       queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({ queryKey: ["hcm"] });
       options.onDone?.();
     },
     onError: (e) => {

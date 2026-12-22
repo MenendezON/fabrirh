@@ -2,6 +2,8 @@
 
 **22 décembre 2026 · Consolidation après fusion HCM et Demandes**
 
+Sur `dev`, les fonctions HCM sont intégrées à la fiche salarié et aux rubriques métier. La recette du script 20 doit inclure le rapprochement des anciens postes, la vérification des effectifs et le contrôle des droits dans Demandes et approbations.
+
 La priorité proposée est de valider le socle HCM et les départs en environnement isolé, puis de lancer le module 06, Congés et absences. Les échéances et les règles métier restent à valider par la DRH et l’IT.
 
 ## 1. Avant la mise en production

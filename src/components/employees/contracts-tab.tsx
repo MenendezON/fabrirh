@@ -323,38 +323,36 @@ function ContractsSection({ ctx }: { ctx: FicheContext }) {
                         )
                       : "—"}
                   </td>
-                  {true && (
-                    <td className="px-3 py-2 text-right">
-                      {
+                  <td className="px-3 py-2 text-right">
+                    {
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mr-2"
+                        onClick={() => setPreviewId(c.id)}
+                      >
+                        <FileText /> Contrat
+                      </Button>
+                    }
+                    {canCreate && ctx.current?.is_active !== false && canFollowUp(c, rows) && (
+                      <span className="inline-flex gap-2">
                         <Button
                           size="sm"
                           variant="outline"
-                          className="mr-2"
-                          onClick={() => setPreviewId(c.id)}
+                          onClick={() => openDialog("renewal", c)}
                         >
-                          <FileText /> Contrat
+                          {t("ctt.17")}
                         </Button>
-                      }
-                      {canCreate && ctx.current?.is_active !== false && canFollowUp(c, rows) && (
-                        <span className="inline-flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openDialog("renewal", c)}
-                          >
-                            {t("ctt.17")}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openDialog("conversion", c)}
-                          >
-                            {t("ctt.18")}
-                          </Button>
-                        </span>
-                      )}
-                    </td>
-                  )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openDialog("conversion", c)}
+                        >
+                          {t("ctt.18")}
+                        </Button>
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

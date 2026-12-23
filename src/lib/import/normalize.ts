@@ -5,7 +5,10 @@ const ERROR_CELL = /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NULL!|NUM!)$/i;
 /** Texte nettoyé : espaces superflus retirés, cellules vides et erreurs Excel (#N/A…) deviennent null. */
 export function cleanText(v: unknown): string | null {
   if (v === null || v === undefined) return null;
-  const s = String(v).replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
+  const s = String(v)
+    .replace(/[\u00A0\u202F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (s === "" || ERROR_CELL.test(s)) return null;
   return s;
 }

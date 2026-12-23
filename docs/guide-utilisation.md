@@ -179,3 +179,7 @@ Ouvrir **Accueil → Gestion des départs**. Le module concerne les nouvelles pr
 5. Le compte Supabase Auth, les sessions du fournisseur d’identité et les comptes externes ne sont pas supprimés. Vérifier séparément la messagerie, le VPN et les applications tierces. Pour une réembauche, IT réattribue les seuls droits nécessaires après vérification du nouveau contrat.
 6. Après sortie, la DRH ouvre **Imprimer / PDF**, contrôle le projet de certificat, l’enregistre via le navigateur et le fait signer. Le motif, les notes et les montants sont exclus du certificat.
 7. Lorsque les cinq contrôles sont validés, archiver le dossier. L’historique est figé dans le module. La date de révision est calculée à partir de l’archivage. RH doit valider les règles de conservation et organiser la revue à échéance. Aucune purge automatique ni certification de conformité juridique n’est fournie.
+
+## Contrôles avant import
+
+Un matricule numérique de un à quatre chiffres est complété à gauche par des zéros. Ainsi 7 et 0007 désignent le même dossier. Vérifiez les conflits signalés entre les lignes avant de relancer l’import. Un nom manquant ou une identité contradictoire bloque l’écriture. La simulation utilise la durée maximale de contrat configurée dans les paramètres.

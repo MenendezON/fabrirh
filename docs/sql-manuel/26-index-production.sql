@@ -1,0 +1,23 @@
+-- En recette puis en maintenance. Les créations bloquent les écritures des tables concernées.
+begin;
+set local lock_timeout='5s';
+create index if not exists departures_contract_fkey_idx on hcm.departures (contract);
+create index if not exists departures_reason_fkey_idx on hcm.departures (reason);
+create index if not exists api_clients_site_id_fkey_idx on public.api_clients (site_id);
+create index if not exists assignments_category_id_fkey_idx on public.assignments (category_id);
+create index if not exists assignments_job_title_id_fkey_idx on public.assignments (job_title_id);
+create index if not exists assignments_org_unit_id_fkey_idx on public.assignments (org_unit_id);
+create index if not exists contracts_previous_contract_id_fkey_idx on public.contracts (previous_contract_id);
+create index if not exists document_access_log_document_id_fkey_idx on public.document_access_log (document_id);
+create index if not exists documents_contract_id_fkey_idx on public.documents (contract_id);
+create index if not exists documents_document_type_id_fkey_idx on public.documents (document_type_id);
+create index if not exists employee_reviews_contract_id_fkey_idx on public.employee_reviews (contract_id);
+create index if not exists employee_sites_site_id_fkey_idx on public.employee_sites (site_id);
+create index if not exists exits_reason_id_fkey_idx on public.exits (reason_id);
+create index if not exists job_title_aliases_job_title_id_fkey_idx on public.job_title_aliases (job_title_id);
+create index if not exists notification_outbox_notification_id_fkey_idx on public.notification_outbox (notification_id);
+create index if not exists role_permissions_permission_id_fkey_idx on public.role_permissions (permission_id);
+create index if not exists user_scopes_org_unit_id_fkey_idx on public.user_scopes (org_unit_id);
+create index if not exists user_scopes_site_id_fkey_idx on public.user_scopes (site_id);
+create index if not exists user_scopes_user_id_fkey_idx on public.user_scopes (user_id);
+commit;

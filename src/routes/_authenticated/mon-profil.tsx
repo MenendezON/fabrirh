@@ -34,9 +34,7 @@ const isTab = (v: unknown): v is Tab =>
 
 export const Route = createFileRoute("/_authenticated/mon-profil")({
   validateSearch: (raw: Record<string, unknown>): { onglet?: Tab } =>
-    isTab(raw["onglet"]) && raw["onglet"] !== "infos"
-      ? { onglet: raw["onglet"] }
-      : {},
+    isTab(raw["onglet"]) && raw["onglet"] !== "infos" ? { onglet: raw["onglet"] } : {},
   head: () => ({
     meta: [
       { title: "Mon profil — Fabri RH" },
@@ -63,11 +61,7 @@ function MyProfilePage() {
   });
 
   if (userLoading || (employeeId && (isLoading || !ready))) {
-    return (
-      <p className="py-12 text-center text-muted-foreground">
-        {t("shell.loading")}
-      </p>
-    );
+    return <p className="py-12 text-center text-muted-foreground">{t("shell.loading")}</p>;
   }
   if (!employeeId) {
     return (
@@ -111,9 +105,7 @@ function MyProfilePage() {
           {initials(record)}
         </span>
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold leading-tight">
-            {fullName(record)}
-          </h1>
+          <h1 className="text-2xl font-extrabold leading-tight">{fullName(record)}</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
             <span className="font-mono">{record.matricule}</span>
             {current?.job_title_name && ` · ${current.job_title_name}`}

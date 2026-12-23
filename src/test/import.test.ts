@@ -320,3 +320,33 @@ describe("modèle de fichier", () => {
     ]);
   });
 });
+
+describe("Concordance entre simulation et création des dossiers", () => {
+  it("préserve les zéros et détecte les identités divergentes avant l’écriture", () => {
+    const plan = analyzeImport(
+      [row(2, { matricule: 7 }), row(3, { matricule: "0007", first_names: "Marie" })],
+      ctx,
+    );
+    expect(plan.employees[0]?.matricule).toBe("0007");
+    expect(issueCounts(plan).conflicting_duplicate).toBe(1);
+    expect(plan.blocking).toBe(true);
+  });
+  it("bloque les identités incomplètes ou incompatibles entre deux contrats", () => {
+    expect(analyzeImport([row(2, { last_name: "" })], ctx).blocking).toBe(true);
+    const p = analyzeImport(
+      [row(2), row(3, { contract_start: "01/01/2026", last_name: "Diallo" })],
+      ctx,
+    );
+    expect(issueCounts(p).identity_conflict).toBe(1);
+    expect(p.blocking).toBe(true);
+  });
+  it("suit la durée paramétrée", () => {
+    expect(
+      issueCounts(analyzeImport([row(2)], { ...ctx, fixedTermMaxMonths: 6 })).duration_exceeds_max,
+    ).toBe(1);
+    expect(
+      issueCounts(analyzeImport([row(2)], { ...ctx, fixedTermMaxMonths: null }))
+        .duration_exceeds_max,
+    ).toBeUndefined();
+  });
+});

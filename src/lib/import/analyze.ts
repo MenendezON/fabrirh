@@ -147,7 +147,10 @@ export type ImportPlan = {
 };
 
 export const contractKey = (matricule: string, start: string) => `${matricule}|${start}`;
-const normMatricule = (v: unknown) => cleanText(v)?.replace(/\s+/g, "").toUpperCase() ?? null;
+function normMatricule(v: unknown) {
+  const code = cleanText(v)?.replace(/\s+/g, "").toUpperCase() ?? null;
+  return code && /^\d{1,4}$/.test(code) ? code.padStart(4, "0") : code;
+}
 
 function resolve(raw: unknown, table: MappingTable, known: Set<string>) {
   const text = cleanText(raw);
@@ -318,7 +321,23 @@ export function analyzeImport(rows: SourceRow[], ctx: ImportContext): ImportPlan
 
     // Doublons : même matricule et même début de contrat.
     if (contract) {
-      const signature = JSON.stringify([type, duration, salary, inPost.value, exitDate]);
+      const signature = JSON.stringify([
+        type,
+        duration,
+        salary,
+        inPost.value,
+        exitDate,
+        reason.value,
+        cleanText(row.last_name),
+        cleanText(row.first_names),
+        birth,
+        gender.value,
+        dept.value,
+        job.value,
+        cat.value,
+        status.value,
+        splitSites(row.sites),
+      ]);
       const prev = seenKeys.get(contract.key);
       if (prev) {
         if (prev.signature === signature)
@@ -371,20 +390,28 @@ export function analyzeImport(rows: SourceRow[], ctx: ImportContext): ImportPlan
       .sort((a, b) => a.start.localeCompare(b.start));
     // Identité : première ligne ; on signale une divergence de nom ou de naissance.
     const first = group[0]!;
+    if (!first.employee.lastName || !first.employee.firstNames)
+      add(
+        first.row,
+        matricule,
+        "invalid_value",
+        "blocking",
+        "Le nom et les prénoms sont obligatoires sur la première ligne.",
+      );
     for (const g of group.slice(1)) {
       const a = first.employee;
       const b = g.employee;
       if (
         (a.lastName && b.lastName && foldKey(a.lastName) !== foldKey(b.lastName)) ||
+        (a.firstNames && b.firstNames && foldKey(a.firstNames) !== foldKey(b.firstNames)) ||
         (a.birthDate && b.birthDate && a.birthDate !== b.birthDate)
       )
         issues.push({
           rowNumber: g.row.rowNumber,
           matricule,
           code: "identity_conflict",
-          severity: "warning",
-          message:
-            "Nom ou date de naissance différent de la première ligne de ce matricule (la première est retenue).",
+          severity: "blocking",
+          message: "Identité incompatible entre les lignes de ce matricule.",
         });
     }
     // Chevauchement entre contrats du même employé (fin effective : sortie, sinon fin calculée).

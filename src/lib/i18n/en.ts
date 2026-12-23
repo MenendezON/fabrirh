@@ -962,7 +962,8 @@ export const en: Record<MessageKey, string> = {
   "imp.12": "HR directors only. A duplicate cancels the entire batch. New records only.",
   "imp.confirm": "Create these employee records and contracts? Count",
   "imp.done": "Records created",
-  "imp.failure": "Import unconfirmed. Check IDs, reference data, permissions and records before retrying.",
+  "imp.failure":
+    "Import unconfirmed. Check IDs, reference data, permissions and records before retrying.",
   "imp.commit": "3. Create records",
   "hcm.open": "HCM workspace",
   "departures.open": "Offboarding",

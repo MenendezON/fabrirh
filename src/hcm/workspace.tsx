@@ -41,11 +41,7 @@ export function Hcm({ mine = false }: { mine?: boolean }) {
   if (!mine && !role.data?.includes("drh")) return null;
   return (
     <section className="mb-5 rounded-xl border bg-card p-4">
-      <Button
-        variant="outline"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
+      <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t(mine ? "hcm.mine" : "hcm.open")}
       </Button>
       {open && <Panel mine={mine} />}
@@ -134,8 +130,7 @@ function Panel({ mine }: { mine: boolean }) {
             name: c.type + " · " + c.start_date,
           })) ?? [],
         type: types?.data ?? [],
-        document:
-          docs?.data.map((d) => ({ id: d.id, name: d.file_name })) ?? [],
+        document: docs?.data.map((d) => ({ id: d.id, name: d.file_name })) ?? [],
       };
       for (const key of ["group", "company", "cost", "position"])
         options[key] = entries
@@ -196,13 +191,10 @@ function Panel({ mine }: { mine: boolean }) {
   if (list.isPending) return <p>Chargement…</p>;
   if (!list.data || list.isError)
     return (
-      <p role="alert">
-        Dossier indisponible. Vérifiez les habilitations et la migration HCM.
-      </p>
+      <p role="alert">Dossier indisponible. Vérifiez les habilitations et la migration HCM.</p>
     );
   const { entries, options, people, staff, docs, types } = list.data;
-  const name = (key: string, id: string) =>
-    options[key]?.find((v) => v.id === id)?.name ?? id;
+  const name = (key: string, id: string) => options[key]?.find((v) => v.id === id)?.name ?? id;
   const rows = mine ? entries : entries.filter((x) => x.kind === kind);
   function card(x: Entry, past = false) {
     const count = staff.filter((y) => y.position === x.id).length;
@@ -222,8 +214,7 @@ function Panel({ mine }: { mine: boolean }) {
         ))}
         {x.kind === "position" && (
           <p>
-            En poste {count} · Vacances{" "}
-            {Math.max(0, Number(x.body["target"]) - count)} · Écart{" "}
+            En poste {count} · Vacances {Math.max(0, Number(x.body["target"]) - count)} · Écart{" "}
             {count - Number(x.body["target"])}
           </p>
         )}
@@ -242,16 +233,12 @@ function Panel({ mine }: { mine: boolean }) {
         {!past && (
           <div className="flex flex-wrap gap-2">
             {mine && x.state === "approved" && (
-              <Button onClick={() => change("sign", x)}>
-                Lire puis signer
-              </Button>
+              <Button onClick={() => change("sign", x)}>Lire puis signer</Button>
             )}
             {["contract", "amendment", "position"].includes(x.kind) && (
               <Button
                 variant="outline"
-                onClick={(ev) =>
-                  printRecord(ev.currentTarget.closest("article")!)
-                }
+                onClick={(ev) => printRecord(ev.currentTarget.closest("article")!)}
               >
                 Imprimer / PDF
               </Button>
@@ -265,13 +252,8 @@ function Panel({ mine }: { mine: boolean }) {
                 )}
                 {x.state === "pending" && (
                   <>
-                    <Button onClick={() => change("approve", x)}>
-                      Approuver
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => change("reject", x)}
-                    >
+                    <Button onClick={() => change("approve", x)}>Approuver</Button>
+                    <Button variant="outline" onClick={() => change("reject", x)}>
                       Retour en rédaction
                     </Button>
                   </>
@@ -406,9 +388,7 @@ function Panel({ mine }: { mine: boolean }) {
           {error}
         </p>
       )}
-      {!rows.length && (
-        <p className="text-muted-foreground">Aucune fiche visible.</p>
-      )}
+      {!rows.length && <p className="text-muted-foreground">Aucune fiche visible.</p>}
       {rows.map((x) => card(x))}
       {!mine && (
         <Button
@@ -462,9 +442,10 @@ function Editor({
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
-        const b = Object.fromEntries(
-          Array.from(data, ([k, v]) => [k, String(v).trim()]),
-        ) as Record<string, string>;
+        const b = Object.fromEntries(Array.from(data, ([k, v]) => [k, String(v).trim()])) as Record<
+          string,
+          string
+        >;
         if (kind === "report") {
           b["indicators"] = data.getAll("indicators").join(",");
           if (!b["indicators"]) return setError("Choisissez un indicateur.");
@@ -502,12 +483,7 @@ function Editor({
           if (key === "monthly")
             return (
               <label key={key}>
-                <input
-                  name={key}
-                  type="checkbox"
-                  defaultChecked={value === "on"}
-                />{" "}
-                {labels[key]}
+                <input name={key} type="checkbox" defaultChecked={value === "on"} /> {labels[key]}
               </label>
             );
           const numeric = [
@@ -523,16 +499,9 @@ function Editor({
           ].includes(key);
           return (
             <label key={key} className={key === "text" ? "sm:col-span-2" : ""}>
-              {key === "name" && kind === "measure"
-                ? "Nom exact de l’unité"
-                : labels[key]}
+              {key === "name" && kind === "measure" ? "Nom exact de l’unité" : labels[key]}
               {options[key] ? (
-                <select
-                  className={input}
-                  name={key}
-                  defaultValue={value}
-                  required
-                >
+                <select className={input} name={key} defaultValue={value} required>
                   <option value="">Choisir…</option>
                   {options[key].map((o) => (
                     <option key={o.id} value={o.id}>
@@ -588,9 +557,7 @@ function Editor({
       {error && <p role="alert">{error}</p>}
       <div>
         <Button type="submit">
-          {["contract", "amendment"].includes(kind)
-            ? "Soumettre à validation"
-            : "Enregistrer"}
+          {["contract", "amendment"].includes(kind) ? "Soumettre à validation" : "Enregistrer"}
         </Button>
         {edit && (
           <Button type="button" variant="ghost" onClick={cancel}>
@@ -616,15 +583,11 @@ function Tree({
   const org = useQuery({
     queryKey: ["hcm", "tree", date],
     enabled: !!date,
-    queryFn: () =>
-      action<{ employee: string; manager: string | null }[]>("org", { date }),
+    queryFn: () => action<{ employee: string; manager: string | null }[]>("org", { date }),
   });
   const manager = new Map(org.data?.map((x) => [x.employee, x.manager]));
   const delegated = records.find(
-    (x) =>
-      x.kind === "delegation" &&
-      x.body["start"]! <= date &&
-      x.body["end"]! >= date,
+    (x) => x.kind === "delegation" && x.body["start"]! <= date && x.body["end"]! >= date,
   );
   if (delegated && employee && delegated.body["manager"]) {
     for (const [id, head] of manager)
@@ -664,11 +627,7 @@ function Tree({
       </label>
       <label>
         Scénario
-        <select
-          className={input}
-          value={simulation}
-          onChange={(e) => preview(e.target.value)}
-        >
+        <select className={input} value={simulation} onChange={(e) => preview(e.target.value)}>
           <option value="">Rattachements à cette date</option>
           {records
             .filter((x) => x.kind === "scenario")
@@ -681,8 +640,8 @@ function Tree({
       </label>
       {delegated && (
         <p>
-          Délégation en cours sur le dossier sélectionné · aperçu fonctionnel
-          sans transfert de droits
+          Délégation en cours sur le dossier sélectionné · aperçu fonctionnel sans transfert de
+          droits
         </p>
       )}
       {org.isError && <p role="alert">Historique indisponible</p>}
@@ -718,14 +677,12 @@ function Folder({
   const [q, search] = useState("");
   const classes = useQuery({
     queryKey: ["hcm", "classes", employee],
-    queryFn: () =>
-      action<{ document: string; label: string }[]>("classes", { employee }),
+    queryFn: () => action<{ document: string; label: string }[]>("classes", { employee }),
   });
   const results = useQuery({
     queryKey: ["hcm", "search", employee, q],
     enabled: q.length > 0,
-    queryFn: () =>
-      action<{ document: string; excerpt: string }[]>("find", { employee, q }),
+    queryFn: () => action<{ document: string; excerpt: string }[]>("find", { employee, q }),
   });
   const policies = entries.filter((x) => x.kind === "policy");
   return (
@@ -736,8 +693,7 @@ function Folder({
           {p.body["name"]} ·{" "}
           {docs.some(
             (d) =>
-              d.document_type_id === p.body["type"] &&
-              (!d.expires_on || d.expires_on >= today()),
+              d.document_type_id === p.body["type"] && (!d.expires_on || d.expires_on >= today()),
           )
             ? "Présent"
             : "Manquant ou expiré"}
@@ -759,20 +715,14 @@ function Folder({
         <Button>Rechercher</Button>
       </form>
       {results.isError && <p role="alert">Index indisponible</p>}
-      {q && results.data?.length === 0 && (
-        <p>Aucun texte indexé correspondant.</p>
-      )}
+      {q && results.data?.length === 0 && <p>Aucun texte indexé correspondant.</p>}
       {docs.map((d) => {
-        const policy = policies.find(
-          (x) => x.body["type"] === d.document_type_id,
-        );
+        const policy = policies.find((x) => x.body["type"] === d.document_type_id);
         const months = Number(
           policy?.body["months"] ??
             types.find((x) => x.id === d.document_type_id)?.retention_months,
         );
-        const due = months
-          ? expiry(d.document_date ?? d.created_at.slice(0, 10), months)
-          : null;
+        const due = months ? expiry(d.document_date ?? d.created_at.slice(0, 10), months) : null;
         return (
           <p key={d.id} className="break-words text-sm">
             {d.file_name}{" "}
@@ -780,10 +730,7 @@ function Folder({
               ?.filter((c) => c.document === d.id)
               .map((c) => " · " + c.label)
               .join("")}
-            {due &&
-              " · Révision " +
-                due +
-                (due <= today() ? " (à traiter)" : "")}{" "}
+            {due && " · Révision " + due + (due <= today() ? " (à traiter)" : "")}{" "}
             {results.data?.find((y) => y.document === d.id)?.excerpt}
           </p>
         );
@@ -816,11 +763,7 @@ function Reports({ entries }: { entries: Entry[] }) {
     <section className="space-y-3">
       <label>
         Rapport
-        <select
-          className={input}
-          value={report}
-          onChange={(e) => select(e.target.value)}
-        >
+        <select className={input} value={report} onChange={(e) => select(e.target.value)}>
           <option value="">Tous les indicateurs</option>
           {entries
             .filter((x) => x.kind === "report")
@@ -846,9 +789,7 @@ function Reports({ entries }: { entries: Entry[] }) {
         ))}
         <Button>Comparer</Button>
       </form>
-      {data.isError && (
-        <p role="alert">Vérifiez les périodes et les habilitations.</p>
-      )}
+      {data.isError && <p role="alert">Vérifiez les périodes et les habilitations.</p>}
       {data.data && (
         <div className="overflow-auto">
           <table className="w-full text-sm">
@@ -862,24 +803,20 @@ function Reports({ entries }: { entries: Entry[] }) {
             </thead>
             <tbody>
               {Object.entries(indicators)
-                .filter(
-                  ([k]) => !conf || conf["indicators"]?.split(",").includes(k),
-                )
+                .filter(([k]) => !conf || conf["indicators"]?.split(",").includes(k))
                 .map(([k, v]) => {
                   const a = data.data[0]?.[k],
                     b = data.data[1]?.[k];
                   return (
                     <tr className="border-t" key={k}>
                       <td>{v}</td>
-                      {[a, b, a != null && b != null ? b - a : null].map(
-                        (n, i) => (
-                          <td key={i} className="text-right">
-                            {n?.toLocaleString("fr-SN", {
-                              maximumFractionDigits: 2,
-                            }) ?? "—"}
-                          </td>
-                        ),
-                      )}
+                      {[a, b, a != null && b != null ? b - a : null].map((n, i) => (
+                        <td key={i} className="text-right">
+                          {n?.toLocaleString("fr-SN", {
+                            maximumFractionDigits: 2,
+                          }) ?? "—"}
+                        </td>
+                      ))}
                     </tr>
                   );
                 })}
@@ -903,14 +840,10 @@ function Structure({
   const [company, select] = useState("");
   const find = (key: string | undefined) => entries.find((x) => x.id === key);
   const positions = entries.filter(
-    (x) =>
-      x.kind === "position" &&
-      (!company || find(x.body["cost"])?.body["company"] === company),
+    (x) => x.kind === "position" && (!company || find(x.body["cost"])?.body["company"] === company),
   );
   const count = positions.reduce((n, x) => n + Number(x.body["target"]), 0);
-  const active = staff.filter((s) =>
-    positions.some((x) => x.id === s.position),
-  );
+  const active = staff.filter((s) => positions.some((x) => x.id === s.position));
   return (
     <details>
       <summary className="cursor-pointer font-medium">
@@ -918,11 +851,7 @@ function Structure({
       </summary>
       <label>
         Entreprise
-        <select
-          value={company}
-          className={input}
-          onChange={(e) => select(e.target.value)}
-        >
+        <select value={company} className={input} onChange={(e) => select(e.target.value)}>
           <option value="">Toutes</option>
           {entries
             .filter((x) => x.kind === "company")
@@ -942,18 +871,14 @@ function Structure({
         return (
           <div className="border-b py-2" key={x.id}>
             <strong>
-              {find(cost?.body["company"])?.body["name"]} · {cost?.body["name"]}{" "}
-              · {x.body["name"]}
+              {find(cost?.body["company"])?.body["name"]} · {cost?.body["name"]} · {x.body["name"]}
             </strong>
             <p>
               {assigned.length} / {x.body["target"]} ·{" "}
-              {Math.max(0, Number(x.body["target"]) - assigned.length)}{" "}
-              vacant(s)
+              {Math.max(0, Number(x.body["target"]) - assigned.length)} vacant(s)
             </p>
             {assigned.map((s) => (
-              <p key={s.employee}>
-                {people.find((p) => p.id === s.employee)?.name}
-              </p>
+              <p key={s.employee}>{people.find((p) => p.id === s.employee)?.name}</p>
             ))}
           </div>
         );

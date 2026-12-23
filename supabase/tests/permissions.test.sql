@@ -25,6 +25,7 @@ DECLARE
   u_admin uuid := gen_random_uuid(); u_drh uuid := gen_random_uuid(); u_gest uuid := gen_random_uuid();
   u_paie uuid := gen_random_uuid(); u_mgr uuid := gen_random_uuid(); u_dir uuid := gen_random_uuid();
   u_aud uuid := gen_random_uuid(); u_site uuid := gen_random_uuid();
+  hidden_exit uuid;
   e_mgr uuid; e_lm uuid; e_one uuid; e_sub uuid; e_head uuid;
   n int; n2 int; txt text; ok boolean;
   total int := 0; failed int := 0; out text := '';
@@ -60,8 +61,11 @@ BEGIN
   INSERT INTO public.user_scopes (user_id, site_id) VALUES (u_site, sindia);
   SELECT count(DISTINCT employee_id) INTO expected_site FROM public.employee_sites WHERE site_id = sindia AND archived_at IS NULL;
 
+  SELECT id INTO STRICT hidden_exit FROM public.exits WHERE employee_id=e_lm LIMIT 1;
   -- ---------- admin_it ----------
   PERFORM pg_temp.act_as(u_admin);
+  ASSERT NOT EXISTS (SELECT FROM public.v_exit_details WHERE id=hidden_exit);
+  ASSERT NOT EXISTS (SELECT FROM rh_private.exit_fields(hidden_exit));
   SELECT count(*) INTO n FROM public.employees;
   total := total + 1; ok := n = 0; IF NOT ok THEN failed := failed + 1; END IF;
   out := out || format(E'\n[%s] admin_it ne voit aucun employé (%s)', CASE WHEN ok THEN 'OK' ELSE 'ÉCHEC' END, n);
@@ -155,6 +159,8 @@ BEGIN
 
   -- ---------- paie ----------
   PERFORM pg_temp.act_as(u_paie);
+  ASSERT EXISTS (SELECT FROM rh_private.exit_fields(hidden_exit)
+    WHERE reason_name='Motif confidentiel' AND reason_id IS NULL AND notes IS NULL);
   SELECT count(*) INTO n FROM public.compensation;
   total := total + 1; ok := n > 0; IF NOT ok THEN failed := failed + 1; END IF;
   out := out || format(E'\n[%s] paie voit les rémunérations (%s)', CASE WHEN ok THEN 'OK' ELSE 'ÉCHEC' END, n);

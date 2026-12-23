@@ -395,6 +395,7 @@ describe("module Employés (rendu réel)", () => {
     ]);
     expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
 
+    expect(screen.queryByText("Responsable hiérarchique")).not.toBeInTheDocument();
     const expectations: [string, RegExp][] = [
       ["Famille et contacts", /Moussa Diop/],
       ["Administration", /1234567890/],
@@ -408,6 +409,16 @@ describe("module Employés (rendu réel)", () => {
       fireEvent.mouseDown(screen.getByRole("tab", { name: tab }));
       fireEvent.click(screen.getByRole("tab", { name: tab }));
       expect(await screen.findByText(text, undefined, { timeout: 5000 })).toBeInTheDocument();
+      if (tab === "Poste") {
+        const section = screen
+          .getByRole("heading", { name: "Responsable hiérarchique" })
+          .closest("section")!;
+        await waitFor(() =>
+          expect(within(section).getByRole("button", { name: "Modifier" })).toBeEnabled(),
+        );
+        fireEvent.click(within(section).getByRole("button", { name: "Modifier" }));
+        expect(within(section).getByRole("combobox")).toBeInTheDocument();
+      }
       if (tab === "Famille et contacts") {
         expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
         fireEvent.click(

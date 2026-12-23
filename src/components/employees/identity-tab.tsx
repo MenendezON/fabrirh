@@ -23,13 +23,7 @@ import {
   type EmployeeForm,
   type SensitiveForm,
 } from "@/lib/employee-schemas";
-import {
-  employeeKey,
-  fullName,
-  managerOptionsQuery,
-  type EmployeeRecord,
-  type SensitiveRecord,
-} from "@/lib/employees";
+import { employeeKey, fullName, type EmployeeRecord, type SensitiveRecord } from "@/lib/employees";
 import { countryName, countryOptions } from "@/lib/countries";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
@@ -76,16 +70,13 @@ const toForm = (r: EmployeeRecord): EmployeeForm => ({
   email: r.email ?? "",
   professionalEmail: r.professional_email ?? "",
   nationalityCode: r.nationality_code ?? "",
-  managerId: r.manager_id ?? "",
+  managerId: "",
 });
 
 function CivilSection({ ctx }: { ctx: FicheContext }) {
   const { t, lang } = useI18n();
   const [editing, setEditing] = useState(false);
   const canEdit = ctx.can("employees", "edit") && !ctx.record.archived_at;
-  const { data: managers = [] } = useQuery(managerOptionsQuery);
-  const manager = managers.find((m) => m.employee_id === ctx.record.manager_id);
-
   const form = useForm<EmployeeForm>({
     resolver: zodResolver(employeeSchema),
     defaultValues: toForm(ctx.record),
@@ -96,7 +87,7 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
   const save = useEmployeeMutation(
     ctx.id,
     async (values: EmployeeForm) => {
-      const { matricule, ...rest } = toEmployeePayload(values);
+      const { matricule, manager_id: _manager, ...rest } = toEmployeePayload(values);
       // Le matricule est permanent, sauf s'il est encore provisoire (PROV-…) : il peut alors être remplacé une fois.
       const payload =
         isProvisional(ctx.record.matricule) && matricule ? { ...rest, matricule } : rest;
@@ -158,14 +149,6 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
               value: r.nationality_code ? countryName(r.nationality_code, lang) : null,
             },
             { label: t("idt.12"), value: r.address },
-            {
-              label: t("idt.13"),
-              value: manager
-                ? `${manager.first_names} ${manager.last_name} (${manager.matricule})`
-                : r.manager_id
-                  ? t("idt.manager_out")
-                  : null,
-            },
           ]}
         />
       ) : (
@@ -303,27 +286,6 @@ function CivilSection({ ctx }: { ctx: FicheContext }) {
           <div className="sm:col-span-2">
             <FormRow label={t("idt.12")} htmlFor="address" error={errors.address?.message}>
               <Input id="address" placeholder={t("idt.22")} {...register("address")} />
-            </FormRow>
-          </div>
-          <div className="sm:col-span-2">
-            <FormRow label={t("idt.13")} error={errors.managerId?.message} hint={t("idt.23")}>
-              <Controller
-                control={control}
-                name="managerId"
-                render={({ field }) => (
-                  <SelectInput
-                    value={field.value}
-                    onChange={field.onChange}
-                    emptyLabel={t("common.none")}
-                    options={managers
-                      .filter((m) => m.employee_id !== ctx.id)
-                      .map((m) => ({
-                        value: m.employee_id ?? "",
-                        label: `${m.last_name} ${m.first_names} (${m.matricule})`,
-                      }))}
-                  />
-                )}
-              />
             </FormRow>
           </div>
           <div className="flex justify-end gap-2 sm:col-span-2">

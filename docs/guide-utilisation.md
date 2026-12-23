@@ -161,6 +161,8 @@ Le menu **Documentation API** donne accès à Swagger ; les intégrations de lec
 
 ## 13. Dossier salarié et pilotage
 
+Dans **Personnel → fiche salarié → Poste → Responsable hiérarchique**, cliquez sur **Modifier** pour changer le supérieur direct. Le champ est aussi disponible lors de la création du salarié.
+
 Ouvrez la fiche salarié. Utilisez **Famille et contacts** pour les urgences et les personnes à charge, **Administration** pour la pièce d’identité, la protection sociale et l’expatriation, **Rémunération** pour la banque et **Documents** pour les pièces partagées. Retrouvez les clauses et règles dans **Paramètres**, les comparaisons dans **Pilotage et rapports**. Les modifications sont versionnées. Dans **Organisation et organigramme**, créez le groupe, la société, le centre de coûts et la fiche de poste avant d’affecter les salariés. Dans **Contrats et sortie**, un deuxième responsable doit approuver le texte soumis.
 
 Dans **Mon profil → Documents → Documents partagés et signatures**, relisez le texte approuvé avant de confirmer votre signature interne. Consultez les pièces partagées dans Documents selon vos habilitations.
@@ -188,7 +190,7 @@ Ouvrir **Fiche salarié → Contrats et sortie** pour créer le dossier, puis **
 
 Dans **Demandes et approbations → Demandes de journaliers**, un superviseur ou un manager choisit **Nouvelle demande**. Le compte connecté et la date sont enregistrés automatiquement. Sélectionnez le département parmi les départements actifs. Indiquez le poste, la quantité, les dates de début et de fin et le shift du matin ou du soir.
 
-Choisissez deux autres personnes distinctes. Les listes HOD et COO présentent les mêmes responsables avec leur unité. Pour y figurer, il faut un compte Manager ou Direction lié à un salarié en poste, une affectation directe à un département ou une direction et au moins un collaborateur direct en poste dans cette unité ou ses sous-unités. Le demandeur est exclu. Vérifiez les noms avant de soumettre.
+Les listes HOD et COO affichent les responsables hiérarchiques en poste désignés sur au moins une fiche active, avec leur matricule et leur unité si elle est renseignée. Choisissez deux personnes distinctes du demandeur et l’une de l’autre. Les responsables sans compte actif sont grisés. Pour valider, le responsable doit rester en poste et encadrer au moins un salarié actif.
 
 Les responsables utilisent **À traiter**. Le HOD valide en premier et le COO en dernier. Pour retourner le dossier, indiquez un motif. Le demandeur retrouve la demande dans **Mes demandes**, la corrige et la renvoie au HOD, même après un retour du COO. Ouvrez **Historique** pour comparer les soumissions et lire les commentaires.
 

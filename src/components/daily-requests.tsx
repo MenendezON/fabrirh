@@ -38,7 +38,7 @@ type Board = {
   name: string;
   create: boolean;
   departments: { id: string; name: string; parent: string | null }[];
-  people: { id: string; name: string; unit: string }[];
+  people: { id: string | null; name: string; unit: string | null; number: string }[];
   items: Item[];
 };
 const field = "mt-1 block w-full min-w-0 rounded-md border bg-background px-3 py-2";
@@ -228,8 +228,9 @@ export function DailyRequests() {
                         : l("Aucun responsable éligible", "No eligible approvers")}
                     </option>
                     {b!.people.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name || p.id} · {p.unit}
+                      <option key={p.number} value={p.id ?? ""} disabled={!p.id}>
+                        {p.name} ({p.number}){p.unit ? " · " + p.unit : ""}
+                        {!p.id ? l(" — Sans compte actif", " — No active account") : ""}
                       </option>
                     ))}
                   </select>

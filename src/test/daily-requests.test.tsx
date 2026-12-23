@@ -48,10 +48,21 @@ it("soumet les responsables choisis sans usurper la date ni le demandeur", async
   expect(screen.getAllByText("Binta (0120) · Production")).toHaveLength(2);
   expect(screen.getAllByText("Cheikh (0031) · Usine")).toHaveLength(2);
   for (const option of screen.getAllByText("Moussa (0212) — Sans compte actif"))
-    expect(option).toBeDisabled();
+    expect(option).toBeEnabled();
   fireEvent.change(dept!, { target: { value: "prod" } });
-  fireEvent.change(hod!, { target: { value: "b" } });
-  fireEvent.change(coo!, { target: { value: "c" } });
+  fireEvent.change(hod!, { target: { value: "0212" } });
+  expect(hod).toHaveValue("0212");
+  expect(screen.getByText(/Envoi bloqué/)).toBeInTheDocument();
+  expect(screen.getByText("Soumettre au HOD")).toBeDisabled();
+  fireEvent.change(hod!, { target: { value: "0120" } });
+  fireEvent.change(coo!, { target: { value: "0120" } });
+  expect(screen.getByText("Soumettre au HOD")).toBeDisabled();
+  fireEvent.change(coo!, { target: { value: "0031" } });
+  fireEvent.change(screen.getByLabelText("Date de début"), { target: { value: "2027-01-03" } });
+  expect(screen.getByText(/La date de fin doit/)).toBeInTheDocument();
+  expect(screen.getByText("Soumettre au HOD")).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("Date de fin"), { target: { value: "2027-01-03" } });
+  expect(screen.getByText("Soumettre au HOD")).toBeEnabled();
   fireEvent.click(screen.getByText("Soumettre au HOD"));
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith("daily_requests", {
@@ -59,8 +70,8 @@ it("soumet les responsables choisis sans usurper la date ni le demandeur", async
       body: {
         job: "Agent",
         quantity: "2",
-        starts: "2027-01-01",
-        ends: "2027-01-02",
+        starts: "2027-01-03",
+        ends: "2027-01-03",
         department_id: "prod",
         shift: "morning",
         hod: "b",
@@ -82,6 +93,40 @@ it("affiche le parcours et impose le motif du retour", async () => {
     expect(rpc).toHaveBeenCalledWith("daily_requests", {
       op: "return",
       body: { id: "x", rev: 3, note: "Corriger la quantité" },
+    }),
+  );
+});
+it("valide aussi les dates après un retour au demandeur", async () => {
+  mount([
+    {
+      id: "x",
+      rev: 2,
+      stage: "returned",
+      requester: "a",
+      hod: "b",
+      coo: "c",
+      names: ["Ali", "Binta", "Cheikh"],
+      events: [],
+      job: "Agent",
+      department_id: "prod",
+      quantity: 1,
+      starts: "2027-01-05",
+      ends: "2027-01-06",
+      shift: "morning",
+    },
+  ]);
+  const submit = await screen.findByText("Renvoyer au HOD");
+  const end = screen.getByLabelText("Date de fin");
+  expect(end).toHaveAttribute("min", "2027-01-05");
+  fireEvent.change(end, { target: { value: "2027-01-04" } });
+  expect(submit).toBeDisabled();
+  fireEvent.change(end, { target: { value: "2027-01-05" } });
+  expect(submit).toBeEnabled();
+  fireEvent.click(submit);
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith("daily_requests", {
+      op: "submit",
+      body: expect.objectContaining({ id: "x", rev: 2, hod: "b", coo: "c", ends: "2027-01-05" }),
     }),
   );
 });

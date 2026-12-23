@@ -190,7 +190,7 @@ Ouvrir **Accueil → Gestion des départs**. Le module concerne les nouvelles pr
 
 Dans **Demandes et approbations → Demandes de journaliers**, un superviseur ou un manager choisit **Nouvelle demande**. Le compte connecté et la date sont enregistrés automatiquement. Sélectionnez le département parmi les départements actifs. Indiquez le poste, la quantité, les dates de début et de fin et le shift du matin ou du soir.
 
-Les listes HOD et COO affichent les responsables hiérarchiques en poste désignés sur au moins une fiche active, avec leur matricule et leur unité si elle est renseignée. Choisissez deux personnes distinctes du demandeur et l’une de l’autre. Les responsables sans compte actif sont grisés. Pour valider, le responsable doit rester en poste et encadrer au moins un salarié actif.
+Les listes HOD et COO affichent les responsables hiérarchiques en poste désignés sur au moins une fiche active, avec leur matricule et leur unité si elle est renseignée. Choisissez deux personnes distinctes du demandeur et l’une de l’autre. Tous les noms sont sélectionnables. Si le compte d’un responsable est absent ou inactif, la soumission reste bloquée. Faites vérifier le rattachement par l’administrateur IT ou choisissez un autre responsable habilité. La date de fin peut être identique à la date de début ou postérieure. Pour valider, le responsable doit rester en poste et encadrer au moins un salarié actif.
 
 Les responsables utilisent **À traiter**. Le HOD valide en premier et le COO en dernier. Pour retourner le dossier, indiquez un motif. Le demandeur retrouve la demande dans **Mes demandes**, la corrige et la renvoie au HOD, même après un retour du COO. Ouvrez **Historique** pour comparer les soumissions et lire les commentaires.
 

@@ -125,10 +125,14 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 | `docs/hebergement.md` | Installation, configuration Auth, déploiement et e-mails |
 | `docs/qualite-web.md` | Accessibilité, confidentialité, sécurité et performance |
 <<<<<<< HEAD
+<<<<<<< HEAD
 | `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 19, 25 et 26 et procédure |
 =======
 | `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 23 et procédure |
 >>>>>>> d43b6b1 (Relier les demandes de journaliers aux départements et responsables de l’organigramme, préciser la portée des unités)
+=======
+| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 24 et procédure |
+>>>>>>> b84cdd6 (Déplacer le responsable hiérarchique vers Poste et lister tous les responsables directs pour HOD et COO)
 | `supabase/tests/local/README.md` | Tests SQL locaux isolés |
 | `src/routes/README.md` | Conventions de routage |
 | `AGENTS.md` | Règles de collaboration et de développement |

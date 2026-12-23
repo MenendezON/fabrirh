@@ -389,6 +389,7 @@ describe("module Employés (rendu réel)", () => {
     ]);
     expect(await screen.findByText("1234567890")).toBeInTheDocument();
 
+    expect(screen.queryByText("Responsable hiérarchique")).not.toBeInTheDocument();
     const expectations: [string, RegExp][] = [
       ["Poste", /Historique/],
       ["Contrats et sortie", /Échéance proche/],
@@ -400,6 +401,26 @@ describe("module Employés (rendu réel)", () => {
       fireEvent.mouseDown(screen.getByRole("tab", { name: tab }));
       fireEvent.click(screen.getByRole("tab", { name: tab }));
       expect(await screen.findByText(text, undefined, { timeout: 5000 })).toBeInTheDocument();
+      if (tab === "Poste") {
+        const section = screen
+          .getByRole("heading", { name: "Responsable hiérarchique" })
+          .closest("section")!;
+        await waitFor(() =>
+          expect(within(section).getByRole("button", { name: "Modifier" })).toBeEnabled(),
+        );
+        fireEvent.click(within(section).getByRole("button", { name: "Modifier" }));
+        expect(within(section).getByRole("combobox")).toBeInTheDocument();
+      }
+      if (tab === "Famille et contacts") {
+        expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
+        fireEvent.click(
+          await screen.findByRole("button", { name: "Autres contacts et personnes à charge" }),
+        );
+        expect(await screen.findByText("Contact supplémentaire")).toBeInTheDocument();
+        expect(screen.queryByRole("combobox", { name: "Salarié" })).not.toBeInTheDocument();
+      }
+      if (tab === "Administration")
+        expect(screen.queryByText("Moussa Diop")).not.toBeInTheDocument();
       if (tab === "Documents") expect(screen.getByText("Expiré")).toBeInTheDocument();
     }
     expect(reactErrors()).toEqual([]);

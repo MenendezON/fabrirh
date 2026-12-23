@@ -1,10 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-<<<<<<< HEAD
 Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 19, puis 25 et 26 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
-=======
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 23 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
->>>>>>> d43b6b1 (Relier les demandes de journaliers aux départements et responsables de l’organigramme, préciser la portée des unités)
 
 | Script | Contenu | Domaine |
 |---|---|---|

@@ -7,8 +7,7 @@ $$;
 insert into user_roles(user_id,role) values
  ('10000000-0000-4000-8000-000000000001','manager'),
  ('10000000-0000-4000-8000-000000000002','superviseur'),
- ('10000000-0000-4000-8000-000000000004','manager'),
- ('10000000-0000-4000-8000-000000000005','direction');
+ ('10000000-0000-4000-8000-000000000004','manager');
 insert into org_units(id,name,type) values
  ('20000000-0000-4000-8000-000000000001','Usine','direction'),
  ('20000000-0000-4000-8000-000000000002','Logistique','departement'),
@@ -19,8 +18,8 @@ update org_units set parent_id='20000000-0000-4000-8000-000000000001' where name
 update org_units set parent_id='20000000-0000-4000-8000-000000000002' where name='Transport';
 insert into assignments(employee_id,org_unit_id,start_date)
 select employee_id,(case email when 'test5@example.test' then '20000000-0000-4000-8000-000000000001'
- when 'test4@example.test' then '20000000-0000-4000-8000-000000000002'
- else '20000000-0000-4000-8000-000000000003' end)::uuid,current_date from profiles;
+ when 'test4@example.test' then '20000000-0000-4000-8000-000000000003'
+ else '20000000-0000-4000-8000-000000000003' end)::uuid,current_date from profiles where email<>'test5@example.test';
 update employees set manager_id=(select employee_id from profiles where email='test4@example.test')
  where id=(select employee_id from profiles where email='test3@example.test');
 update employees set manager_id=(select employee_id from profiles where email='test5@example.test')
@@ -36,6 +35,8 @@ begin
  d:=daily_requests('list');
  assert jsonb_array_length(d->'departments')=1 and d#>>'{departments,0,name}'='Logistique';
  assert jsonb_array_length(d->'people')=2;
+ assert d->'people' @> '[{"id":"10000000-0000-4000-8000-000000000005","unit":null},{"id":"10000000-0000-4000-8000-000000000004","unit":"Transport"}]';
+ begin perform daily_requests('submit',b||'{"hod":"10000000-0000-4000-8000-000000000001"}'); raise exception 'manager without reports'; exception when insufficient_privilege then null; end;
  begin perform daily_requests('submit',b||'{"department_id":"20000000-0000-4000-8000-000000000004"}'); raise exception 'archived'; exception when insufficient_privilege then null; end;
  begin perform daily_requests('submit',b||'{"department_id":"20000000-0000-4000-8000-000000000001"}'); raise exception 'direction'; exception when insufficient_privilege then null; end;
  begin perform daily_requests('submit',b||'{"quantity":0}'); raise exception 'quantity'; exception when check_violation then null; end;
@@ -59,6 +60,7 @@ begin
  begin perform daily_requests('approve',b||'{"rev":1}'); raise exception 'stale'; exception when insufficient_privilege then null; end;
  perform daily_requests('approve',b||'{"rev":3}');
  perform pg_temp.login(5);
+ assert daily_requests('list')#>>'{items,0,stage}'='coo';
  perform daily_requests('return',b||'{"rev":4,"note":"shift"}');
  perform pg_temp.login(2);
  perform daily_requests('submit',b||'{"rev":5,"shift":"evening"}');
@@ -94,5 +96,10 @@ begin
  select r.id,p.id,'unit' from roles r,permissions p where r.code='superviseur' and p.resource='employees' and p.action='view';
  assert has_permission_on('employees','view',sub);
  assert not has_permission_on('employees','view',outside_unit);
+end $$;
+update profiles set archived_at=now() where email='test5@example.test';
+do $$
+begin
+ assert daily_requests('list')->'people' @> '[{"id":null}]';
 end $$;
 rollback;

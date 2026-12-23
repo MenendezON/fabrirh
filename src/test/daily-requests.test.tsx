@@ -19,8 +19,9 @@ function mount(items: unknown[] = []) {
       create: true,
       departments: [{ id: "prod", name: "Production", parent: "Usine" }],
       people: [
-        { id: "b", name: "Binta", unit: "Production" },
-        { id: "c", name: "Cheikh", unit: "Usine" },
+        { id: null, name: "Moussa", number: "0212", unit: null },
+        { id: "b", name: "Binta", number: "0120", unit: "Production" },
+        { id: "c", name: "Cheikh", number: "0031", unit: "Usine" },
       ],
       items,
     },
@@ -44,8 +45,10 @@ it("soumet les responsables choisis sans usurper la date ni le demandeur", async
     fireEvent.change(screen.getByLabelText(label!), { target: { value } });
   }
   const [dept, , hod, coo] = screen.getAllByRole("combobox");
-  expect(screen.getAllByText("Binta · Production")).toHaveLength(2);
-  expect(screen.getAllByText("Cheikh · Usine")).toHaveLength(2);
+  expect(screen.getAllByText("Binta (0120) · Production")).toHaveLength(2);
+  expect(screen.getAllByText("Cheikh (0031) · Usine")).toHaveLength(2);
+  for (const option of screen.getAllByText("Moussa (0212) — Sans compte actif"))
+    expect(option).toBeDisabled();
   fireEvent.change(dept!, { target: { value: "prod" } });
   fireEvent.change(hod!, { target: { value: "b" } });
   fireEvent.change(coo!, { target: { value: "c" } });

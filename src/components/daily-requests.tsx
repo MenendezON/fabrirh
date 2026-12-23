@@ -109,175 +109,8 @@ export function DailyRequests() {
     );
   }
   function form(d?: Item) {
-    function decide(button: HTMLButtonElement, op: "return" | "approve") {
-      if (!d) return;
-      const note = button.form!.querySelector("textarea")!;
-      if (op === "return" && !note.value.trim()) {
-        note.setCustomValidity(l("Indiquez le motif du retour.", "Explain the return."));
-        note.reportValidity();
-        return;
-      }
-      save.mutate({ op, body: { id: d.id, rev: d.rev, note: note.value.trim() } });
-    }
-    const edit = !d || d.stage === "returned";
     return (
-      <form
-        key={d?.rev || "new"}
-        className="space-y-3 rounded-lg bg-muted/40 p-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          if (!edit) return;
-          const body: Record<string, string | number> = {};
-          data.forEach((v, k) => (body[k] = String(v).trim()));
-          if (d) {
-            body["id"] = d.id;
-            body["rev"] = d.rev;
-          }
-          save.mutate({ op: "submit", body });
-        }}
-      >
-        {edit && (
-          <>
-            <p>
-              {steps[0]} · {b!.name} · {formatDate(d?.created || new Date())}
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {(["job", "department", "quantity", "starts", "ends"] as const).map((key, i) => (
-                <label key={key}>
-                  {
-                    [
-                      l("Poste du journalier", "Job"),
-                      l("Département", "Department"),
-                      l("Nombre de journaliers", "Workers"),
-                      l("Date de début", "Start date"),
-                      l("Date de fin", "End date"),
-                    ][i]
-                  }
-                  {key === "department" ? (
-                    <select
-                      name="department_id"
-                      required
-                      className={field}
-                      defaultValue={d?.department_id || ""}
-                    >
-                      <option value="">
-                        {b!.departments.length
-                          ? l("Choisir un département", "Select department")
-                          : l("Aucun département actif", "No active departments")}
-                      </option>
-                      {b!.departments.map((u) => (
-                        <option value={u.id} key={u.id}>
-                          {u.name}
-                          {u.parent ? " · " + u.parent : ""}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      className={field}
-                      required
-                      name={key}
-                      defaultValue={d?.[key]}
-                      type={i < 2 ? "text" : i === 2 ? "number" : "date"}
-                      min={i === 2 ? 1 : key === "ends" ? d?.starts : undefined}
-                      maxLength={160}
-                      onChange={(e) => {
-                        const f = e.currentTarget.form!;
-                        if (key === "starts")
-                          (f.elements.namedItem("ends") as HTMLInputElement).min = e.target.value;
-                      }}
-                    />
-                  )}
-                </label>
-              ))}
-              <label>
-                Shift
-                <select className={field} name="shift" defaultValue={d?.shift}>
-                  <option value="morning">{shifts[0]}</option>
-                  <option value="evening">{shifts[1]}</option>
-                </select>
-              </label>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(["hod", "coo"] as const).map((key, i) => (
-                <label key={key}>
-                  {steps[i + 1]}
-                  <select
-                    className={field}
-                    required
-                    name={key}
-                    defaultValue={d?.[key] || ""}
-                    onChange={(e) => {
-                      const f = e.currentTarget.form!;
-                      const coo = f.elements.namedItem("coo") as HTMLSelectElement;
-                      coo.setCustomValidity(
-                        coo.value &&
-                          coo.value === (f.elements.namedItem("hod") as HTMLSelectElement).value
-                          ? l(
-                              "Choisissez deux responsables distincts.",
-                              "Choose two different approvers.",
-                            )
-                          : "",
-                      );
-                    }}
-                  >
-                    <option value="">
-                      {b!.people.length
-                        ? l("Choisir un responsable", "Select approver")
-                        : l("Aucun responsable éligible", "No eligible approvers")}
-                    </option>
-                    {b!.people.map((p) => (
-                      <option key={p.number} value={p.id ?? ""} disabled={!p.id}>
-                        {p.name} ({p.number}){p.unit ? " · " + p.unit : ""}
-                        {!p.id ? l(" — Sans compte actif", " — No active account") : ""}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-          </>
-        )}
-        <label className="block">
-          {edit
-            ? l("Commentaire", "Comment")
-            : l("Commentaire obligatoire en cas de retour", "Comment required for returns")}
-          <textarea
-            className={field}
-            name="note"
-            maxLength={2000}
-            onChange={(e) => e.target.setCustomValidity("")}
-          />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {edit ? (
-            <Button disabled={save.isPending}>
-              {d ? l("Renvoyer au HOD", "Resubmit to HOD") : l("Soumettre au HOD", "Submit to HOD")}
-            </Button>
-          ) : (
-            <>
-              <Button
-                disabled={save.isPending}
-                type="button"
-                onClick={(e) => decide(e.currentTarget, "approve")}
-              >
-                {d.stage === "hod"
-                  ? l("Valider et transmettre au COO", "Approve and forward to COO")
-                  : l("Approuver", "Approve")}
-              </Button>
-              <Button
-                disabled={save.isPending}
-                type="button"
-                onClick={(e) => decide(e.currentTarget, "return")}
-                variant="outline"
-              >
-                {l("Retourner au demandeur", "Return to requester")}
-              </Button>
-            </>
-          )}
-        </div>
-      </form>
+      <RequestForm key={d?.rev ?? "new"} d={d} b={b!} steps={steps} shifts={shifts} save={save} />
     );
   }
   return (
@@ -397,5 +230,219 @@ export function DailyRequests() {
         );
       })}
     </section>
+  );
+}
+
+function RequestForm({
+  d,
+  b,
+  steps,
+  shifts,
+  save,
+}: {
+  d: Item | undefined;
+  b: Board;
+  steps: string[];
+  shifts: string[];
+  save: {
+    isPending: boolean;
+    mutate: (value: { op: string; body: Record<string, string | number> }) => void;
+  };
+}) {
+  const { lang } = useI18n();
+  const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
+  const [dates, setDates] = useState({ starts: d?.starts ?? "", ends: d?.ends ?? "" });
+  const [selected, setSelected] = useState(() => ({
+    hod: b.people.find((p) => p.id === d?.hod)?.number ?? "",
+    coo: b.people.find((p) => p.id === d?.coo)?.number ?? "",
+  }));
+  const hod = b.people.find((p) => p.number === selected.hod);
+  const coo = b.people.find((p) => p.number === selected.coo);
+  const invalidDates = !!dates.starts && !!dates.ends && dates.ends < dates.starts;
+  const duplicate = !!hod && hod === coo;
+  const blocked = invalidDates || duplicate || !hod?.id || !coo?.id;
+
+  function decide(button: HTMLButtonElement, op: "return" | "approve") {
+    if (!d) return;
+    const note = button.form!.querySelector("textarea")!;
+    if (op === "return" && !note.value.trim()) {
+      note.setCustomValidity(l("Indiquez le motif du retour.", "Explain the return."));
+      note.reportValidity();
+      return;
+    }
+    save.mutate({ op, body: { id: d.id, rev: d.rev, note: note.value.trim() } });
+  }
+  const edit = !d || d.stage === "returned";
+  return (
+    <form
+      key={d?.rev || "new"}
+      className="space-y-3 rounded-lg bg-muted/40 p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        if (!edit || blocked || !hod?.id || !coo?.id) return;
+        data.set("hod", hod.id);
+        data.set("coo", coo.id);
+        const body: Record<string, string | number> = {};
+        data.forEach((v, k) => (body[k] = String(v).trim()));
+        if (d) {
+          body["id"] = d.id;
+          body["rev"] = d.rev;
+        }
+        save.mutate({ op: "submit", body });
+      }}
+    >
+      {edit && (
+        <>
+          <p>
+            {steps[0]} · {b.name} · {formatDate(d?.created || new Date())}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(["job", "department", "quantity", "starts", "ends"] as const).map((key, i) => (
+              <label key={key}>
+                {
+                  [
+                    l("Poste du journalier", "Job"),
+                    l("Département", "Department"),
+                    l("Nombre de journaliers", "Workers"),
+                    l("Date de début", "Start date"),
+                    l("Date de fin", "End date"),
+                  ][i]
+                }
+                {key === "department" ? (
+                  <select
+                    name="department_id"
+                    required
+                    className={field}
+                    defaultValue={d?.department_id || ""}
+                  >
+                    <option value="">
+                      {b.departments.length
+                        ? l("Choisir un département", "Select department")
+                        : l("Aucun département actif", "No active departments")}
+                    </option>
+                    {b.departments.map((u) => (
+                      <option value={u.id} key={u.id}>
+                        {u.name}
+                        {u.parent ? " · " + u.parent : ""}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    className={field}
+                    required
+                    name={key}
+                    type={i < 2 ? "text" : i === 2 ? "number" : "date"}
+                    min={i === 2 ? 1 : key === "ends" ? dates.starts : undefined}
+                    maxLength={160}
+                    {...(key === "starts" || key === "ends"
+                      ? {
+                          value: dates[key],
+                          onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                            setDates({ ...dates, [key]: e.currentTarget.value }),
+                          "aria-invalid": key === "ends" && invalidDates,
+                        }
+                      : { defaultValue: d?.[key] })}
+                  />
+                )}
+              </label>
+            ))}
+            <label>
+              Shift
+              <select className={field} name="shift" defaultValue={d?.shift}>
+                <option value="morning">{shifts[0]}</option>
+                <option value="evening">{shifts[1]}</option>
+              </select>
+            </label>
+          </div>
+          {invalidDates && (
+            <p role="alert" className="text-destructive">
+              {l(
+                "La date de fin doit être supérieure ou égale à la date de début.",
+                "The end date must be on or after the start date.",
+              )}
+            </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(["hod", "coo"] as const).map((key, i) => (
+              <label key={key}>
+                {steps[i + 1]}
+                <select
+                  className={field}
+                  required
+                  name={key}
+                  value={selected[key]}
+                  onChange={(e) => setSelected({ ...selected, [key]: e.currentTarget.value })}
+                >
+                  <option value="">
+                    {b.people.length
+                      ? l("Choisir un responsable", "Select approver")
+                      : l("Aucun responsable éligible", "No eligible approvers")}
+                  </option>
+                  {b.people.map((p) => (
+                    <option key={p.number} value={p.number}>
+                      {p.name} ({p.number}){p.unit ? " · " + p.unit : ""}
+                      {!p.id ? l(" — Sans compte actif", " — No active account") : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          {duplicate && (
+            <p role="alert" className="text-destructive">
+              {l("Choisissez deux responsables distincts.", "Choose two different approvers.")}
+            </p>
+          )}
+          {(b.people.filter((p) => p.id).length < 2 || [hod, coo].some((p) => p && !p.id)) && (
+            <p role="status" className="rounded-md border bg-background p-3">
+              {l(
+                "Envoi bloqué. Le HOD et le COO doivent chacun avoir un compte actif lié à leur fiche. Choisissez deux responsables avec un compte actif ou demandez à l’administrateur IT de vérifier les comptes.",
+                "Submission blocked. Both approvers need active linked accounts. Choose two eligible approvers or contact IT.",
+              )}
+            </p>
+          )}
+        </>
+      )}
+      <label className="block">
+        {edit
+          ? l("Commentaire", "Comment")
+          : l("Commentaire obligatoire en cas de retour", "Comment required for returns")}
+        <textarea
+          className={field}
+          name="note"
+          maxLength={2000}
+          onChange={(e) => e.target.setCustomValidity("")}
+        />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        {edit ? (
+          <Button disabled={save.isPending || blocked}>
+            {d ? l("Renvoyer au HOD", "Resubmit to HOD") : l("Soumettre au HOD", "Submit to HOD")}
+          </Button>
+        ) : (
+          <>
+            <Button
+              disabled={save.isPending}
+              type="button"
+              onClick={(e) => decide(e.currentTarget, "approve")}
+            >
+              {d.stage === "hod"
+                ? l("Valider et transmettre au COO", "Approve and forward to COO")
+                : l("Approuver", "Approve")}
+            </Button>
+            <Button
+              disabled={save.isPending}
+              type="button"
+              onClick={(e) => decide(e.currentTarget, "return")}
+              variant="outline"
+            >
+              {l("Retourner au demandeur", "Return to requester")}
+            </Button>
+          </>
+        )}
+      </div>
+    </form>
   );
 }

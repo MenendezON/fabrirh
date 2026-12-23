@@ -40,6 +40,8 @@ begin
  begin perform daily_requests('submit',b||'{"department_id":"20000000-0000-4000-8000-000000000004"}'); raise exception 'archived'; exception when insufficient_privilege then null; end;
  begin perform daily_requests('submit',b||'{"department_id":"20000000-0000-4000-8000-000000000001"}'); raise exception 'direction'; exception when insufficient_privilege then null; end;
  begin perform daily_requests('submit',b||'{"quantity":0}'); raise exception 'quantity'; exception when check_violation then null; end;
+ begin perform daily_requests('submit',b||'{"ends":"2026-12-31"}'); raise exception 'invalid dates'; exception when check_violation then null; end;
+ b:=b||'{"ends":"2027-01-01"}';
  b:=b||jsonb_build_object('id',daily_requests('submit',b));
  perform pg_temp.login(3);
  assert daily_requests('list')->'items'='[]';

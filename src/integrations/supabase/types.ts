@@ -2051,10 +2051,7 @@ export type Database = {
       };
     };
     Functions: {
-<<<<<<< HEAD
       daily_requests: { Args: { op: string; body?: Json }; Returns: Json };
-=======
->>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
       fiche_records: { Args: { area: string; employee_key?: string | null }; Returns: Json };
       fr_requests: { Args: { op: string; body: Json }; Returns: Json };
       fr_partner: { Args: { op: string; body: Json }; Returns: Json };

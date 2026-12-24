@@ -409,7 +409,6 @@ describe("module Employés (rendu réel)", () => {
       fireEvent.mouseDown(screen.getByRole("tab", { name: tab }));
       fireEvent.click(screen.getByRole("tab", { name: tab }));
       expect(await screen.findByText(text, undefined, { timeout: 5000 })).toBeInTheDocument();
-<<<<<<< HEAD
       if (tab === "Poste") {
         const section = screen
           .getByRole("heading", { name: "Responsable hiérarchique" })
@@ -420,8 +419,6 @@ describe("module Employés (rendu réel)", () => {
         fireEvent.click(within(section).getByRole("button", { name: "Modifier" }));
         expect(within(section).getByRole("combobox")).toBeInTheDocument();
       }
-=======
->>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
       if (tab === "Famille et contacts") {
         expect(screen.queryByText("1234567890")).not.toBeInTheDocument();
         fireEvent.click(

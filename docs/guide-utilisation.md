@@ -141,6 +141,8 @@ L'interrupteur de notifications e-mail contrôle la mise en file des alertes con
 
 Le bouton **Importer** sur la page Employés est réservé aux droits d'import (DRH/gestionnaire RH par défaut). Il permet de télécharger un modèle Excel/CSV (avec colonnes attendues), de sélectionner un fichier, de vérifier sa structure et de lancer une simulation. Les valeurs ou référentiels non reconnus et les anomalies sont signalés ; exportez le rapport disponible, corrigez le fichier ou les référentiels, puis recommencez.
 
+La simulation reprend la durée maximale configurée par les RH et signale les écarts entre catégorie et statut. Les matricules numériques courts sont complétés sur quatre chiffres. Vérifiez le nom et les prénoms de la première ligne de chaque salarié. Des identités divergentes pour un même matricule bloquent la création.
+
 **La simulation ne crée aucune fiche.** Après correction des alertes, la DRH peut sélectionner **Créer les dossiers** puis confirmer le nombre de salariés. La reprise crée uniquement de nouveaux dossiers, par lots de 500 au maximum. Un matricule existant annule le lot. Rapprochez les effectifs, les contrats et les rémunérations après chaque import.
 
 ## 11. API et documentation technique (administrateur IT)
@@ -159,17 +161,9 @@ Le menu **Documentation API** donne accès à Swagger ; les intégrations de lec
 
 ## 13. Dossier salarié et pilotage
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-Dans **Accueil → Espace HCM**, la DRH choisit une fonction puis, si nécessaire, un salarié. Les modifications sont versionnées. Dans Organisation, créez le groupe, la société, le centre de coûts et la fiche de poste avant d’affecter les salariés. Dans Contrats, un deuxième responsable doit approuver le texte soumis.
-=======
 Dans **Personnel → fiche salarié → Poste → Responsable hiérarchique**, cliquez sur **Modifier** pour changer le supérieur direct. Le champ est aussi disponible lors de la création du salarié.
 
 Ouvrez la fiche salarié. Utilisez **Famille et contacts** pour les urgences et les personnes à charge, **Administration** pour la pièce d’identité, la protection sociale et l’expatriation, **Rémunération** pour la banque et **Documents** pour les pièces partagées. Retrouvez les clauses et règles dans **Paramètres**, les comparaisons dans **Pilotage et rapports**. Les modifications sont versionnées. Dans **Organisation et organigramme**, créez le groupe, la société, le centre de coûts et la fiche de poste avant d’affecter les salariés. Dans **Contrats et sortie**, un deuxième responsable doit approuver le texte soumis.
->>>>>>> b84cdd6 (Déplacer le responsable hiérarchique vers Poste et lister tous les responsables directs pour HOD et COO)
-=======
-Ouvrez la fiche salarié. Utilisez **Famille et contacts** pour les urgences et les personnes à charge, **Administration** pour la pièce d’identité, la protection sociale et l’expatriation, **Rémunération** pour la banque et **Documents** pour les pièces partagées. Retrouvez les clauses et règles dans **Paramètres**, les comparaisons dans **Pilotage et rapports**. Les modifications sont versionnées. Dans **Organisation et organigramme**, créez le groupe, la société, le centre de coûts et la fiche de poste avant d’affecter les salariés. Dans **Contrats et sortie**, un deuxième responsable doit approuver le texte soumis.
->>>>>>> 6d5059d (Unifier la fiche salarié et intégrer les fonctions HCM aux rubriques métier et aux validations)
 
 Dans **Mon profil → Documents → Documents partagés et signatures**, relisez le texte approuvé avant de confirmer votre signature interne. Consultez les pièces partagées dans Documents selon vos habilitations.
 

@@ -1,3 +1,4 @@
+import { settingsQuery } from "@/lib/settings";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePermission } from "@/lib/permissions";
@@ -57,8 +58,7 @@ export function ImportDialog({
       return data;
     },
   });
-  const canCommit =
-    usePermission("import_export", "import") && roles.data?.includes("drh");
+  const canCommit = usePermission("import_export", "import") && roles.data?.includes("drh");
   async function commit(plan: ImportPlan) {
     if (
       busy ||
@@ -84,6 +84,7 @@ export function ImportDialog({
       setBusy(false);
     }
   }
+  const settings = useQuery({ ...settingsQuery, enabled: open });
   const sites = useQuery({ ...sitesQuery, enabled: open });
   const units = useQuery({ ...orgUnitsQuery, enabled: open });
   const titles = useQuery({ ...jobTitlesQuery, enabled: open });
@@ -97,7 +98,7 @@ export function ImportDialog({
     plan: ImportPlan;
   } | null>(null);
 
-  const ready = [sites, units, titles, cats, reasons].every((q) => q.data);
+  const ready = [settings, sites, units, titles, cats, reasons].every((q) => q.data);
 
   async function onFile(file: File) {
     setBusy(true);
@@ -106,31 +107,21 @@ export function ImportDialog({
     try {
       const { rows, missing } = await readImportFile(file);
       if (missing.length)
-        throw new Error(
-          `Colonnes obligatoires absentes : ${missing.join(", ")}.`,
-        );
+        throw new Error(`Colonnes obligatoires absentes : ${missing.join(", ")}.`);
       if (rows.length === 0) throw new Error(t("imp.1"));
-      const ident = (names: string[]) =>
-        buildMapping(names.map((n) => ({ raw: n, canonical: n })));
+      const ident = (names: string[]) => buildMapping(names.map((n) => ({ raw: n, canonical: n })));
       const dep = (units.data ?? [])
         .filter((u) => u.type === "departement" && !u.archived_at)
         .map((u) => u.name);
-      const jt = (titles.data ?? [])
-        .filter((t) => !t.archived_at)
-        .map((t) => t.name);
-      const ca = (cats.data ?? [])
-        .filter((c) => !c.archived_at)
-        .map((c) => c.code);
-      const er = (reasons.data ?? [])
-        .filter((r) => !r.archived_at)
-        .map((r) => r.name);
-      const si = (sites.data ?? [])
-        .filter((s) => !s.archived_at)
-        .map((s) => s.name);
+      const jt = (titles.data ?? []).filter((t) => !t.archived_at).map((t) => t.name);
+      const ca = (cats.data ?? []).filter((c) => !c.archived_at).map((c) => c.code);
+      const er = (reasons.data ?? []).filter((r) => !r.archived_at).map((r) => r.name);
+      const si = (sites.data ?? []).filter((s) => !s.archived_at).map((s) => s.name);
       const fold = (a: string[]) => new Set(a.map(foldKey));
       const plan = analyzeImport(rows, {
         today: new Date().toISOString().slice(0, 10),
-        fixedTermMaxMonths: 24,
+        fixedTermMaxMonths:
+          settings.data?.find((x) => x.key === "fixed_term_max_months")?.value ?? null,
         departments: ident(dep),
         jobTitles: ident(jt),
         categories: ident(ca),
@@ -145,7 +136,9 @@ export function ImportDialog({
             { raw: STATUS_LABELS[s], canonical: s },
           ]),
         ),
-        categoryStatus: new Map(),
+        categoryStatus: new Map(
+          (cats.data ?? []).filter((c) => !c.archived_at).map((c) => [c.code, c.default_status]),
+        ),
         known: {
           departments: fold(dep),
           jobTitles: fold(jt),
@@ -164,9 +157,7 @@ export function ImportDialog({
     }
   }
 
-  const counts = result
-    ? Object.entries(issueCounts(result.plan)).filter(([, n]) => n > 0)
-    : [];
+  const counts = result ? Object.entries(issueCounts(result.plan)).filter(([, n]) => n > 0) : [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -180,18 +171,10 @@ export function ImportDialog({
           <h3 className="text-sm font-semibold">{t("imp.4")}</h3>
           <p className="text-sm text-muted-foreground">{t("imp.5")}</p>
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => downloadImportTemplate("xlsx")}
-            >
+            <Button variant="outline" size="sm" onClick={() => downloadImportTemplate("xlsx")}>
               <FileSpreadsheet /> {t("imp.6")}
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => downloadImportTemplate("csv")}
-            >
+            <Button variant="outline" size="sm" onClick={() => downloadImportTemplate("csv")}>
               <Download /> {t("imp.7")}
             </Button>
           </div>
@@ -207,13 +190,9 @@ export function ImportDialog({
             id="import-file"
             onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
           />
-          <Button
-            size="sm"
-            disabled={busy || !ready}
-            onClick={() => input.current?.click()}
-          >
-            {busy ? <Loader2 className="animate-spin" /> : <Upload />} Choisir
-            un fichier (.xlsx, .csv)
+          <Button size="sm" disabled={busy || !ready} onClick={() => input.current?.click()}>
+            {busy ? <Loader2 className="animate-spin" /> : <Upload />} Choisir un fichier (.xlsx,
+            .csv)
           </Button>
           {error && (
             <p role="alert" className="text-sm text-destructive">
@@ -223,12 +202,10 @@ export function ImportDialog({
           {result && (
             <div role="status" className="space-y-2 text-sm">
               <p>
-                <strong>{result.file}</strong> : {result.plan.rowCount}{" "}
-                ligne(s), {result.plan.employees.length} employé(s).{" "}
+                <strong>{result.file}</strong> : {result.plan.rowCount} ligne(s),{" "}
+                {result.plan.employees.length} employé(s).{" "}
                 {result.plan.blocking ? (
-                  <span className="font-medium text-destructive">
-                    {t("imp.9")}
-                  </span>
+                  <span className="font-medium text-destructive">{t("imp.9")}</span>
                 ) : (
                   <span className="font-medium">{t("imp.10")}</span>
                 )}

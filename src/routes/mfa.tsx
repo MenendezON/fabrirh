@@ -30,7 +30,7 @@ type Step =
   | { kind: "loading" }
   | { kind: "challenge"; factorId: string }
   | { kind: "enroll"; factorId: string; qr: string; secret: string }
-  | { kind: "error"; message: string };
+  | { kind: "error"; message: "mfa.1" | "mfa.2" };
 
 function MfaPage() {
   const { t } = useI18n();
@@ -61,7 +61,7 @@ function MfaPage() {
         if (!cancelled)
           setStep({
             kind: "error",
-            message: t("mfa.1"),
+            message: "mfa.1",
           });
         return;
       }
@@ -82,7 +82,7 @@ function MfaPage() {
       if (enrollError || !enrolled) {
         setStep({
           kind: "error",
-          message: t("mfa.2"),
+          message: "mfa.2",
         });
         return;
       }
@@ -142,7 +142,7 @@ function MfaPage() {
         </p>
       )}
 
-      {step.kind === "error" && <p className="text-sm text-destructive">{step.message}</p>}
+      {step.kind === "error" && <p className="text-sm text-destructive">{t(step.message)}</p>}
 
       {(step.kind === "challenge" || step.kind === "enroll") && (
         <form onSubmit={submit} className="space-y-4" noValidate>

@@ -11,15 +11,7 @@ export type Entry = {
 export type Choice = { id: string; name: string };
 export const sections: Record<string, string[]> = {
   Personnel: ["contact", "dependent", "social", "bank", "expat"],
-  Organisation: [
-    "group",
-    "company",
-    "cost",
-    "position",
-    "placement",
-    "scenario",
-    "delegation",
-  ],
+  Organisation: ["group", "company", "cost", "position", "placement", "scenario", "delegation"],
   Contrats: ["clause", "rule", "contract", "amendment"],
   Documents: ["policy", "share"],
   Pilotage: ["measure", "report"],
@@ -32,13 +24,7 @@ export const personal = new Set(
 export const fields: Record<string, string[]> = {
   contact: ["Contact d’urgence", "relation", "phone"],
   dependent: ["Personne à charge", "relation", "birth", "notes"],
-  social: [
-    "Identifiants administratifs et sociaux",
-    "identity",
-    "ipres",
-    "css",
-    "ipm",
-  ],
+  social: ["Identifiants administratifs et sociaux", "identity", "ipres", "css", "ipm"],
   bank: ["Banque", "account"],
   expat: ["Expatriation", "country", "permit", "start", "end"],
   group: ["Groupe"],
@@ -47,13 +33,7 @@ export const fields: Record<string, string[]> = {
   position: ["Fiche de poste", "cost", "target", "duties", "skills"],
   placement: ["Affectation HCM", "position"],
   scenario: ["Simulation de réorganisation", "manager", "start", "notes"],
-  delegation: [
-    "Délégation de responsabilité",
-    "manager",
-    "start",
-    "end",
-    "duties",
-  ],
+  delegation: ["Délégation de responsabilité", "manager", "start", "end", "duties"],
   clause: ["Clause réutilisable", "text"],
   rule: ["Conformité contractuelle", "term"],
   contract: ["Projet de contrat", "contract", "text"],

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/v1/employees/$matricule")({
           .eq("matricule", params.matricule);
         if (ctx.client.site_id) q = q.contains("site_ids", [ctx.client.site_id]);
         const { data } = await q.maybeSingle();
-        if (!data) {
+        if (!data?.employee_id) {
           await ctx.log(404);
           return json({ error: "Employé introuvable." }, 404);
         }

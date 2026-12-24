@@ -1,6 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 19 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
+Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 19, puis 25 et 26 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
 
 | Script | Contenu | Domaine |
 |---|---|---|
@@ -23,6 +23,8 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `17-invitations-acces.sql` | ajoute au rôle serveur `service_role` le droit de lire `v_employee_current` pour préparer les invitations ; aucun élargissement des droits des utilisateurs | invitations / accès |
 | `18-hcm.sql` | Import transactionnel, versions privées, historique des responsables, moteur de rapports et validation de contrats. Voir [HCM](../hcm.md) pour Vault et les tâches privées. | HCM |
 | `19-departs.sql` | Départs, journal des quitus, protection du libre-service après retrait des rôles et tâche pg_cron toutes les cinq minutes | Module 05 |
+| `25-securite-production.sql` | Vue des sorties sous RLS, masquage des motifs, permissions des fonctions et optimisation des politiques | Production |
+| `26-index-production.sql` | Index des 19 clés étrangères concernées de cette branche | Production |
 
 ## Procédure — base neuve ou existante
 
@@ -73,3 +75,13 @@ Sur une base de recette sauvegardée avec pg_cron et le script 18, appliquer le 
 Contrôler les exécutions dans cron.job_run_details et les dossiers bloqués dans Accueil. Une erreur de traitement annule la sortie et le retrait des rôles ensemble. Le code SQLSTATE apparaît sur le dossier. En cas de blocage, faire vérifier immédiatement les accès par IT, les contrats, la réembauche et le dernier administrateur. Corriger ou annuler avant le prochain passage.
 
 Pour suspendre la tâche, un administrateur peut exécuter `select cron.unschedule('fabri-departs')` et doit alors traiter manuellement les échéances. Cette suspension ne réactive aucun rôle. Après réembauche, IT revalide les droits et le rattachement. Régénérer les types Supabase en recette et vérifier les deux signatures RPC.
+
+
+## Durcissement de la version de production
+
+Les numéros 20 à 24 appartiennent à dev. Ne les installez pas pour satisfaire une dépendance du script 25. Sur une base existante, contrôlez les différences avec les définitions de la branche et sauvegardez avant toute intervention. Les deux scripts sont transactionnels et peuvent être rejoués.
+
+1. Exécuter `npm run test:sql` puis appliquer le script 25 en recette après le 19. Garder `rh_private` hors des schémas exposés par la Data API. Le rôle connecté reçoit le droit de lire la vue et d'appeler sa fonction auxiliaire, qui contrôle à nouveau le périmètre de chaque salarié. Aucune permission de lecture directe sur les notes ou le motif brut n'est nécessaire.
+2. Vérifier les droits DRH, paie et IT, puis appliquer le script 26 en fenêtre de maintenance. La création des index peut bloquer les écritures. Un délai de verrouillage dépassé annule la transaction. Analyser les sessions bloquantes avant de réessayer.
+3. Relancer les conseillers Supabase. Vérifier notamment les privilèges de la fonction événementielle rls_auto_enable si elle est gérée par la plateforme. Ne pas déplacer pg_net ni révoquer en bloc les fonctions métier sans tester les tâches et les RPC concernées.
+4. Sur une offre compatible, activer la protection contre les mots de passe compromis dans Supabase Auth puis vérifier les parcours de création et de réinitialisation de mot de passe. Cette option hébergée ne fait pas partie de la migration SQL.

@@ -971,7 +971,8 @@ export const fr = {
   "imp.12": "Création uniquement par la DRH. Un doublon annule le lot entier.",
   "imp.confirm": "Confirmer la création des dossiers et contrats ? Effectif prévu",
   "imp.done": "Dossiers créés",
-  "imp.failure": "Import non confirmé. Vérifiez les matricules, les référentiels, les droits et les dossiers avant de réessayer.",
+  "imp.failure":
+    "Import non confirmé. Vérifiez les matricules, les référentiels, les droits et les dossiers avant de réessayer.",
   "imp.commit": "3. Créer les dossiers",
   "hcm.open": "Espace HCM",
   "departures.open": "Gestion des départs",

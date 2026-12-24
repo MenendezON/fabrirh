@@ -183,3 +183,10 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 - [ ] Vérifier le dernier administrateur, le blocage si nouveau contrat, la réembauche et le rétablissement manuel des seuls droits autorisés.
 - [ ] Refuser l’archivage incomplet. Relever une réserve après quitus, compléter puis archiver. Contrôler la date de revue, le certificat sans données sensibles et l’impression mobile.
 - [ ] Lancer `node supabase/tests/hcm.mjs` après installation temporaire de PGlite. Les identités, Vault et cron y sont simulés.
+
+## Contrôles de la branche de production
+
+- Exécuter `npm run test:sql` sur PGlite puis tester sur une instance de recette isolée. PGlite simule les services Supabase et ne valide pas les tâches pg_cron réelles.
+- Vérifier sur une sortie confidentielle que la DRH habilitée voit le motif, que la paie et la direction voient « Motif confidentiel » sans notes et que l’administrateur IT seul ne voit aucune ligne.
+- Importer en simulation deux lignes 7 et 0007 portant des identités différentes. Vérifier que la validation bloque avant l’écriture.
+- Vérifier la double authentification, les téléchargements privés, les invitations vers des adresses de test et la restauration de la sauvegarde avant ouverture.

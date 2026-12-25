@@ -1,7 +1,8 @@
 import { DailyRequests } from "@/components/daily-requests";
 import { Departures } from "@/hcm/departures";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { requestId } from "@/lib/contracts";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePermissions } from "@/lib/permissions";
@@ -72,6 +73,7 @@ type Board = {
 const field = "block w-full rounded-md border bg-background px-3 py-2 text-sm";
 const panel = "space-y-4 rounded-xl border bg-card p-5 shadow-sm";
 function Requests() {
+  const focus = useLocation({ select: (location) => requestId(location.hash) });
   const { canBeyondSelf } = usePermissions();
   const { t } = useI18n();
   return (
@@ -96,7 +98,7 @@ function Requests() {
       </nav>
       <DailyRequests />
       <Departures />
-      <RequestBoard />
+      <RequestBoard key={focus ?? "all"} focus={focus} />
     </main>
   );
 }
@@ -134,13 +136,11 @@ function ContractInbox() {
     </details>
   );
 }
-function RequestBoard() {
+function RequestBoard({ focus }: { focus: string | null }) {
+  const navigate = useNavigate();
   const { lang } = useI18n();
   const { session } = useAuth();
   const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
-  const [focus, focusOn] = useState(() =>
-    typeof window === "undefined" ? null : window.location.hash.slice(1) || null,
-  );
   const [page, go] = useState(0);
   const [kind, choose] = useState("travel");
   const [notice, show] = useState("");
@@ -181,6 +181,10 @@ function RequestBoard() {
       ),
   });
   const b = query.data;
+  const visible = !!focus && b?.rows.some((row) => row.id === focus);
+  useEffect(() => {
+    if (focus && visible) document.getElementById(focus)?.scrollIntoView({ block: "center" });
+  }, [focus, visible]);
   if (!b)
     return <p>{query.isError ? l("Chargement impossible", "Could not load requests") : "…"}</p>;
   const labels: Record<string, string> = {
@@ -390,8 +394,7 @@ function RequestBoard() {
       {focus && (
         <Button
           onClick={() => {
-            focusOn(null);
-            history.replaceState(null, "", "/demandes");
+            void navigate({ to: "/demandes", hash: "", replace: true });
           }}
         >
           {l("Toutes les demandes", "All requests")}

@@ -5,6 +5,7 @@ import {
   canFollowUp,
   daysBetween,
   describeNotification,
+  requestId,
   overlapMessage,
   remainingLabel,
   retirementRows,
@@ -182,4 +183,11 @@ describe("notifications", () => {
       ]),
     ).toBe(1);
   });
+});
+
+it("ne cible une demande que pour un identifiant valide", () => {
+  const id = "12345678-1234-abcd-9876-123456789012";
+  expect(requestId(id.toUpperCase())).toBe(id);
+  for (const v of [null, undefined, 42, "", id + "?next=1", "/demandes"])
+    expect(requestId(v)).toBeNull();
 });

@@ -222,6 +222,12 @@ export const notificationsQuery = queryOptions({
 });
 
 /** Texte d'une notification ; le contenu reste lisible si le type est inconnu. */
+export function requestId(value: unknown): string | null {
+  return typeof value === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)
+    ? value.toLowerCase()
+    : null;
+}
+
 export function describeNotification(n: Pick<NotificationRow, "kind" | "payload">): {
   title: string;
   detail: string | null;

@@ -133,7 +133,7 @@ Après avoir reçu l'invitation Supabase Auth, l'utilisateur suit le lien pour d
 - **Permissions** : matrice rôle × permission × portée ; l'administrateur IT gère les droits, avec un garde-fou contre la perte de l'administration. Ne pas élargir temporairement les accès RH pour résoudre une invitation.
 - **Paramètres RH** : âge de retraite, plafonds, délais de notification/essai, inactivité, clés API, notifications e-mail et configuration des destinataires d'alertes (onglet Alertes selon les droits).
 - **Journal d'audit** : qui a fait quoi, quand, avec les valeurs autorisées avant/après. **Accès aux documents** retrace les ouvertures. Les journaux ne se modifient pas depuis l'application.
-- **Cloche** : ce bouton situé en haut à droite affiche les alertes et demandes. Le compteur indique le nombre de notifications non lues. Ouvrez une notification ou marquez le lot comme lu. Les alertes planifiées sont générées par la base selon les règles, les délais et les destinataires.
+- **Cloche** : ce bouton situé en haut à droite affiche les alertes et demandes. Le compteur indique le nombre de notifications non lues. Cliquez sur une notification de demande RH, même déjà lue, pour ouvrir directement la demande. Cliquez sur « Toutes les demandes » pour revenir à la liste. Les alertes planifiées sont générées par la base selon les règles, les délais et les destinataires.
 
 L'interrupteur de notifications e-mail contrôle la mise en file des alertes concernées. La distribution des messages en file nécessite un service de distribution opérationnel ; les invitations et mots de passe utilisent distinctement Supabase Auth. En cas d'incident, contacter IT.
 

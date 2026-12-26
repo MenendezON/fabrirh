@@ -35,3 +35,7 @@ Ces règles s'appliquent aux contributions humaines et aux agents de développem
 - Vérifier `npm test`, `npx tsc --noEmit`, `npm run lint`, `npm run build` (ou équivalents Bun). Ajouter des tests ciblés, notamment de refus d'accès, de fuite de données et de simulation sans e-mails pour les changements d'invitations.
 - Tester les migrations sur une base jetable ; `supabase/tests/local/run-all.sh` supprime et recrée sa base de test. Les tests SQL réels, le stockage, le MFA et la délivrabilité e-mail requièrent une recette Supabase isolée.
 - Préférer une branche dédiée et une pull request claire. Inspecter les changements, actualiser `README.md`, `docs/guide-utilisation.md`, la checklist `docs/recette.md`, les documents techniques pertinents et `roadmap.md` au même moment. Ne pas affirmer que le code est déployé ou que des tests réels sont réussis sans vérification.
+
+## Dossier salarié unique
+
+Intégrer les fonctions de src/hcm dans leur rubrique métier. Utiliser l’identifiant de la fiche ouverte et la RPC fiche_records pour les lectures ciblées. Conserver les affectations et contrats existants comme références. Vérifier les contrôles côté SQL avec npm run test:sql après tout changement de périmètre.

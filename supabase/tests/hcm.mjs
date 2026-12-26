@@ -14,21 +14,36 @@ try {
         .sort()
         .map((x) => d + "/" + x),
     ),
+    "docs/sql-manuel/18-demandes.sql",
     "docs/sql-manuel/18-hcm.sql",
+    "docs/sql-manuel/19-demandes-drh.sql",
     "docs/sql-manuel/19-departs.sql",
+    "docs/sql-manuel/20-dossier-unique.sql",
+    "docs/sql-manuel/21-superviseur.sql",
+    "docs/sql-manuel/22-journaliers.sql",
+    "docs/sql-manuel/23-annuaire-journaliers.sql",
+    "docs/sql-manuel/24-responsables-hierarchiques.sql",
     "docs/sql-manuel/25-securite-production.sql",
     "docs/sql-manuel/26-index-production.sql",
+    "docs/sql-manuel/27-notifications-journaliers.sql",
+    "docs/sql-manuel/28-voyages.sql",
+    "docs/sql-manuel/29-beneficiaires.sql",
+    "docs/sql-manuel/30-type-voyage.sql",
     "supabase/tests/hardening.sql",
+    "supabase/tests/rls.test.sql",
+    "supabase/tests/journaliers.sql",
     "supabase/tests/departs.sql",
+    "supabase/tests/demandes.sql",
+    "supabase/tests/voyages.sql",
     "supabase/tests/hcm.sql",
   ])
     await db.exec(fs.readFileSync(file, "utf8"));
-  console.log("OK intégration HCM et départs");
+  console.log("OK intégration HCM, demandes et départs");
   file = "supabase/seed.sql";
   await db.exec(fs.readFileSync(file, "utf8"));
   const suites = fs
     .readdirSync("supabase/tests")
-    .filter((name) => name.endsWith(".test.sql"))
+    .filter((name) => name.endsWith(".test.sql") && name !== "rls.test.sql")
     .sort();
   for (const suite of suites) {
     file = "supabase/tests/" + suite;

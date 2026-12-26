@@ -1,6 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 19, puis 25 et 26 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
+Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 27 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
 
 | Script | Contenu | Domaine |
 |---|---|---|
@@ -21,14 +21,25 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `15-matricule-automatique.sql` | le matricule est créé automatiquement et s'incrémente sur 4 chiffres (`0001` à `9999`) : séquence, `next_matricule()`, matricule vide rempli à la création, les comptes sans dossier reçoivent un vrai matricule (plus de `PROV-…`) | matricule |
 | `16-notifications-attestations-i18n.sql` | les notifications d'attestation (nouvelle demande, décision RH) portent le type de document, la décision et la réponse RH en données structurées, pour un affichage dans la langue de l'utilisateur ; `title` et `message` restent en français pour les e-mails | attestations / langues |
 | `17-invitations-acces.sql` | ajoute au rôle serveur `service_role` le droit de lire `v_employee_current` pour préparer les invitations ; aucun élargissement des droits des utilisateurs | invitations / accès |
+| `18-demandes.sql` | Circuits internes, voyages et agences | Demandes |
 | `18-hcm.sql` | Import transactionnel, versions privées, historique des responsables, moteur de rapports et validation de contrats. Voir [HCM](../hcm.md) pour Vault et les tâches privées. | HCM |
+| `19-demandes-drh.sql` | Mise à jour du rôle DRH après 18-demandes | Demandes |
 | `19-departs.sql` | Départs, journal des quitus, protection du libre-service après retrait des rôles et tâche pg_cron toutes les cinq minutes | Module 05 |
+| `20-dossier-unique.sql` | Lecture par rubrique, contrôles des rattachements et des sorties concurrentes après les quatre scripts 18 et 19 | Dossier salarié |
+| `21-superviseur.sql` | Ajouter le rôle à l’énumération puis valider la transaction avant le script 22 | Comptes |
+| `22-journaliers.sql` | Rôle Superviseur, demandes, décisions et historique HOD et COO | Demandes |
+| `23-annuaire-journaliers.sql` | Départements actifs et responsables issus de l’organigramme | Demandes |
+| `24-responsables-hierarchiques.sql` | Listes HOD et COO issues du champ Responsable hiérarchique des fiches salariés | Demandes |
 | `25-securite-production.sql` | Vue des sorties sous RLS, masquage des motifs, permissions des fonctions et optimisation des politiques | Production |
 | `26-index-production.sql` | Index des 19 clés étrangères concernées de cette branche | Production |
+| `27-notifications-journaliers.sql` | Alertes dans la cloche à chaque action et à chaque changement d’approbateur | Journaliers |
+| `28-voyages.sql` | Bénéficiaires multiples, passeports chiffrés dans une table privée, retours et annulations | Demandes |
+| `29-beneficiaires.sql` | Suggestions de noms de salariés en poste pour les voyages | Demandes |
+| `30-type-voyage.sql` | Contrôle de la date de retour et du type de voyage | Demandes |
 
 ## Procédure — base neuve ou existante
 
-- **Nouvelle base** : `sh supabase/apply-all.sh` applique les migrations, les scripts 01–17 et les tâches planifiées. Le paramètre `WITH_DEMO=1` est exclusivement destiné aux données fictives d'un environnement de test.
+- **Nouvelle base** : `sh supabase/apply-all.sh` applique les migrations, les scripts 01–30 et les tâches planifiées. Le paramètre `WITH_DEMO=1` est exclusivement destiné aux données fictives d'un environnement de test.
 - **Base existante** : sauvegarder la base et les fichiers, vérifier l'historique des migrations, lire chaque script concerné et ses prérequis. Tester sur une copie isolée. En SQL Editor, exécuter uniquement les scripts manquants ou corrections validés dans l'ordre numérique, séparément. Ne pas rejouer toute l'initialisation sur une base en production.
 - **Important** : le script 08 ajoute le rôle `employe` à l'énumération `app_role` ; il doit être validé dans une transaction distincte avant le script 09, qui l'utilise. Les scripts 09 à 17 se fondent sur les précédents.
 - Vérifier les tables `employee_reviews`, `api_clients`, `api_call_log`, `access_requests`, `contact_change_requests`, `document_requests` et la vue `v_employee_current`, ainsi que le bucket privé `employee-documents`.

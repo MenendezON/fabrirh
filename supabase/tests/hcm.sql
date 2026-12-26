@@ -14,7 +14,7 @@ set local role authenticated;
 do $$
 declare
  batch jsonb:='[{"matricule":"0080","lastName":"Test","firstNames":"Alpha","sites":[],"assignmentStart":"2025-01-01","contracts":[{"type":"cdi","start":"2025-01-01","salary":100}]}]';
- e uuid; c uuid; a jsonb; rec jsonb;
+ job uuid; assignment uuid; pos uuid; e uuid; c uuid; a jsonb; rec jsonb;
 begin
  perform hcm_import(batch);
  begin
@@ -39,10 +39,29 @@ begin
  perform hcm_action('save',jsonb_build_object('employee',e,'kind','amendment','body',jsonb_build_object('name','A','contract',c,'text','autre')));
  raise exception 'règle ignorée';
  exception when raise_exception then if sqlerrm='règle ignorée' then raise; end if; end;
+ -- Le poste analytique doit correspondre à l’affectation officielle active.
+ insert into job_titles(name) values('Référence de test') returning id into job;
+ update assignments set job_title_id=job where employee_id=e returning id into assignment;
+ rec:=fiche_records('organisation')->0;
+ perform hcm_action('save',jsonb_build_object('kind','cost','body',jsonb_build_object('name','CC','company',rec->>'id')));
+ rec:=fiche_records('organisation')->0;
+ perform hcm_action('save',jsonb_build_object('kind','position','body',jsonb_build_object('name','Atelier','cost',rec->>'id','job',job,'target',1)));
+ pos:=(fiche_records('organisation')->0->>'id')::uuid;
+ a:=jsonb_build_object('employee',e,'kind','placement','body',jsonb_build_object('name','Atelier','position',pos,'assignment',gen_random_uuid()));
+ begin perform hcm_action('save',a); raise exception 'Affectation incorrecte acceptée';
+ exception when raise_exception then if sqlerrm<>'Affectation absente ou modifiée' then raise; end if; end;
+ perform hcm_action('save',jsonb_set(a,'{body,assignment}',to_jsonb(assignment)));
+ assert fiche_records('staff')->0->>'matched'='true';
+ update assignments set job_title_id=null where employee_id=e;
+ assert fiche_records('staff')->0->>'matched'='false';
+ assert fiche_records('family',e)='[]';
+ assert jsonb_array_length(fiche_records('assignment',e))=3;
  a:=jsonb_build_object('employee',e,'kind','bank','body',jsonb_build_object('name','Banque','account','123456789123'));
  perform hcm_action('save',a);
  rec:=hcm_action('list',a)->0;
  assert not (rec->'body' ? 'cipher') and rec->'body'->>'last4'='9123';
+ assert fiche_records('family',e)='[]';
+ assert not (fiche_records('history',e)->0->'body' ? 'last4');
  assert hcm_action('reveal',rec)='"123456789123"'::jsonb;
  select employee_id into e from profiles where email='employee@example.test';
  insert into contracts(employee_id,type,start_date) values(e,'cdi','2026-01-01') returning id into c;
@@ -52,7 +71,9 @@ begin
  begin perform hcm_action('approve',rec); raise exception 'auto-approbation';
  exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","aal":"aal2","role":"authenticated"}',true);
+ assert jsonb_array_length(fiche_records('pending'))=1;
  perform hcm_action('approve',rec);
+ assert jsonb_array_length(fiche_records('pending'))=0;
  perform set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000004","aal":"aal2","role":"authenticated"}',true);
  begin perform hcm_action('list',a); raise exception 'lecture interdite';
  exception when insufficient_privilege then null; end;

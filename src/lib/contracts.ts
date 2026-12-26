@@ -208,7 +208,7 @@ export type NotificationRow = {
 
 export const notificationsQuery = queryOptions({
   queryKey: ["notifications"],
-  refetchInterval: 120_000,
+  refetchInterval: 60_000,
   queryFn: async (): Promise<NotificationRow[]> => {
     const { data, error } = await supabase
       .from("notifications")
@@ -222,6 +222,12 @@ export const notificationsQuery = queryOptions({
 });
 
 /** Texte d'une notification ; le contenu reste lisible si le type est inconnu. */
+export function requestId(value: unknown): string | null {
+  return typeof value === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)
+    ? value.toLowerCase()
+    : null;
+}
+
 export function describeNotification(n: Pick<NotificationRow, "kind" | "payload">): {
   title: string;
   detail: string | null;
@@ -232,6 +238,24 @@ export function describeNotification(n: Pick<NotificationRow, "kind" | "payload"
   const who = str("employee_name");
   const days = num("days_remaining");
   switch (n.kind) {
+    case "daily_request": {
+      const event = [
+        "submitted",
+        "resubmitted",
+        "hod_pending",
+        "hod_approved",
+        "coo_pending",
+        "coo_approved",
+        "hod_returned",
+        "coo_returned",
+      ] as const;
+      const key = event.find((k) => k === str("event"));
+      const id = requestId(p["request_id"]);
+      return {
+        title: tr("not.daily") + (id ? " · " + id.slice(0, 8) : ""),
+        detail: key ? tr(`not.${key}`) : null,
+      };
+    }
     case "contract_ending":
       return {
         title: tr("not.contractEnding"),

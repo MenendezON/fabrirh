@@ -2051,6 +2051,11 @@ export type Database = {
       };
     };
     Functions: {
+      daily_requests: { Args: { op: string; body?: Json }; Returns: Json };
+      fiche_records: { Args: { area: string; employee_key?: string | null }; Returns: Json };
+      travel_employee_names: { Args: { term: string }; Returns: string[] };
+      fr_requests: { Args: { op: string; body: Json }; Returns: Json };
+      fr_partner: { Args: { op: string; body: Json }; Returns: Json };
       departures: { Args: never; Returns: Json };
       departure_action: { Args: { op: string; p: Json }; Returns: string };
       hcm_import: { Args: { batch: Json }; Returns: number };
@@ -2183,6 +2188,7 @@ export type Database = {
         | "drh"
         | "paie"
         | "manager"
+        | "superviseur"
         | "auditeur"
         | "employe";
       contract_type: "cdi" | "cdd" | "stage" | "consultant";
@@ -2317,6 +2323,7 @@ export const Constants = {
         "drh",
         "paie",
         "manager",
+        "superviseur",
         "auditeur",
         "employe",
       ],

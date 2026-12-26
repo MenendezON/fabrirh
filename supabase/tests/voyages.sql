@@ -5,6 +5,7 @@ insert into vault.decrypted_secrets values('travel_passport_key',repeat('s',32))
 insert into auth.users(id,email) select ('30000000-0000-4000-8000-00000000000'||n)::uuid,'trip'||n||'@example.test' from generate_series(1,4)n;
 update employees set manager_id=(select employee_id from profiles where email='trip2@example.test')
  where id=(select employee_id from profiles where email='trip3@example.test');
+update employees set first_names='TestVoyage', last_name='Exemple' where id=(select employee_id from profiles where email='trip4@example.test');
 create function pg_temp.trip_login(n int) returns void language sql as $$
  select set_config('request.jwt.claims',jsonb_build_object('sub','30000000-0000-4000-8000-00000000000'||n,'role','authenticated','aal','aal2')::text,true)
 $$;
@@ -18,6 +19,7 @@ begin
  perform pg_temp.trip_login(1);
  perform fr_requests('staff','{"id":"30000000-0000-4000-8000-000000000004","mode":"regular"}');
  perform pg_temp.trip_login(3);
+ if not exists(select from travel_employee_names('exemple testvoy') n where n='TestVoyage Exemple') or exists(select from travel_employee_names('%%')) then raise exception 'travel lookup'; end if;
  begin perform fr_requests('create',jsonb_set(b,'{details,beneficiaries}','[]'));raise exception 'empty';exception when raise_exception then if sqlerrm<>'Passengers' then raise; end if; end;
  req:=fr_requests('create',b);
  payload:=jsonb_build_object('id',req,'version',1,'note','Modifier la date');

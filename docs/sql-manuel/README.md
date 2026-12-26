@@ -34,10 +34,11 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `26-index-production.sql` | Index des 19 clés étrangères concernées de cette branche | Production |
 | `27-notifications-journaliers.sql` | Alertes dans la cloche à chaque action et à chaque changement d’approbateur | Journaliers |
 | `28-voyages.sql` | Bénéficiaires multiples, passeports chiffrés dans une table privée, retours et annulations | Demandes |
+| `29-beneficiaires.sql` | Suggestions de noms de salariés en poste pour les voyages | Demandes |
 
 ## Procédure — base neuve ou existante
 
-- **Nouvelle base** : `sh supabase/apply-all.sh` applique les migrations, les scripts 01–28 et les tâches planifiées. Le paramètre `WITH_DEMO=1` est exclusivement destiné aux données fictives d'un environnement de test.
+- **Nouvelle base** : `sh supabase/apply-all.sh` applique les migrations, les scripts 01–29 et les tâches planifiées. Le paramètre `WITH_DEMO=1` est exclusivement destiné aux données fictives d'un environnement de test.
 - **Base existante** : sauvegarder la base et les fichiers, vérifier l'historique des migrations, lire chaque script concerné et ses prérequis. Tester sur une copie isolée. En SQL Editor, exécuter uniquement les scripts manquants ou corrections validés dans l'ordre numérique, séparément. Ne pas rejouer toute l'initialisation sur une base en production.
 - **Important** : le script 08 ajoute le rôle `employe` à l'énumération `app_role` ; il doit être validé dans une transaction distincte avant le script 09, qui l'utilise. Les scripts 09 à 17 se fondent sur les précédents.
 - Vérifier les tables `employee_reviews`, `api_clients`, `api_call_log`, `access_requests`, `contact_change_requests`, `document_requests` et la vue `v_employee_current`, ainsi que le bucket privé `employee-documents`.

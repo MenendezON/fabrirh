@@ -27,6 +27,7 @@ try {
     "docs/sql-manuel/26-index-production.sql",
     "docs/sql-manuel/27-notifications-journaliers.sql",
     "docs/sql-manuel/28-voyages.sql",
+    "docs/sql-manuel/29-beneficiaires.sql",
     "supabase/tests/hardening.sql",
     "supabase/tests/rls.test.sql",
     "supabase/tests/journaliers.sql",

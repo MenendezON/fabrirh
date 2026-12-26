@@ -68,3 +68,16 @@ it("renvoie la référence et la version sans réafficher le passeport", async (
     },
   });
 });
+it("complète uniquement le bénéficiaire sélectionné", async () => {
+  rpc.mockResolvedValue({ data: ["TestVoyage Exemple"], error: null });
+  render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
+  change("Bénéficiaire 1", "Externe");
+  fireEvent.blur(screen.getByLabelText("Bénéficiaire 1"));
+  fireEvent.click(screen.getByText(/Ajouter un bénéficiaire/));
+  change("Bénéficiaire 2", "testv");
+  fireEvent.click(await screen.findByRole("option", { name: "TestVoyage Exemple" }));
+  expect((screen.getByLabelText("Bénéficiaire 2") as HTMLInputElement).value).toBe(
+    "TestVoyage Exemple",
+  );
+  expect((screen.getByLabelText("Bénéficiaire 1") as HTMLInputElement).value).toBe("Externe");
+});

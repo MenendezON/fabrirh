@@ -1,4 +1,4 @@
-import { useState, useRef, type FormEvent } from "react";
+import { useEffect, useId, useState, useRef, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -132,22 +132,15 @@ export function TravelForm({
               key={p.key}
               className="grid items-start gap-3 rounded-lg border p-3 sm:grid-cols-2"
             >
-              <label>
-                {l("Bénéficiaire", "Beneficiary")} {i + 1}
-                <input
-                  className={field}
-                  required
-                  maxLength={200}
-                  value={p.name}
-                  onChange={(e) =>
-                    setPeople(
-                      people.map((row) =>
-                        row.key === p.key ? { ...row, name: e.target.value } : row,
-                      ),
-                    )
-                  }
-                />
-              </label>
+              <TravelerName
+                label={l("Bénéficiaire", "Beneficiary") + " " + (i + 1)}
+                value={p.name}
+                onChange={(name) =>
+                  setPeople((rows) =>
+                    rows.map((row) => (row.key === p.key ? { ...row, name } : row)),
+                  )
+                }
+              />
               <label>
                 {l("Numéro de passeport", "Passport number")} {i + 1}
                 <input
@@ -245,5 +238,128 @@ export function TravelForm({
           : l("Soumettre", "Submit")}
       </Button>
     </form>
+  );
+}
+
+function TravelerName({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (name: string) => void;
+}) {
+  const fr = useI18n().lang === "fr";
+  const id = useId();
+  const [query, search] = useState("");
+  const [matches, setMatches] = useState<string[]>([]);
+  const [active, highlight] = useState(-1);
+  const [status, report] = useState<"empty" | "error" | null>(null);
+  function reset(q = "") {
+    search(q);
+    setMatches([]);
+    highlight(-1);
+    report(null);
+  }
+  function select(name: string) {
+    onChange(name);
+    reset();
+  }
+  useEffect(() => {
+    if (query.length < 2 || query.length > 100) return;
+    let valid = true;
+    const timer = setTimeout(async () => {
+      try {
+        const { data, error } = await supabase.rpc("travel_employee_names", { term: query });
+        if (!valid) return;
+        if (error) throw error;
+        setMatches(data ?? []);
+        if (!data?.length) report("empty");
+      } catch {
+        if (valid) report("error");
+      }
+    }, 250);
+    return () => {
+      valid = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
+  return (
+    <div className="relative">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        role="combobox"
+        aria-autocomplete="list"
+        autoComplete="off"
+        aria-expanded={!!matches.length}
+        aria-controls={id + "-list"}
+        aria-activedescendant={active >= 0 ? id + "-" + active : undefined}
+        placeholder={fr ? "Nom, prénom ou matricule complet" : "Name or full employee number"}
+        required
+        maxLength={200}
+        className={field}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          reset(e.target.value.trim());
+        }}
+        onFocus={() => reset(value.trim())}
+        onBlur={() => reset()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            reset();
+            return;
+          }
+          if (!matches.length) return;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            highlight(
+              e.key === "ArrowDown"
+                ? (active + 1) % matches.length
+                : active <= 0
+                  ? matches.length - 1
+                  : active - 1,
+            );
+          } else if (e.key === "Enter" && active >= 0) {
+            e.preventDefault();
+            select(matches[active]!);
+          }
+        }}
+      />
+      <ul
+        id={id + "-list"}
+        hidden={!matches.length}
+        role="listbox"
+        aria-label={fr ? "Salariés" : "Employees"}
+        className="absolute z-30 w-full rounded-md border bg-popover text-popover-foreground shadow-md"
+      >
+        {matches.map((name, i) => (
+          <li
+            key={name}
+            id={id + "-" + i}
+            role="option"
+            aria-selected={active === i}
+            className="cursor-pointer px-3 py-2 hover:bg-accent aria-selected:bg-accent"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => select(name)}
+          >
+            {name}
+          </li>
+        ))}
+      </ul>
+      <span role="status" className="text-xs text-muted-foreground">
+        {status === "empty"
+          ? fr
+            ? "Aucun salarié trouvé. Saisie libre possible."
+            : "No employee found. You can enter a name manually."
+          : status === "error"
+            ? fr
+              ? "Annuaire indisponible. Saisie libre possible."
+              : "Directory unavailable. You can enter a name manually."
+            : null}
+      </span>
+    </div>
   );
 }

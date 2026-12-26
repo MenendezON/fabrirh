@@ -89,24 +89,26 @@ function Requests() {
     );
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-4 text-sm">
-      <h1 className="text-2xl font-bold">{t("nav.requests")}</h1>
-      <nav className="flex flex-wrap gap-3" aria-label={t("nav.requests")}>
-        {canBeyondSelf("employees", "edit") && (
-          <>
-            <Button asChild variant="outline">
-              <Link to="/demandes-coordonnees">{t("nav.contactRequests")}</Link>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <h1 className="text-2xl font-bold">{t("nav.requests")}</h1>
+        <nav className="flex flex-wrap gap-2" aria-label={t("nav.requests")}>
+          {canBeyondSelf("employees", "edit") && (
+            <>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/demandes-coordonnees">{t("nav.contactRequests")}</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/demandes-attestations">{t("nav.docRequests")}</Link>
+              </Button>
+            </>
+          )}
+          {canBeyondSelf("users", "create") && (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/demandes-acces">{t("nav.accessRequests")}</Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link to="/demandes-attestations">{t("nav.docRequests")}</Link>
-            </Button>
-          </>
-        )}
-        {canBeyondSelf("users", "create") && (
-          <Button asChild variant="outline">
-            <Link to="/demandes-acces">{t("nav.accessRequests")}</Link>
-          </Button>
-        )}
-      </nav>
+          )}
+        </nav>
+      </header>
       <Departures />
       <RequestBoard key={focus ?? "all"} focus={focus} />
     </main>
@@ -395,6 +397,275 @@ function RequestBoard({ focus }: { focus: string | null }) {
           />
         )}
       />
+      <section className="space-y-4" aria-labelledby="trips-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="trips-title" className="text-lg font-semibold">
+            {l("Voyages et heures supplémentaires", "Travel and overtime")}
+          </h2>
+          {focus && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void navigate({ to: "/demandes", hash: "", replace: true });
+              }}
+            >
+              {l("Toutes les demandes", "All requests")}
+            </Button>
+          )}
+        </div>
+        {rows.length === 0 && (
+          <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+            {l("Aucune demande sur cette page", "No requests on this page")}
+          </p>
+        )}
+        {rows.map((r) => {
+          const d = r.details,
+            own = b.me === r.owner;
+          const review =
+            !own &&
+            ((r.stage === "hr" && b.hr) || (r.stage === "manager" && r.supervisor === b.me));
+          const award =
+            !own &&
+            b.director &&
+            r.stage === "quotes" &&
+            r.quotes.filter((q) => q.amount).length >= b.min;
+          const controls = (
+            <>
+              <RequestFiles
+                kind={r.kind}
+                id={r.id}
+                edit={own && ["returned", "rejected"].includes(r.stage)}
+              />
+              {own &&
+                ((r.kind === "travel" &&
+                  ["manager", "dispatch", "quotes", "awarded", "ordered"].includes(r.stage)) ||
+                  (r.kind === "extra" && ["hr", "approved"].includes(r.stage))) && (
+                  <Button
+                    variant="outline"
+                    disabled={mutation.isPending}
+                    onClick={() => {
+                      const note = window
+                        .prompt(
+                          l(
+                            "Motif obligatoire de l’annulation. Si une agence a déjà été contactée, prévenez-la séparément.",
+                            "Cancellation reason required. Notify contacted agencies separately.",
+                          ),
+                        )
+                        ?.trim();
+                      if (note)
+                        mutation.mutate({
+                          op: "cancel",
+                          body: { id: r.id, version: d.version ?? 1, note },
+                        });
+                    }}
+                  >
+                    {l("Annuler la demande", "Cancel request")}
+                  </Button>
+                )}
+              {r.kind === "travel" && own && ["returned", "rejected"].includes(r.stage) && (
+                <>
+                  <p className="border-l-2 border-primary pl-3">
+                    {l("Motif du retour", "Reason for return")} ·{" "}
+                    {r.history.filter((h) => h.action === "reject").at(-1)?.note}
+                  </p>
+                  <details className={panel}>
+                    <summary className="cursor-pointer font-medium">
+                      {l("Modifier la demande", "Edit request")}
+                    </summary>
+                    <TravelForm
+                      key={d.version ?? 1}
+                      email={r.email}
+                      request={r}
+                      onSaved={travelSaved}
+                    />
+                  </details>
+                  <Button
+                    variant="outline"
+                    disabled={mutation.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          l(
+                            "Annuler définitivement cette demande ?",
+                            "Permanently cancel this request?",
+                          ),
+                        )
+                      )
+                        mutation.mutate({
+                          op: "cancel",
+                          body: { id: r.id, version: d.version ?? 1 },
+                        });
+                    }}
+                  >
+                    {l("Annuler la demande", "Cancel request")}
+                  </Button>
+                </>
+              )}
+              {r.kind === "travel" &&
+                b.handler &&
+                !own &&
+                d.beneficiaries &&
+                ["dispatch", "quotes", "awarded", "ordered"].includes(r.stage) && (
+                  <Button variant="outline" onClick={() => void viewPassports(r)}>
+                    {l("Consulter les passeports", "View passports")}
+                  </Button>
+                )}
+              {b.handler && !own && r.stage === "dispatch" && (
+                <form onSubmit={submit("invite", r.id)} className="space-y-2">
+                  <p>
+                    {b.min} – {b.max} {l("agences", "agencies")}
+                  </p>
+                  {checks("agencies", b.agencies)}
+                  {input("note", l("Observations P&C", "P&C observations"), "text", false)}
+                  {button(labels["invite"]!)}
+                </form>
+              )}
+              {!!r.quotes.length && (
+                <form onSubmit={submit("award", r.id)} className="space-y-3">
+                  {r.quotes.map((q) => (
+                    <label key={q.id} className="block rounded border p-3">
+                      {award && q.amount && (
+                        <input type="radio" name="quote" required value={q.id} />
+                      )}{" "}
+                      <strong>
+                        {q.name} · {formatFCFA(q.amount)}
+                      </strong>
+                      {r.winner === q.id && " ✓"} ·{" "}
+                      {q.sent
+                        ? formatDateTime(q.sent)
+                        : q.attempts
+                          ? l("Envoi à vérifier", "Check delivery")
+                          : l("En attente", "Queued")}
+                      <p className="whitespace-pre-wrap">{q.terms}</p>
+                    </label>
+                  ))}
+                  {award && (
+                    <>
+                      {input("note", l("Justification du choix", "Selection rationale"))}
+                      {button(labels["award"]!)}
+                    </>
+                  )}
+                </form>
+              )}
+              {!own &&
+                b.handler &&
+                r.quotes
+                  .filter(
+                    (q) =>
+                      (r.stage === "quotes" && !q.amount) ||
+                      (r.stage === "ordered" && q.id === r.winner),
+                  )
+                  .map((q) => (
+                    <form key={q.id} onSubmit={submit("renew", r.id)}>
+                      <input type="hidden" name="quote" value={q.id} />
+                      {button(labels["renew"] + " · " + q.name)}
+                    </form>
+                  ))}
+              {!own && b.handler && r.stage === "awarded" && (
+                <form onSubmit={submit("order", r.id)}>{button(labels["order"]!)}</form>
+              )}
+            </>
+          );
+          if (r.kind === "travel")
+            return (
+              <TravelCard
+                key={r.id}
+                trip={r}
+                focused={focus === r.id}
+                labels={labels}
+                fr={lang === "fr"}
+                review={review}
+                pending={mutation.isPending}
+                onDecision={(op, note) =>
+                  mutation.mutate({ op, body: { id: r.id, version: d.version ?? 1, note } })
+                }
+              >
+                {controls}
+              </TravelCard>
+            );
+          return (
+            <details open={focus === r.id} key={r.id} id={r.id} className={panel}>
+              <summary className="cursor-pointer">
+                <strong>
+                  {labels[r.kind]} · {r.name}
+                </strong>
+                <span className="ml-3 rounded-full bg-muted px-3 py-1 text-xs font-medium">
+                  {labels[r.stage]}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {formatDate(r.date)} · #{r.id.slice(0, 8)}
+                </span>
+              </summary>
+              <dl className="grid gap-3 rounded-lg bg-muted/50 p-4 sm:grid-cols-2">
+                {[
+                  [
+                    l("Période", "Period"),
+                    formatDate(d.start) + (d.end ? " → " + formatDate(d.end) : ""),
+                  ],
+                  [l("Motif", "Reason"), d.reason],
+                  [l("Équipe", "Team"), d.names],
+                  [l("Heures par personne", "Hours per person"), d.hours && d.hours + " h"],
+                  [l("Commentaire", "Comment"), d.comment],
+                ].map(
+                  ([term, value]) =>
+                    !!value && (
+                      <div key={String(term)}>
+                        <dt className="text-xs text-muted-foreground">{term}</dt>
+                        <dd className="font-medium">{value}</dd>
+                      </div>
+                    ),
+                )}
+              </dl>
+              {controls}
+              {review && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {["approve", "reject"].map((op) => (
+                    <form key={op} onSubmit={submit(op, r.id)} className="space-y-2">
+                      {input("note", l("Commentaire", "Comment"), "text", op === "reject")}
+                      {button(labels[op]!)}
+                    </form>
+                  ))}
+                </div>
+              )}
+              <details>
+                <summary className="cursor-pointer font-semibold">
+                  {l("Historique", "History")} ({r.history.length})
+                </summary>
+                {r.history.map((h, i) => (
+                  <p key={i} className="border-l-2 pl-3">
+                    {formatDateTime(h.at)} · {h.actor} · {labels[h.action]} {h.note}
+                  </p>
+                ))}
+              </details>
+            </details>
+          );
+        })}
+        <nav
+          className={
+            page || b.rows.length >= 30 ? "flex items-center justify-center gap-4" : "hidden"
+          }
+          aria-label={l("Pagination", "Pagination")}
+        >
+          <Button
+            variant="outline"
+            aria-label={l("Page précédente", "Previous page")}
+            disabled={!page}
+            onClick={() => go(page - 1)}
+          >
+            ←
+          </Button>
+          {page + 1}
+          <Button
+            variant="outline"
+            aria-label={l("Page suivante", "Next page")}
+            disabled={b.rows.length < 30}
+            onClick={() => go(page + 1)}
+          >
+            →
+          </Button>
+        </nav>
+      </section>
       {b.admin && (
         <details className={panel}>
           <summary className="cursor-pointer font-semibold">
@@ -447,224 +718,6 @@ function RequestBoard({ focus }: { focus: string | null }) {
           </form>
         </details>
       )}
-      {focus && (
-        <Button
-          onClick={() => {
-            void navigate({ to: "/demandes", hash: "", replace: true });
-          }}
-        >
-          {l("Toutes les demandes", "All requests")}
-        </Button>
-      )}
-      {rows.length === 0 && <p>{l("Aucune demande sur cette page", "No requests on this page")}</p>}
-      {rows.map((r) => {
-        const d = r.details,
-          own = b.me === r.owner;
-        const review =
-          !own && ((r.stage === "hr" && b.hr) || (r.stage === "manager" && r.supervisor === b.me));
-        const award =
-          !own &&
-          b.director &&
-          r.stage === "quotes" &&
-          r.quotes.filter((q) => q.amount).length >= b.min;
-        const controls = (
-          <>
-            <RequestFiles
-              kind={r.kind}
-              id={r.id}
-              edit={own && ["returned", "rejected"].includes(r.stage)}
-            />
-            {own &&
-              ((r.kind === "travel" &&
-                ["manager", "dispatch", "quotes", "awarded", "ordered"].includes(r.stage)) ||
-                (r.kind === "extra" && ["hr", "approved"].includes(r.stage))) && (
-                <Button
-                  variant="outline"
-                  disabled={mutation.isPending}
-                  onClick={() => {
-                    const note = window
-                      .prompt(
-                        l(
-                          "Motif obligatoire de l’annulation. Si une agence a déjà été contactée, prévenez-la séparément.",
-                          "Cancellation reason required. Notify contacted agencies separately.",
-                        ),
-                      )
-                      ?.trim();
-                    if (note)
-                      mutation.mutate({
-                        op: "cancel",
-                        body: { id: r.id, version: d.version ?? 1, note },
-                      });
-                  }}
-                >
-                  {l("Annuler la demande", "Cancel request")}
-                </Button>
-              )}
-            {r.kind === "travel" && own && ["returned", "rejected"].includes(r.stage) && (
-              <>
-                <p className="border-l-2 border-primary pl-3">
-                  {l("Motif du retour", "Reason for return")} ·{" "}
-                  {r.history.filter((h) => h.action === "reject").at(-1)?.note}
-                </p>
-                <details className={panel}>
-                  <summary className="cursor-pointer font-medium">
-                    {l("Modifier la demande", "Edit request")}
-                  </summary>
-                  <TravelForm
-                    key={d.version ?? 1}
-                    email={r.email}
-                    request={r}
-                    onSaved={travelSaved}
-                  />
-                </details>
-                <Button
-                  variant="outline"
-                  disabled={mutation.isPending}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        l(
-                          "Annuler définitivement cette demande ?",
-                          "Permanently cancel this request?",
-                        ),
-                      )
-                    )
-                      mutation.mutate({
-                        op: "cancel",
-                        body: { id: r.id, version: d.version ?? 1 },
-                      });
-                  }}
-                >
-                  {l("Annuler la demande", "Cancel request")}
-                </Button>
-              </>
-            )}
-            {r.kind === "travel" &&
-              b.handler &&
-              !own &&
-              d.beneficiaries &&
-              ["dispatch", "quotes", "awarded", "ordered"].includes(r.stage) && (
-                <Button variant="outline" onClick={() => void viewPassports(r)}>
-                  {l("Consulter les passeports", "View passports")}
-                </Button>
-              )}
-            {b.handler && !own && r.stage === "dispatch" && (
-              <form onSubmit={submit("invite", r.id)} className="space-y-2">
-                <p>
-                  {b.min} – {b.max} {l("agences", "agencies")}
-                </p>
-                {checks("agencies", b.agencies)}
-                {input("note", l("Observations P&C", "P&C observations"), "text", false)}
-                {button(labels["invite"]!)}
-              </form>
-            )}
-            {!!r.quotes.length && (
-              <form onSubmit={submit("award", r.id)} className="space-y-3">
-                {r.quotes.map((q) => (
-                  <label key={q.id} className="block rounded border p-3">
-                    {award && q.amount && <input type="radio" name="quote" required value={q.id} />}{" "}
-                    <strong>
-                      {q.name} · {formatFCFA(q.amount)}
-                    </strong>
-                    {r.winner === q.id && " ✓"} ·{" "}
-                    {q.sent
-                      ? formatDateTime(q.sent)
-                      : q.attempts
-                        ? l("Envoi à vérifier", "Check delivery")
-                        : l("En attente", "Queued")}
-                    <p className="whitespace-pre-wrap">{q.terms}</p>
-                  </label>
-                ))}
-                {award && (
-                  <>
-                    {input("note", l("Justification du choix", "Selection rationale"))}
-                    {button(labels["award"]!)}
-                  </>
-                )}
-              </form>
-            )}
-            {!own &&
-              b.handler &&
-              r.quotes
-                .filter(
-                  (q) =>
-                    (r.stage === "quotes" && !q.amount) ||
-                    (r.stage === "ordered" && q.id === r.winner),
-                )
-                .map((q) => (
-                  <form key={q.id} onSubmit={submit("renew", r.id)}>
-                    <input type="hidden" name="quote" value={q.id} />
-                    {button(labels["renew"] + " · " + q.name)}
-                  </form>
-                ))}
-            {!own && b.handler && r.stage === "awarded" && (
-              <form onSubmit={submit("order", r.id)}>{button(labels["order"]!)}</form>
-            )}
-          </>
-        );
-        if (r.kind === "travel")
-          return (
-            <TravelCard
-              key={r.id}
-              trip={r}
-              focused={focus === r.id}
-              labels={labels}
-              fr={lang === "fr"}
-              review={review}
-              pending={mutation.isPending}
-              onDecision={(op, note) =>
-                mutation.mutate({ op, body: { id: r.id, version: d.version ?? 1, note } })
-              }
-            >
-              {controls}
-            </TravelCard>
-          );
-        return (
-          <details open={focus === r.id} key={r.id} id={r.id} className={panel}>
-            <summary className="cursor-pointer">
-              <strong>
-                {labels[r.kind]} · {r.name}
-              </strong>{" "}
-              · {formatDate(r.date)} · #{r.id.slice(0, 8)}
-              <span className="ml-3 rounded bg-muted px-2 py-1">{labels[r.stage]}</span>
-            </summary>
-            <p>
-              {d.reason} · {formatDate(d.start)} {d.end && " → " + formatDate(d.end)} · {d.comment}
-            </p>
-            {r.kind === "extra" && (
-              <p>
-                {d.names} · {d.hours} h
-              </p>
-            )}
-            {controls}
-            {review && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {["approve", "reject"].map((op) => (
-                  <form key={op} onSubmit={submit(op, r.id)} className="space-y-2">
-                    {input("note", l("Commentaire", "Comment"), "text", op === "reject")}
-                    {button(labels[op]!)}
-                  </form>
-                ))}
-              </div>
-            )}
-            <h3 className="font-semibold">{l("Historique", "History")}</h3>
-            {r.history.map((h, i) => (
-              <p key={i} className="border-l-2 pl-3">
-                {formatDateTime(h.at)} · {h.actor} · {labels[h.action]} {h.note}
-              </p>
-            ))}
-          </details>
-        );
-      })}
-      <div className="flex items-center gap-4">
-        <Button disabled={!page} onClick={() => go(page - 1)}>
-          ←
-        </Button>
-        {page + 1}
-        <Button disabled={b.rows.length < 30} onClick={() => go(page + 1)}>
-          →
-        </Button>
-      </div>
     </div>
   );
 }

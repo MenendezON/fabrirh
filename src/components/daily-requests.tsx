@@ -27,14 +27,13 @@ type Item = Details &
     rev: number;
     created: string;
     requester: string;
-
     events: {
       rev: number;
       name: string;
       action: "submit" | "return" | "approve";
       note: string;
       happened: string;
-      snapshot: Details;
+      snapshot: Details & { stage?: string };
     }[];
   };
 type Board = WorkBoard & {
@@ -125,13 +124,14 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
     );
   }
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-4">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
           {l("Demandes de journaliers", "Daily worker requests")}
         </h2>
         {!focus && b.create && (
           <Button
+            className="h-11 rounded-lg px-5 font-semibold"
             onClick={() => {
               if (adding) void q.refetch();
               add(!adding);
@@ -161,8 +161,8 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
           {(["all", "todo", "mine"] as const).map((k, i) => (
             <Button
               key={k}
-              size="sm"
-              variant={mode === k ? "secondary" : "ghost"}
+              className="h-10 rounded-full px-3 text-xs sm:h-11 sm:px-5 sm:text-sm"
+              variant={mode === k ? "default" : "outline"}
               aria-pressed={mode === k}
               onClick={() => setMode(k)}
             >
@@ -186,13 +186,53 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
       )}
       {list.map((d) => {
         const n = ["returned", "hod", "coo", "approved"].indexOf(d.stage);
+        const cancelled = d.stage === "cancelled";
+        const previous = cancelled ? d.events.at(-2)?.snapshot?.stage : undefined;
+        const current = cancelled
+          ? previous === "hod"
+            ? 1
+            : previous === "coo"
+              ? 2
+              : previous === "returned"
+                ? 0
+                : 3
+          : n < 0
+            ? 3
+            : n;
+        const badge =
+          cancelled || n === 0
+            ? "bg-destructive/10 text-destructive"
+            : n === 1 || n === 2 || d.stage === "cancel_pending" || d.stage === "sending"
+              ? "bg-warning/20 text-warning-foreground"
+              : "bg-success/15 text-success";
+        const period =
+          d.starts === d.ends
+            ? formatDate(d.starts)
+            : l("Du ", "From ") +
+              (d.starts?.slice(0, 4) === d.ends?.slice(0, 4)
+                ? formatDate(d.starts).slice(0, 5)
+                : formatDate(d.starts)) +
+              l(" au ", " to ") +
+              formatDate(d.ends);
         return (
-          <article key={d.id} className="space-y-3 border-t pt-4">
-            <div className="flex flex-wrap justify-between gap-2">
-              <strong>
-                {formatDate(d.created)} · {d.names[0]}
-              </strong>
-              <span className="font-medium">
+          <article
+            key={d.id}
+            className="space-y-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm [overflow-wrap:anywhere] sm:px-6 sm:py-5"
+          >
+            <header className="flex flex-col-reverse items-start justify-between gap-2 sm:flex-row sm:gap-4">
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-lg leading-snug font-bold">
+                  {d.quantity} {d.job} · {d.department}
+                </h3>
+                <p className="font-medium">
+                  {period} · {shifts[Number(d.shift === "evening")]}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {l("Demandée le", "Requested on")} {formatDate(d.created)} {l("par", "by")}{" "}
+                  {d.names[0]}
+                </p>
+              </div>
+              <span className={"shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold " + badge}>
                 {[
                   l("À corriger", "Changes needed"),
                   l("En attente du HOD", "Awaiting HOD"),
@@ -200,70 +240,97 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
                   steps[3],
                 ][n] ?? labels[d.stage]}
               </span>
-            </div>
-            {summary(d)}
-            {n >= 0 && (
-              <ol className="grid gap-y-2 py-2 sm:grid-cols-4">
-                {steps.map((label, i) => (
+            </header>
+            <ol
+              aria-label={l("Circuit de validation", "Approval process")}
+              className="grid gap-2 sm:grid-cols-3"
+            >
+              {[
+                l("Demande", "Request"),
+                l("Chef du département", "Department head"),
+                l("Chef des opérations", "Operations chief"),
+              ].map((label, i) => {
+                const done = i < current;
+                const active = i === current && !cancelled;
+                const tone = done
+                  ? "border-success"
+                  : active
+                    ? i === 0
+                      ? "border-primary"
+                      : "border-warning"
+                    : "border-border";
+                const text = done
+                  ? l("Validé", "Approved")
+                  : cancelled
+                    ? l("Annulé", "Cancelled")
+                    : active
+                      ? i === 0
+                        ? l("À corriger", "Changes needed")
+                        : l("En cours", "In progress")
+                      : l("À venir", "Upcoming");
+                return (
                   <li
                     key={i}
-                    aria-current={i === n ? "step" : undefined}
-                    className="relative flex items-center gap-2 sm:flex-col sm:text-center"
+                    aria-current={active ? "step" : undefined}
+                    className={
+                      "min-w-0 border-l-4 py-1 pl-3 sm:border-t-4 sm:border-l-0 sm:pt-2 sm:pb-0 sm:pl-0 " +
+                      tone
+                    }
                   >
-                    {i > 0 && (
-                      <span className="absolute top-4 right-1/2 hidden w-full border-t-2 border-dashed sm:block" />
-                    )}
-                    <span
+                    <p
                       className={
-                        "relative z-10 grid size-8 shrink-0 place-items-center rounded-full border " +
-                        (i === n
-                          ? "bg-primary text-primary-foreground"
-                          : i < n
-                            ? "bg-emerald-700 text-white"
-                            : "bg-muted")
+                        "mb-0.5 text-xs font-semibold " +
+                        (done
+                          ? "text-success"
+                          : active
+                            ? i === 0
+                              ? "text-primary"
+                              : "text-warning-foreground"
+                            : "text-muted-foreground")
                       }
                     >
-                      {i < n ? "✓" : i + 1}
-                    </span>
-                    <div>
-                      {label}
-                      <div className="font-medium">{d.names[i]}</div>
-                    </div>
+                      {text}
+                    </p>
+                    <p className="font-medium">{label}</p>
+                    <p className="text-sm text-muted-foreground">{d.names[i]}</p>
                   </li>
-                ))}
-              </ol>
-            )}
+                );
+              })}
+            </ol>
             {n === 0 && (
               <p className="break-words border-l-2 border-primary pl-3">{d.events.at(-1)?.note}</p>
             )}
-            <details>
-              <summary className="cursor-pointer">
-                {l("Historique", "History")} ({d.events.length})
-              </summary>
-              {d.events.map((e) => (
-                <div key={e.rev} className="mt-2 border-l pl-3">
-                  <strong>
-                    {formatDateTime(e.happened)} · {e.name} ·{" "}
-                    {actions[e.action] ?? labels[e.action]}
-                  </strong>
-                  <p className="whitespace-pre-wrap break-words">{e.note}</p>
-                  {e.action === "submit" && (
-                    <>
-                      {summary(e.snapshot)}
-                      <p>{e.snapshot.names.join(" → ")}</p>
-                    </>
-                  )}
-                </div>
-              ))}
-            </details>
-            <RequestFiles
-              kind="daily"
-              id={d.id}
-              edit={
-                (d.requester === b.me && n === 0) ||
-                (!!b.focal && ["approved", "running", "confirmed"].includes(d.stage))
-              }
-            />
+            <div className="flex flex-wrap items-start gap-x-6 gap-y-3 border-t pt-3 text-sm [&>details]:min-w-0 [&>details]:open:w-full [&>details>summary]:cursor-pointer [&>details>summary]:hover:text-primary">
+              <details>
+                <summary className="cursor-pointer">
+                  {l("Historique", "History")} ({d.events.length})
+                </summary>
+                {d.events.map((e) => (
+                  <div key={e.rev} className="mt-2 border-l pl-3">
+                    <strong>
+                      {formatDateTime(e.happened)} · {e.name} ·{" "}
+                      {actions[e.action] ?? labels[e.action]}
+                    </strong>
+                    <p className="whitespace-pre-wrap break-words">{e.note}</p>
+                    {e.action === "submit" && (
+                      <>
+                        {summary(e.snapshot)}
+                        <p>{e.snapshot.names.join(" → ")}</p>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </details>
+              <RequestFiles
+                compact
+                kind="daily"
+                id={d.id}
+                edit={
+                  (d.requester === b.me && n === 0) ||
+                  (!!b.focal && ["approved", "running", "confirmed"].includes(d.stage))
+                }
+              />
+            </div>
             <Execution
               board={b}
               d={d}

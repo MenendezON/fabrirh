@@ -181,3 +181,24 @@ it("affiche le réalisé et réserve la clôture au point focal", async () => {
   expect(screen.queryByText("Clôturer")).toBeNull();
   expect(screen.getByText("Demander l’annulation")).toBeTruthy();
 });
+it("distingue les étapes de validation des dossiers en attente et approuvés", async () => {
+  const row = {
+    rev: 2,
+    quantity: 10,
+    job: "Balayeurs",
+    department: "Maintenance",
+    names: ["Eva", "Ali", "Cheikh"],
+    events: [],
+    starts: "2026-12-29",
+    ends: "2026-12-31",
+  };
+  mount([
+    { ...row, id: "first", stage: "coo" },
+    { ...row, id: "second", stage: "approved" },
+  ]);
+  await screen.findByText("En attente du COO");
+  expect(screen.getAllByText("Validé")).toHaveLength(5);
+  expect(screen.getAllByText("En cours")).toHaveLength(1);
+  expect(screen.getAllByText("Chef des opérations")).toHaveLength(2);
+  expect(screen.getAllByText("Pièces jointes")).toHaveLength(2);
+});

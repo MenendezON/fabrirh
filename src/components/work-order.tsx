@@ -187,7 +187,7 @@ export function Execution({
     );
   }
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 has-[>div:only-child:empty]:hidden">
       {o && (
         <section className="rounded-lg border bg-muted/30 p-3 text-sm">
           <strong>
@@ -306,7 +306,7 @@ export function Execution({
           <Button disabled={pending}>{fr ? "Enregistrer le pointage" : "Save attendance"}</Button>
         </form>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 empty:hidden">
         {own &&
           ["hod", "coo", "returned", "approved", "sending", "running", "confirmed"].includes(
             stage,

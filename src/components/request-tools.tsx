@@ -9,10 +9,12 @@ export function RequestFiles({
   kind,
   id,
   edit = false,
+  compact = false,
 }: {
   kind: string;
   id?: string;
   edit?: boolean;
+  compact?: boolean;
 }) {
   const fr = useI18n().lang === "fr";
   const [items, set] = useState<Attachment[]>([]);
@@ -46,7 +48,7 @@ export function RequestFiles({
   }
   return (
     <details
-      className="rounded-md border p-3 text-sm"
+      className={compact ? "text-sm" : "rounded-md border p-3 text-sm"}
       onToggle={(e) => {
         if (e.currentTarget.open) void run(load);
       }}

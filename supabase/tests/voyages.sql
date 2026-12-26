@@ -21,9 +21,15 @@ begin
  perform pg_temp.trip_login(3);
  if not exists(select from travel_employee_names('exemple testvoy') n where n='TestVoyage Exemple') or exists(select from travel_employee_names('%%')) then raise exception 'travel lookup'; end if;
  begin perform fr_requests('create',jsonb_set(b,'{details,beneficiaries}','[]'));raise exception 'empty';exception when raise_exception then if sqlerrm<>'Passengers' then raise; end if; end;
+ begin
+  perform fr_requests('create',jsonb_set(b,'{details,tripType}','"round_trip"'));
+  raise exception 'missing return accepted';
+ exception when raise_exception then if sqlerrm<>'Trip type / return date' then raise; end if; end;
+ b:=jsonb_set(jsonb_set(b,'{details,tripType}','"round_trip"'),'{details,end}',to_jsonb(current_date));
  req:=fr_requests('create',b);
  payload:=jsonb_build_object('id',req,'version',1,'note','Modifier la date');
  x:=fr_requests('list','{}')#>'{rows,0}';
+ assert x#>>'{details,tripType}'='round_trip';
  assert jsonb_array_length(x#>'{details,beneficiaries}')=2 and x::text not like '%SN12345%';
  perform pg_temp.trip_login(2);
  perform fr_requests('reject',payload);

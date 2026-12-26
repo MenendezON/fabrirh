@@ -212,6 +212,10 @@ Dans **Voyage**, saisir au moins deux caractères du nom ou du prénom, ou le ma
 
 Le supérieur doit motiver tout retour. Dans **À corriger ou annuler**, le demandeur peut modifier la demande et la renvoyer au supérieur actuel avec la même référence et le même historique. Laisser le numéro vide conserve celui d’un bénéficiaire inchangé déjà enregistré. Une annulation est définitive et supprime les numéros.
 
+### Type de voyage
+
+**Aller simple** est sélectionné par défaut. Choisir **Aller-retour** pour afficher la date de retour obligatoire. Le retour peut avoir lieu le jour du départ ou plus tard. Repasser à **Aller simple** retire la date de retour de la demande. Pour les anciennes demandes, une date de retour indique un aller-retour.
+
 ### Choisir les villes du voyage
 
 Ouvrir **Départ de** ou **Arrivée** pour parcourir les villes par pays. Taper un pays, une ville avec ou sans accents ou un code IATA comme **DSS**. Cliquer sur la ville ou utiliser les flèches et Entrée. Le formulaire enregistre la ville et le pays. Les codes servent à la recherche. Si un aéroport précis est requis, le préciser dans les commentaires. La saisie libre reste possible pour une localité absente.

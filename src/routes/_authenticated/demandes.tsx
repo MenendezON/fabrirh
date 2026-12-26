@@ -426,7 +426,8 @@ function RequestBoard({ focus }: { focus: string | null }) {
             </p>
             {r.kind === "travel" && (
               <p>
-                {r.email} · {d.beneficiary} · {d.origin} → {d.destination}
+                {d.end ? l("Aller-retour", "Round trip") : l("Aller simple", "One way")} · {r.email}{" "}
+                · {d.beneficiary} · {d.origin} → {d.destination}
               </p>
             )}
             {r.kind === "extra" && (

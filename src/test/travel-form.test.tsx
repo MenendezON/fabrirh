@@ -29,6 +29,7 @@ it("associe chaque passeport au bon voyageur après retrait", async () => {
   change("Motif", "Autre");
   fireEvent.click(screen.getByText("Soumettre"));
   await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+  expect(rpc.mock.calls[0]![1].body.details).toMatchObject({ tripType: "one_way", end: "" });
   expect(rpc.mock.calls[0]![1].body.details.beneficiaries).toEqual([
     { name: "A", passport: "AA1", previous: 0 },
     { name: "Nom3", passport: "BB3", previous: 2 },
@@ -104,4 +105,18 @@ it("groupe les villes par pays et accepte un code IATA ou un nom sans accent", a
   fireEvent.keyDown(arrival, { key: "ArrowDown" });
   fireEvent.keyDown(arrival, { key: "Enter" });
   expect((arrival as HTMLInputElement).value).toBe("Lomé — Togo");
+});
+it("exige une date de retour valide uniquement pour un aller-retour", () => {
+  render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
+  expect(screen.queryByLabelText(/Date de retour/)).toBeNull();
+  change("Type de voyage", "round_trip");
+  change("Date de départ", "2099-01-10");
+  const end = screen.getByLabelText(/Date de retour/) as HTMLInputElement;
+  expect(end.validity.valueMissing).toBe(true);
+  change("Date de retour (obligatoire)", "2099-01-09");
+  expect(end.validity.rangeUnderflow).toBe(true);
+  change("Date de retour (obligatoire)", "2099-01-10");
+  expect(end.checkValidity()).toBe(true);
+  change("Type de voyage", "one_way");
+  expect(screen.queryByLabelText(/Date de retour/)).toBeNull();
 });

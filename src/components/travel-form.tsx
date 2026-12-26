@@ -12,6 +12,7 @@ export type TravelDetails = {
   origin: string;
   destination: string;
   start: string;
+  tripType?: "one_way" | "round_trip";
   end: string;
   comment: string;
 };
@@ -32,6 +33,9 @@ export function TravelForm({
   const serial = useRef(initial.length);
   const [people, setPeople] = useState(() =>
     initial.map((p, index) => ({ key: index, name: p.name })),
+  );
+  const [roundTrip, setRoundTrip] = useState(
+    d?.tripType ? d.tripType === "round_trip" : Boolean(d?.end),
   );
   const [start, setStart] = useState(d?.start ?? "");
   const [busy, setBusy] = useState(false);
@@ -64,10 +68,11 @@ export function TravelForm({
       destination: get("destination"),
       reason: get("reason"),
       start,
-      end: get("end"),
+      tripType: roundTrip ? "round_trip" : "one_way",
+      end: roundTrip ? get("end") : "",
       comment: get("comment"),
     };
-    if (details.end && details.end < start) {
+    if (roundTrip && (!details.end || details.end < start)) {
       setError(
         l(
           "Le retour doit suivre le départ ou avoir lieu le même jour.",
@@ -87,6 +92,7 @@ export function TravelForm({
       form.reset();
       setPeople([{ key: serial.current++, name: "" }]);
       setStart("");
+      setRoundTrip(false);
       onSaved();
     } catch (err) {
       const code = (err as { message?: string }).message;
@@ -177,6 +183,17 @@ export function TravelForm({
         >
           {l("+ Ajouter un bénéficiaire", "+ Add beneficiary")}
         </Button>
+        <label className="block">
+          {l("Type de voyage", "Trip type")}
+          <select
+            className={field}
+            value={roundTrip ? "round_trip" : "one_way"}
+            onChange={(e) => setRoundTrip(e.target.value === "round_trip")}
+          >
+            <option value="one_way">{l("Aller simple", "One way")}</option>
+            <option value="round_trip">{l("Aller-retour", "Round trip")}</option>
+          </select>
+        </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <AirportCity
             label={l("Départ de", "Departing from")}
@@ -201,10 +218,19 @@ export function TravelForm({
               min={new Date().toISOString().slice(0, 10)}
             />
           </label>
-          <label>
-            {l("Retour (facultatif)", "Return (optional)")}
-            <input className={field} name="end" type="date" min={start} defaultValue={d?.end} />
-          </label>
+          {roundTrip && (
+            <label>
+              {l("Date de retour (obligatoire)", "Return date (required)")}
+              <input
+                className={field}
+                name="end"
+                required
+                type="date"
+                min={start}
+                defaultValue={d?.end}
+              />
+            </label>
+          )}
           <label>
             {l("Motif", "Reason")}
             <select name="reason" className={field} required defaultValue={d?.reason ?? ""}>

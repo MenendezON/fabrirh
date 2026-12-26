@@ -28,6 +28,7 @@ try {
     "docs/sql-manuel/27-notifications-journaliers.sql",
     "docs/sql-manuel/28-voyages.sql",
     "docs/sql-manuel/29-beneficiaires.sql",
+    "docs/sql-manuel/30-type-voyage.sql",
     "supabase/tests/hardening.sql",
     "supabase/tests/rls.test.sql",
     "supabase/tests/journaliers.sql",

@@ -1,3 +1,4 @@
+import { AirportCity } from "./airport-city";
 import { useEffect, useId, useState, useRef, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -177,26 +178,18 @@ export function TravelForm({
           {l("+ Ajouter un bénéficiaire", "+ Add beneficiary")}
         </Button>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label>
-            {l("Départ de", "Departing from")}
-            <input
-              className={field}
-              name="origin"
-              required
-              defaultValue={d?.origin}
-              maxLength={500}
-            />
-          </label>
-          <label>
-            {l("Arrivée", "Arrival")}
-            <input
-              className={field}
-              name="destination"
-              required
-              defaultValue={d?.destination}
-              maxLength={500}
-            />
-          </label>
+          <AirportCity
+            label={l("Départ de", "Departing from")}
+            name="origin"
+            initial={d?.origin}
+            className={field}
+          />
+          <AirportCity
+            label={l("Arrivée", "Arrival")}
+            name="destination"
+            initial={d?.destination}
+            className={field}
+          />
           <label>
             {l("Date de départ", "Departure date")}
             <input

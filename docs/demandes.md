@@ -39,3 +39,9 @@ Après les migrations 01 à 26, appliquer le script 27. Seuls les nouveaux évé
 Le script 28 utilise pgcrypto et Supabase Vault. Vérifier la présence de la clé `travel_passport_key` dans Vault. Si la fonction de création automatique est indisponible, créer ce secret aléatoire de 32 caractères minimum avant le premier voyage. Ne jamais remplacer la clé sans rechiffrer les dossiers existants. Sans clé, la soumission échoue.
 
 En recette, appliquer le script deux fois et exécuter `npm run test:sql`. Tester deux bénéficiaires, un retour motivé, une correction, le rejet d’une décision périmée puis une annulation. Vérifier que les numéros sont absents du dossier courant et de l’historique. Le gestionnaire actif hors demandeur peut les consulter après validation et avant émission. Chaque consultation est journalisée. L’annulation supprime les numéros. Définir une politique de purge des voyages terminés avant ouverture en production.
+
+### Référentiel des villes aéroportuaires
+
+La liste se charge au premier accès à un champ de trajet. Elle utilise les données publiques [OurAirports](https://ourairports.com/data/) issues du fichier airports.csv distribué avec `@cyanheads/ourairports-mcp-server@0.3.3`. Pour actualiser la liste, télécharger le CSV OurAirports et exécuter `python scripts/airport-cities.py airports.csv` depuis la racine, puis tester et versionner le fichier généré.
+
+Le script regroupe les municipalités identiques dans un même pays et conserve les codes IATA. En l’absence de municipalité, il utilise le nom de l’aéroport. Il inclut les petits, moyens et grands aéroports et les bases d’hydravions. Il exclut les sites fermés, héliports et bases de ballons. La présence dans cette liste ne garantit pas de desserte commerciale.

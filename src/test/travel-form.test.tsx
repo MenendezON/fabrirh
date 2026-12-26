@@ -81,3 +81,27 @@ it("complète uniquement le bénéficiaire sélectionné", async () => {
   );
   expect((screen.getByLabelText("Bénéficiaire 1") as HTMLInputElement).value).toBe("Externe");
 });
+it("groupe les villes par pays et accepte un code IATA ou un nom sans accent", async () => {
+  render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
+  const origin = screen.getByLabelText("Départ de");
+  const arrival = screen.getByLabelText("Arrivée");
+  fireEvent.focus(origin);
+  change("Départ de", "DSS");
+  const dakar = await screen.findByRole(
+    "option",
+    { name: "Dakar, Sénégal, DKR, DSS" },
+    { timeout: 4000 },
+  );
+  expect(screen.getByText("Sénégal")).toBeTruthy();
+  fireEvent.click(dakar);
+  fireEvent.blur(origin);
+  fireEvent.focus(arrival);
+  change("Arrivée", "lome");
+  fireEvent.click(await screen.findByRole("option", { name: "Lomé, Togo, LFW" }));
+  expect((origin as HTMLInputElement).value).toBe("Dakar — Sénégal");
+  expect((arrival as HTMLInputElement).value).toBe("Lomé — Togo");
+  change("Arrivée", "LFW");
+  fireEvent.keyDown(arrival, { key: "ArrowDown" });
+  fireEvent.keyDown(arrival, { key: "Enter" });
+  expect((arrival as HTMLInputElement).value).toBe("Lomé — Togo");
+});

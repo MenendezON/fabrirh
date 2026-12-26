@@ -18,7 +18,7 @@ export function NewRequest({
     { id: "extra", title: fr ? "Heures supp." : "Overtime", content: extra },
   ].filter((x) => x.content);
   return (
-    <section className="mx-auto w-full max-w-[840px] space-y-6 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-7">
+    <section className="mx-auto w-full space-y-4 rounded-2xl border bg-card text-card-foreground shadow-sm sm:p-7">
       <header>
         <h2 className="text-2xl font-bold tracking-tight">
           {fr ? "Nouvelle demande" : "New request"}

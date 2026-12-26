@@ -1,3 +1,4 @@
+import { DraftTools, RequestFiles } from "@/components/request-tools";
 import { TravelForm, type TravelDetails } from "@/components/travel-form";
 import { DailyRequests } from "@/components/daily-requests";
 import { Departures } from "@/hcm/departures";
@@ -49,6 +50,10 @@ type Item = {
   history: { at: string; actor: string; action: string; note: string }[];
 };
 type Board = {
+  drafts?: {
+    travel?: TravelDetails & { people?: string[] };
+    extra?: { start: string; reason: string; hours: string; team: string[]; comment: string };
+  };
   me: string;
   admin: boolean;
   handler: boolean;
@@ -151,6 +156,15 @@ function RequestBoard({ focus }: { focus: string | null }) {
   const [kind, choose] = useState("travel");
   const [notice, show] = useState("");
   const qc = useQueryClient();
+  useEffect(() => {
+    function refresh(e: Event) {
+      const key = (e as CustomEvent<string>).detail;
+      if (["travel", "extra", "daily"].includes(key))
+        void qc.invalidateQueries({ queryKey: [key === "daily" ? "daily" : "requests"] });
+    }
+    window.addEventListener("request-draft-saved", refresh);
+    return () => window.removeEventListener("request-draft-saved", refresh);
+  }, [qc]);
   const query = useQuery({
     queryKey: ["requests", session?.user.id, page, focus],
     refetchInterval: 60000,
@@ -266,6 +280,11 @@ function RequestBoard({ focus }: { focus: string | null }) {
       {title}
       <input
         className={field}
+        defaultValue={
+          kind === "extra" && (name === "start" || name === "reason" || name === "comment")
+            ? b.drafts?.extra?.[name]
+            : undefined
+        }
         type={type}
         name={name}
         required={required}
@@ -283,7 +302,13 @@ function RequestBoard({ focus }: { focus: string | null }) {
     <fieldset className="max-h-56 overflow-auto">
       {people.map((p) => (
         <label key={p.id} className="block py-1">
-          <input type="checkbox" name={name} value={p.id} /> {p.name}
+          <input
+            type="checkbox"
+            defaultChecked={name === "team" && b.drafts?.extra?.team?.includes(p.id)}
+            name={name}
+            value={p.id}
+          />{" "}
+          {p.name}
         </label>
       ))}
     </fieldset>
@@ -312,7 +337,11 @@ function RequestBoard({ focus }: { focus: string | null }) {
           ))}
         </div>
         {kind === "travel" ? (
-          <TravelForm email={session?.user.email ?? ""} onSaved={travelSaved} />
+          <TravelForm
+            draft={b.drafts?.travel}
+            email={session?.user.email ?? ""}
+            onSaved={travelSaved}
+          />
         ) : (
           <form key={kind} onSubmit={submit("create")} className="grid gap-4 sm:grid-cols-2">
             {input("start", l("Date de début", "Start date"), "date")}
@@ -322,6 +351,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
               <input
                 className={field}
                 name="hours"
+                defaultValue={b.drafts?.extra?.hours}
                 type="number"
                 min=".25"
                 max="24"
@@ -334,6 +364,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
               {checks("team", b.team)}
             </div>
             {input("comment", l("Commentaires", "Comments"), "text", false)}
+            <DraftTools kind="extra" existing={!!b.drafts?.extra} />
             {button(l("Soumettre", "Submit"))}
           </form>
         )}
@@ -440,6 +471,37 @@ function RequestBoard({ focus }: { focus: string | null }) {
                 {d.quantity} × {d.days} {l("jours", "days")}
               </p>
             )}
+            <RequestFiles
+              kind={r.kind}
+              id={r.id}
+              edit={own && ["returned", "rejected"].includes(r.stage)}
+            />
+            {own &&
+              ((r.kind === "travel" &&
+                ["manager", "dispatch", "quotes", "awarded", "ordered"].includes(r.stage)) ||
+                (r.kind === "extra" && ["hr", "approved"].includes(r.stage))) && (
+                <Button
+                  variant="outline"
+                  disabled={mutation.isPending}
+                  onClick={() => {
+                    const note = window
+                      .prompt(
+                        l(
+                          "Motif obligatoire de l’annulation. Si une agence a déjà été contactée, prévenez-la séparément.",
+                          "Cancellation reason required. Notify contacted agencies separately.",
+                        ),
+                      )
+                      ?.trim();
+                    if (note)
+                      mutation.mutate({
+                        op: "cancel",
+                        body: { id: r.id, version: d.version ?? 1, note },
+                      });
+                  }}
+                >
+                  {l("Annuler la demande", "Cancel request")}
+                </Button>
+              )}
             {r.kind === "travel" && own && ["returned", "rejected"].includes(r.stage) && (
               <>
                 <p className="border-l-2 border-primary pl-3">

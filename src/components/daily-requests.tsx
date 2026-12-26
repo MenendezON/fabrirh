@@ -1,3 +1,6 @@
+import { workLabels } from "@/lib/work-labels";
+import { DraftTools, RequestFiles } from "./request-tools";
+import { DailyConfig, Execution, type WorkBoard, type WorkItem } from "./work-order";
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,22 +21,24 @@ type Details = {
   coo: string;
   names: string[];
 };
-type Item = Details & {
-  id: string;
-  rev: number;
-  created: string;
-  requester: string;
-  stage: "returned" | "hod" | "coo" | "approved";
-  events: {
+type Item = Details &
+  WorkItem & {
+    id: string;
     rev: number;
-    name: string;
-    action: "submit" | "return" | "approve";
-    note: string;
-    happened: string;
-    snapshot: Details;
-  }[];
-};
-type Board = {
+    created: string;
+    requester: string;
+
+    events: {
+      rev: number;
+      name: string;
+      action: "submit" | "return" | "approve";
+      note: string;
+      happened: string;
+      snapshot: Details;
+    }[];
+  };
+type Board = WorkBoard & {
+  draft?: Record<string, string>;
   me: string;
   name: string;
   create: boolean;
@@ -79,13 +84,16 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
         <button onClick={() => q.refetch()}>{l("Réessayer", "Retry")}</button>
       </p>
     );
-  if (!b || (!focus && !b.create && !b.items.length)) return null;
+  if (!b || (!focus && !b.admin && !b.focal && !b.create && !b.items.length)) return null;
   const todo = (d: Item) =>
-    d.stage === "returned"
-      ? d.requester === b.me
-      : d.stage === "approved"
-        ? false
-        : d[d.stage] === b.me;
+    d.stage === "hod" || d.stage === "coo"
+      ? d[d.stage] === b.me
+      : d.stage === "returned"
+        ? d.requester === b.me
+        : d.stage === "running"
+          ? d.requester === b.me || !!b.focal
+          : !!b.focal && ["approved", "confirmed", "cancel_pending"].includes(d.stage);
+  const labels = workLabels(lang === "fr");
   const list = b.items
     .filter((d) =>
       focus ? d.id === focus : mode === "all" || (mode === "mine" ? d.requester === b.me : todo(d)),
@@ -123,11 +131,17 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
           {l("Demandes de journaliers", "Daily worker requests")}
         </h2>
         {!focus && b.create && (
-          <Button onClick={() => add(!adding)}>
-            {adding ? l("Annuler", "Cancel") : l("+ Nouvelle demande", "+ New request")}
+          <Button
+            onClick={() => {
+              if (adding) void q.refetch();
+              add(!adding);
+            }}
+          >
+            {adding ? l("Fermer", "Close") : l("+ Nouvelle demande", "+ New request")}
           </Button>
         )}
       </div>
+      {b.admin && !focus && <DailyConfig board={b} refresh={() => void q.refetch()} />}
       {save.isError && (
         <p role="alert" className="text-destructive">
           {l(
@@ -135,6 +149,11 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
             "Action failed. Check dates, approvers and current stage.",
           )}
         </p>
+      )}
+      {!adding && b.draft && !focus && (
+        <Button variant="outline" onClick={() => add(true)}>
+          {l("Reprendre le brouillon", "Resume draft")}
+        </Button>
       )}
       {adding && form()}
       {!focus && (
@@ -174,46 +193,46 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
                 {formatDate(d.created)} · {d.names[0]}
               </strong>
               <span className="font-medium">
-                {
-                  [
-                    l("À corriger", "Changes needed"),
-                    l("En attente du HOD", "Awaiting HOD"),
-                    l("En attente du COO", "Awaiting COO"),
-                    steps[3],
-                  ][n]
-                }
+                {[
+                  l("À corriger", "Changes needed"),
+                  l("En attente du HOD", "Awaiting HOD"),
+                  l("En attente du COO", "Awaiting COO"),
+                  steps[3],
+                ][n] ?? labels[d.stage]}
               </span>
             </div>
             {summary(d)}
-            <ol className="grid gap-y-2 py-2 sm:grid-cols-4">
-              {steps.map((label, i) => (
-                <li
-                  key={i}
-                  aria-current={i === n ? "step" : undefined}
-                  className="relative flex items-center gap-2 sm:flex-col sm:text-center"
-                >
-                  {i > 0 && (
-                    <span className="absolute top-4 right-1/2 hidden w-full border-t-2 border-dashed sm:block" />
-                  )}
-                  <span
-                    className={
-                      "relative z-10 grid size-8 shrink-0 place-items-center rounded-full border " +
-                      (i === n
-                        ? "bg-primary text-primary-foreground"
-                        : i < n
-                          ? "bg-emerald-700 text-white"
-                          : "bg-muted")
-                    }
+            {n >= 0 && (
+              <ol className="grid gap-y-2 py-2 sm:grid-cols-4">
+                {steps.map((label, i) => (
+                  <li
+                    key={i}
+                    aria-current={i === n ? "step" : undefined}
+                    className="relative flex items-center gap-2 sm:flex-col sm:text-center"
                   >
-                    {i < n ? "✓" : i + 1}
-                  </span>
-                  <div>
-                    {label}
-                    <div className="font-medium">{d.names[i]}</div>
-                  </div>
-                </li>
-              ))}
-            </ol>
+                    {i > 0 && (
+                      <span className="absolute top-4 right-1/2 hidden w-full border-t-2 border-dashed sm:block" />
+                    )}
+                    <span
+                      className={
+                        "relative z-10 grid size-8 shrink-0 place-items-center rounded-full border " +
+                        (i === n
+                          ? "bg-primary text-primary-foreground"
+                          : i < n
+                            ? "bg-emerald-700 text-white"
+                            : "bg-muted")
+                      }
+                    >
+                      {i < n ? "✓" : i + 1}
+                    </span>
+                    <div>
+                      {label}
+                      <div className="font-medium">{d.names[i]}</div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
             {n === 0 && (
               <p className="break-words border-l-2 border-primary pl-3">{d.events.at(-1)?.note}</p>
             )}
@@ -224,7 +243,8 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
               {d.events.map((e) => (
                 <div key={e.rev} className="mt-2 border-l pl-3">
                   <strong>
-                    {formatDateTime(e.happened)} · {e.name} · {actions[e.action]}
+                    {formatDateTime(e.happened)} · {e.name} ·{" "}
+                    {actions[e.action] ?? labels[e.action]}
                   </strong>
                   <p className="whitespace-pre-wrap break-words">{e.note}</p>
                   {e.action === "submit" && (
@@ -236,7 +256,21 @@ export function DailyRequests({ focus }: { focus?: string } = {}) {
                 </div>
               ))}
             </details>
-            {todo(d) && (n !== 0 || b.create) && form(d)}
+            <RequestFiles
+              kind="daily"
+              id={d.id}
+              edit={
+                (d.requester === b.me && n === 0) ||
+                (!!b.focal && ["approved", "running", "confirmed"].includes(d.stage))
+              }
+            />
+            <Execution
+              board={b}
+              d={d}
+              pending={save.isPending}
+              act={(op, fields) => save.mutate({ op, body: { id: d.id, rev: d.rev, ...fields } })}
+            />
+            {n >= 0 && n < 3 && todo(d) && (n !== 0 || b.create) && form(d)}
           </article>
         );
       })}
@@ -262,10 +296,14 @@ function RequestForm({
 }) {
   const { lang } = useI18n();
   const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
-  const [dates, setDates] = useState({ starts: d?.starts ?? "", ends: d?.ends ?? "" });
+  const draft = d ? undefined : b.draft;
+  const [dates, setDates] = useState({
+    starts: d?.starts ?? draft?.["starts"] ?? "",
+    ends: d?.ends ?? draft?.["ends"] ?? "",
+  });
   const [selected, setSelected] = useState(() => ({
-    hod: b.people.find((p) => p.id === d?.hod)?.number ?? "",
-    coo: b.people.find((p) => p.id === d?.coo)?.number ?? "",
+    hod: draft?.["hod"] ?? b.people.find((p) => p.id === d?.hod)?.number ?? "",
+    coo: draft?.["coo"] ?? b.people.find((p) => p.id === d?.coo)?.number ?? "",
   }));
   const hod = b.people.find((p) => p.number === selected.hod);
   const coo = b.people.find((p) => p.number === selected.coo);
@@ -325,7 +363,7 @@ function RequestForm({
                     name="department_id"
                     required
                     className={field}
-                    defaultValue={d?.department_id || ""}
+                    defaultValue={d?.department_id || draft?.["department_id"] || ""}
                   >
                     <option value="">
                       {b.departments.length
@@ -354,14 +392,14 @@ function RequestForm({
                             setDates({ ...dates, [key]: e.currentTarget.value }),
                           "aria-invalid": key === "ends" && invalidDates,
                         }
-                      : { defaultValue: d?.[key] })}
+                      : { defaultValue: d?.[key] ?? draft?.[key] })}
                   />
                 )}
               </label>
             ))}
             <label>
               Shift
-              <select className={field} name="shift" defaultValue={d?.shift}>
+              <select className={field} name="shift" defaultValue={d?.shift ?? draft?.["shift"]}>
                 <option value="morning">{shifts[0]}</option>
                 <option value="evening">{shifts[1]}</option>
               </select>
@@ -423,10 +461,12 @@ function RequestForm({
         <textarea
           className={field}
           name="note"
+          defaultValue={draft?.["note"]}
           maxLength={2000}
           onChange={(e) => e.target.setCustomValidity("")}
         />
       </label>
+      {!d && <DraftTools kind="daily" existing={!!draft} />}
       <div className="flex flex-wrap gap-2">
         {edit ? (
           <Button disabled={save.isPending || blocked}>

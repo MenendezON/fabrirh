@@ -30,6 +30,7 @@ try {
     "docs/sql-manuel/29-beneficiaires.sql",
     "docs/sql-manuel/30-type-voyage.sql",
     "docs/sql-manuel/31-recherche-beneficiaires.sql",
+    "docs/sql-manuel/32-execution.sql",
     "supabase/tests/hardening.sql",
     "supabase/tests/rls.test.sql",
     "supabase/tests/journaliers.sql",

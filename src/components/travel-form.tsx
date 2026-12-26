@@ -1,3 +1,4 @@
+import { DraftTools } from "./request-tools";
 import { AirportCity } from "./airport-city";
 import { useEffect, useId, useState, useRef, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,18 +19,21 @@ export type TravelDetails = {
 };
 const field = "mt-1 block w-full rounded-md border bg-background px-3 py-2 text-sm";
 export function TravelForm({
+  draft,
   request,
   email,
   onSaved,
 }: {
+  draft?: (TravelDetails & { people?: string[] }) | undefined;
   request?: { id: string; details: TravelDetails };
   email: string;
   onSaved: () => void;
 }) {
   const { lang } = useI18n();
   const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
-  const d = request?.details;
-  const initial = d?.beneficiaries ?? [{ name: d?.beneficiary ?? "" }];
+  const d = request?.details ?? draft;
+  const initial = draft?.people?.map((name) => ({ name })) ??
+    d?.beneficiaries ?? [{ name: d?.beneficiary ?? "" }];
   const serial = useRef(initial.length);
   const [people, setPeople] = useState(() =>
     initial.map((p, index) => ({ key: index, name: p.name })),
@@ -122,7 +126,17 @@ export function TravelForm({
     }
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form
+      onClick={(e) => {
+        if (
+          (e.target as Element).closest("[role=option],fieldset button[type=button]") &&
+          !(e.target as Element).closest("details")
+        )
+          e.currentTarget.dispatchEvent(new Event("change"));
+      }}
+      onSubmit={submit}
+      className="space-y-4"
+    >
       <p>
         {email} ·{" "}
         {l(
@@ -187,6 +201,7 @@ export function TravelForm({
           {l("Type de voyage", "Trip type")}
           <select
             className={field}
+            name="tripType"
             value={roundTrip ? "round_trip" : "one_way"}
             onChange={(e) => setRoundTrip(e.target.value === "round_trip")}
           >
@@ -213,6 +228,7 @@ export function TravelForm({
               className={field}
               type="date"
               required
+              name="start"
               value={start}
               onChange={(e) => setStart(e.target.value)}
               min={new Date().toISOString().slice(0, 10)}
@@ -246,6 +262,7 @@ export function TravelForm({
           </label>
         </div>
       </fieldset>
+      {!request && <DraftTools kind="travel" existing={!!draft} />}
       {error && (
         <p role="alert" className="text-destructive">
           {error}
@@ -314,6 +331,7 @@ function TravelerName({
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
+        name="people"
         role="combobox"
         aria-autocomplete="list"
         autoComplete="off"

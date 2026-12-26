@@ -1,3 +1,4 @@
+import { RequestFiles } from "@/components/request-tools";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -91,6 +92,7 @@ function AccessRequestsPage() {
           const mail = r.employee?.invitationEmail;
           return (
             <li key={r.id} className="rounded-lg border bg-card p-4">
+              <RequestFiles kind="access" id={r.id} />
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-semibold">
                   {r.employee

@@ -2,7 +2,7 @@
 
 ## Installation sur un environnement de recette isolé
 
-1. Après les scripts 01–17, exécuter docs/sql-manuel/18-demandes.sql avec le propriétaire de la base. Appliquer ensuite `19-demandes-drh.sql`. Appliquer ensuite les scripts manquants dans l’ordre jusqu’à `31-recherche-beneficiaires.sql` avant de déployer le formulaire. Les scripts HCM et départs portant les mêmes numéros sont distincts. Ne pas exposer le schéma demandes dans PostgREST. Régénérer les types Supabase à partir de la base de recette. Seules les deux fonctions publiques ont été ajoutées manuellement au typage.
+1. Après les scripts 01–17, exécuter docs/sql-manuel/18-demandes.sql avec le propriétaire de la base. Appliquer ensuite `19-demandes-drh.sql`. Appliquer ensuite les scripts manquants dans l’ordre jusqu’à `32-execution.sql` avant de déployer le formulaire. Les scripts HCM et départs portant les mêmes numéros sont distincts. Ne pas exposer le schéma demandes dans PostgREST. Régénérer les types Supabase à partir de la base de recette. Seules les deux fonctions publiques ont été ajoutées manuellement au typage.
 2. Vérifier les rattachements profiles.employee_id et employees.manager_id et les rôles actifs. Les RPC travaillent directement sur la même source que l’API employés, sans distribuer de clé API au navigateur. Une absence de manager bloque la soumission voyage.
 3. Dans /demandes, le DRH associe les trois titulaires et les deux intérimaires à leurs profils internes. Réserve signifie aucun accès de gestion. Activer et désactiver manuellement les intérims. Enregistrer une adresse de confiance par agence. La désactivation bloque aussi les liens en cours. Ne pas réattribuer une adresse à un tiers.
 4. Sur Vercel, ajouter côté serveur TRAVEL_BASE_URL (origine HTTPS), TRAVEL_FROM (expéditeur vérifié), RESEND_API_KEY, CRON_SECRET et TRAVEL_LINK_SECRET (deux secrets aléatoires distincts de 32 octets ou plus), en plus de la configuration Supabase existante. Pour l’envoi automatique, activer pg_net et pg_cron dans Supabase. Créer dans Vault travel_cron_secret (même valeur que CRON_SECRET) et travel_dispatch_url (origine HTTPS suivie de /api/travel). Vérifier le domaine avant de transmettre ce secret. Exécuter supabase/travel-cron.sql sur la base cible. Pour une recette, appeler GET /api/travel avec Authorization Bearer CRON_SECRET depuis un outil serveur. Utiliser uniquement des adresses de test.
@@ -32,7 +32,7 @@ Après le script 20, appliquer le script 21 puis le 22 dans deux transactions di
 
 ### Notifications des journaliers
 
-Après les migrations 01 à 26, appliquer le script 27. Seuls les nouveaux événements déclenchent des alertes dans la cloche. La notification est enregistrée avec la décision, une seule fois par destinataire et par révision. Un refus du HOD ou du COO avertit le demandeur. Le HOD reçoit une nouvelle alerte après correction. Les commentaires restent dans le dossier soumis aux droits d’accès. Aucun courriel n’est envoyé par ce circuit.
+Après les migrations 01 à 26, appliquer le script 27. Seuls les nouveaux événements déclenchent des alertes dans la cloche. La notification est enregistrée avec la décision, une seule fois par destinataire et par révision. Un refus du HOD ou du COO avertit le demandeur. Le HOD reçoit une nouvelle alerte après correction. Les commentaires restent dans le dossier soumis aux droits d’accès. Le courriel du prestataire est traité séparément après prise en charge.
 
 ### Voyages à plusieurs bénéficiaires
 
@@ -49,3 +49,21 @@ Le script regroupe les municipalités identiques dans un même pays et conserve 
 ### Accès à la recherche de bénéficiaires
 
 Le script 31 conserve le contrôle MFA et exige un profil actif avec rôle actif. La recherche est ouverte aux salariés en poste et aux comptes ayant déjà le droit de lecture global des employés. Elle renvoie uniquement les noms des salariés en poste. Si l’accès est refusé, vérifier la session, puis le rattachement RH. La soumission exige toujours une fiche active et un supérieur.
+
+### Bons de travail
+
+1. Sur la base de recette, appliquer `32-execution.sql` après les scripts précédents. Le script crée le compartiment privé `request-files`, les règles de stockage, la configuration RH et les fonctions du traitement. Ne pas exposer le schéma `demandes` à PostgREST.
+2. Installer Python 3.11 ou supérieur, `psycopg[binary]` version 3 et `reportlab` version 4 dans un environnement privé. Installer Poppler pour le test PDF. Exécuter `python -B scripts/test_work_orders.py` sans adresse réelle, puis `npm run test:sql`.
+3. Créer un compte PostgreSQL technique dédié sans privilège d’administration ni accès direct aux tables. Accorder à ce seul compte les droits ci-dessous. Remplacer le nom par celui du compte créé.
+
+```sql
+grant usage on schema demandes to fabrirh_worker;
+grant execute on function demandes.next_order(), demandes.complete_order(uuid,bytea,boolean) to fabrirh_worker;
+```
+
+4. Définir côté serveur uniquement `WORK_ORDER_DSN` (connexion PostgreSQL chiffrée), `WORK_ORDER_FROM` (expéditeur vérifié Resend) et `RESEND_API_KEY`. Planifier `python scripts/work_orders.py` toutes les minutes sur un serveur privé. Le processus traite au maximum 20 opérations par passage. Ne pas l’exécuter sur une base réelle pendant les tests. Le script SQL seul ne génère ni PDF ni courriel.
+5. Dans **Demandes de journaliers → Point focal et prestataire**, la DRH enregistre une boîte de recette, un tarif, le point focal et les remplaçants. Contrôler les demandes historiques déjà approuvées avant toute prise en charge. La configuration complète les dossiers sans bon. Les bons déjà numérotés conservent leur tarif et leur destinataire.
+6. Vérifier le PDF à l’accord du COO, l’absence d’envoi avant prise en charge et la réception du seul PDF après celle-ci. Vérifier ensuite une annulation acceptée. L’état « transmis » indique l’acceptation par Resend. Contrôler les rejets chez le fournisseur. Les reprises utilisent la même clé par dossier et opération. Après huit échecs espacés de cinq minutes, vérifier la livraison et la cause avec l’exploitant avant de réinitialiser les tentatives. Surveiller le code de sortie du processus et les lignes en échec dans `demandes.work_orders`.
+7. Tester sur Supabase Storage les types autorisés, le plafond de taille, le refus d’accès d’un tiers et la révocation après désactivation. Définir une politique de conservation et de contrôle antivirus avant ouverture aux fichiers réels.
+
+Pour un nouveau formulaire, intégrer `DraftTools` et `RequestFiles`. Relier les fichiers dans la transaction de soumission avec `demandes.finish_draft`, définir les droits de lecture dans `demandes.file_access` et les transitions d’annulation dans la fonction métier. Un nouveau type ne bénéficie d’aucun accès implicite à un dossier soumis.

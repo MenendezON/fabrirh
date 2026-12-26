@@ -1,3 +1,4 @@
+import { DraftTools, RequestFiles } from "@/components/request-tools";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Send } from "lucide-react";
@@ -122,7 +123,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
         >
           <div className="grid gap-1.5">
             <Label htmlFor="doc-kind">{t("dre.document")}</Label>
-            <Select value={kind} onValueChange={(v) => setKind(v as DocumentKind)}>
+            <Select name="kind" value={kind} onValueChange={(v) => setKind(v as DocumentKind)}>
               <SelectTrigger id="doc-kind">
                 <SelectValue />
               </SelectTrigger>
@@ -140,6 +141,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
               <div className="grid gap-1.5">
                 <Label htmlFor="doc-start">{t("dre.leaveFrom")}</Label>
                 <Input
+                  name="start"
                   id="doc-start"
                   type="date"
                   value={leaveStart}
@@ -149,6 +151,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
               <div className="grid gap-1.5">
                 <Label htmlFor="doc-end">{t("dre.leaveTo")}</Label>
                 <Input
+                  name="end"
                   id="doc-end"
                   type="date"
                   value={leaveEnd}
@@ -161,6 +164,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
           <div className="grid gap-1.5">
             <Label htmlFor="doc-note">{t("dre.details")}</Label>
             <Textarea
+              name="note"
               id="doc-note"
               rows={3}
               maxLength={500}
@@ -180,6 +184,17 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
             </p>
           )}
           <div>
+            <DraftTools
+              kind="document"
+              restore={(d) => {
+                setKind(
+                  d["kind"] === "attestation_conge" ? "attestation_conge" : "attestation_travail",
+                );
+                setLeaveStart(d["start"] ?? "");
+                setLeaveEnd(d["end"] ?? "");
+                setNote(d["note"] ?? "");
+              }}
+            />
             <Button type="submit" disabled={send.isPending || alreadyPending}>
               {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} {t("dre.submit")}
             </Button>
@@ -203,6 +218,7 @@ export function MyDocumentRequestsTab({ employeeId }: { employeeId: string }) {
                 key={r.id}
                 className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 text-sm"
               >
+                <RequestFiles kind="document" id={r.id} />
                 <div className="min-w-0">
                   <p className="font-medium">{DOCUMENT_KIND_LABELS[r.kind] ?? r.kind}</p>
                   <p className="text-muted-foreground">

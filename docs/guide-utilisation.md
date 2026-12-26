@@ -219,3 +219,19 @@ Le supérieur doit motiver tout retour. Dans **À corriger ou annuler**, le dema
 ### Choisir les villes du voyage
 
 Ouvrir **Départ de** ou **Arrivée** pour parcourir les villes par pays. Taper un pays, une ville avec ou sans accents ou un code IATA comme **DSS**. Cliquer sur la ville ou utiliser les flèches et Entrée. Le formulaire enregistre la ville et le pays. Les codes servent à la recherche. Si un aéroport précis est requis, le préciser dans les commentaires. La saisie libre reste possible pour une localité absente.
+
+## Brouillons et pièces jointes
+
+Les nouvelles demandes de journaliers, voyages, heures supplémentaires, attestations, coordonnées et accès disposent d’un brouillon privé par type et par compte. Les demandes d’accès sont séparées par salarié. Attendre la mention **Brouillon enregistré** ou cliquer sur **Enregistrer le brouillon** avant de quitter. Éviter de modifier le même brouillon dans plusieurs onglets. Reprendre le brouillon depuis le formulaire. Ressaisir les numéros de passeport avant soumission.
+
+Dans **Pièces jointes**, ajouter jusqu’à cinq fichiers de 10 Mo chacun au format PDF, Word, Excel, JPG ou PNG. Retirer un fichier erroné avant soumission. Le prestataire reçoit seulement le bon de travail. Les pièces restent privées. L’annulation d’un voyage dans FabriRH ne résilie pas une réservation externe.
+
+## Exécution des demandes de journaliers
+
+La DRH définit un titulaire et des remplaçants dans **Point focal et prestataire**. Pour déléguer, sélectionner un remplaçant en intérim actif. Effacer l’intérim pour revenir au titulaire. Si le titulaire est le demandeur, activer un autre point focal. Indiquer le prestataire unique, son courriel et le tarif en FCFA par personne et par jour.
+
+Après accord du COO, le bon est préparé automatiquement. Le tarif et le prestataire sont figés lors de sa création. Le montant prévisionnel couvre tous les jours calendaires, dates incluses. Le point focal vérifie le PDF et clique sur **Prendre en charge et envoyer le bon**. La DRH conserve la visibilité sur l’exécution.
+
+Le demandeur peut annuler avec motif avant transmission. Après envoi et jusqu’à la clôture, le point focal accepte ou refuse la demande d’annulation en expliquant sa décision. Un accord déclenche un courriel d’annulation. Un refus rétablit l’étape précédente.
+
+Le demandeur ou le point focal indique chaque jour le nombre de présents, y compris zéro. Une nouvelle saisie pour la même date corrige le pointage et laisse une trace. Le montant réalisé correspond au total des présences multiplié par le tarif. Après le dernier pointage, le demandeur confirme le service fait. Le point focal clôture ensuite la demande. Le dossier reste consultable dans l’historique.

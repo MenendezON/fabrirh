@@ -2051,6 +2051,7 @@ export type Database = {
       };
     };
     Functions: {
+      request_tools: { Args: { op: string; body: Json }; Returns: Json };
       daily_requests: { Args: { op: string; body?: Json }; Returns: Json };
       fiche_records: { Args: { area: string; employee_key?: string | null }; Returns: Json };
       travel_employee_names: { Args: { term: string }; Returns: string[] };

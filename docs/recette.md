@@ -192,3 +192,13 @@ Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le
 - Vérifier les droits DRH, IT et salarié sur Demandes et approbations. Faire approuver un avenant par une autre DRH et vérifier sa disparition de la file.
 - Contrôler les anciens rattachements avant et après rapprochement. Comparer les effectifs avec les affectations actives.
 - Ouvrir une procédure de départ et vérifier le refus d’une sortie manuelle concurrente.
+
+## Demandes et exécution des journaliers — script 32
+
+- [ ] Vérifier la sauvegarde automatique et manuelle sur les six formulaires. Fermer puis rouvrir, changer de compte et vérifier l’isolation. Aucun passeport dans les brouillons.
+- [ ] Vérifier les accès au compartiment privé depuis deux comptes. Tester cinq pièces, une sixième, un exécutable, un fichier de plus de 10 Mo, la suppression et le téléchargement après soumission.
+- [ ] Configurer uniquement des adresses fictives ou contrôlées. Tester titulaire, remplaçant inactif, intérim, retrait d’accès et absence du titulaire.
+- [ ] Tester les retours HOD et COO, les alertes, l’annulation motivée avant envoi, la génération automatique après accord et le téléchargement PDF. Vérifier le tarif et les deux dates incluses.
+- [ ] Contrôler l’envoi au prestataire à la prise en charge, la reprise après erreur et l’absence de pièces RH dans le courriel.
+- [ ] Tester les deux décisions sur une annulation après transmission. Vérifier le retour à l’état antérieur en cas de refus et le message au prestataire en cas d’accord.
+- [ ] Vérifier une journée à zéro, une correction de présence, une journée manquante, le total réalisé et la clôture par un autre compte après confirmation du demandeur.

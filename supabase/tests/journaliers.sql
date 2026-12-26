@@ -99,6 +99,69 @@ begin
  assert (select count(*) from notifications where kind='daily_request')=18;
  assert not exists(select from notifications where kind='daily_request' and (read_at is not null or payload ? 'note'));
 end $$;
+-- EXECUTION
+-- Prise en charge et exécution sur la base jetable.
+select pg_temp.login(1);
+select request_tools('configure','{"lead":"10000000-0000-4000-8000-000000000003","backups":["10000000-0000-4000-8000-000000000001"],"supplier":"Fictif","email":"fictif@example.test","rate":12500}');
+do $$
+declare b jsonb:=jsonb_build_object('job','Agent','quantity',2,'department_id','20000000-0000-4000-8000-000000000002','starts',current_date,'ends',current_date,'shift','morning','hod','10000000-0000-4000-8000-000000000004','coo','10000000-0000-4000-8000-000000000005');
+ id1 uuid; f text; j jsonb;
+begin
+ perform pg_temp.login(2);
+ perform request_tools('draft','{"kind":"daily","data":{"job":"Agent"}}');
+ assert daily_requests('list')#>>'{draft,job}'='Agent';
+ f:=request_tools('reserve','{"kind":"daily","name":"liste.pdf"}')#>>'{}';
+ assert request_file_allowed(f,true);
+ for n in 1..4 loop perform request_tools('reserve','{"kind":"daily","name":"test.jpg"}');end loop;
+ begin perform request_tools('reserve','{"kind":"daily","name":"six.pdf"}');raise exception 'sixth';exception when raise_exception then if sqlerrm<>'Files' then raise;end if;end;
+ assert not has_function_privilege('authenticated','demandes.next_order()','EXECUTE');
+ perform pg_temp.login(3);
+ assert not request_file_allowed(f,false);
+ assert daily_requests('list')#>>'{draft,job}' is null;
+ perform pg_temp.login(2);
+ id1:=(daily_requests('submit',b)#>>'{}')::uuid;
+ assert daily_requests('list')#>>'{draft,job}' is null;
+ assert not request_file_allowed(f,true);
+ perform daily_requests('cancel',jsonb_build_object('id',id1,'rev',1,'note','Erreur'));
+ assert (select stage='cancelled' from demandes.daily where id=id1);
+ for i in 1..2 loop
+ perform pg_temp.login(2);
+ id1:=(daily_requests('submit',b)#>>'{}')::uuid;
+ j:=jsonb_build_object('id',id1);
+ perform pg_temp.login(4);
+ perform daily_requests('approve',j||'{"rev":1}');
+ perform pg_temp.login(5);
+ perform daily_requests('approve',j||'{"rev":2}');
+ assert (select rate=12500 from demandes.work_orders where request_id=id1);
+ begin perform daily_requests('take',j||'{"rev":3}');raise exception 'wrong focal';exception when insufficient_privilege then null;end;
+ perform pg_temp.login(3);
+ assert (daily_requests('list')->>'focal')::boolean;
+ perform demandes.complete_order(id1,'PDF'::bytea,true);
+ perform daily_requests('take',j||'{"rev":3}');
+ perform demandes.complete_order(id1,'PDF'::bytea,true);
+ perform pg_temp.login(2);
+ if i=1 then
+ begin perform daily_requests('confirm',j||'{"rev":5}');raise exception 'missing attendance';exception when insufficient_privilege then null;end;
+ perform daily_requests('attendance',j||jsonb_build_object('rev',5,'day',current_date,'present',1));
+ perform daily_requests('confirm',j||'{"rev":6}');
+ begin perform daily_requests('close',j||'{"rev":7}');raise exception 'self close';exception when insufficient_privilege then null;end;
+ perform daily_requests('cancel',j||'{"rev":7,"note":"après service"}');
+ perform pg_temp.login(3);
+ perform daily_requests('deny_cancel',j||'{"rev":8,"note":"effectué"}');
+ assert (select stage='confirmed' from demandes.daily where id=id1);
+ perform daily_requests('close',j||'{"rev":9}');
+ assert (select stage='closed' from demandes.daily where id=id1);
+ else
+ perform daily_requests('cancel',j||'{"rev":5,"note":"stop"}');
+ assert (select stage='cancel_pending' from demandes.daily where id=id1);
+ perform pg_temp.login(3);
+ perform daily_requests('accept_cancel',j||'{"rev":6,"note":"ok"}');
+ assert (select stage='cancelled' from demandes.daily where id=id1);
+ perform demandes.complete_order(id1,null,true);
+ end if;
+ end loop;
+ assert demandes.next_order() is not null;
+end $$;
 -- La sélection d'une unité ne confère pas de droit sans permission correspondante.
 insert into user_scopes(user_id,org_unit_id) values
  ('10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002');

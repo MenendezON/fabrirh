@@ -130,3 +130,20 @@ it("distingue un accès refusé et permet de réessayer par matricule", async ()
   change("Bénéficiaire 1", "VT0174");
   await screen.findByRole("option", { name: "TestVoyage Exemple" });
 });
+
+it("sauvegarde le brouillon de voyage sans aucun passeport", async () => {
+  rpc.mockResolvedValue({ data: true, error: null });
+  render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
+  change("Bénéficiaire 1", "Voyageur");
+  change("Numéro de passeport 1", "SECRET123");
+  fireEvent.click(screen.getByText("Enregistrer le brouillon"));
+  await screen.findByText("Brouillon enregistré");
+  expect(rpc).toHaveBeenCalledWith("request_tools", {
+    op: "draft",
+    body: {
+      kind: "travel",
+      data: expect.objectContaining({ people: ["Voyageur"], tripType: "one_way" }),
+    },
+  });
+  expect(JSON.stringify(rpc.mock.calls)).not.toContain("SECRET123");
+});

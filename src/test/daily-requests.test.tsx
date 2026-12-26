@@ -143,3 +143,41 @@ it("isole la demande ciblée par la notification", async () => {
   expect(screen.queryByText(/Soudeur/)).not.toBeInTheDocument();
   expect(screen.getByText("Valider et transmettre au COO")).toBeEnabled();
 });
+
+it("enregistre automatiquement une demande incomplète sans la soumettre", async () => {
+  mount();
+  fireEvent.click(await screen.findByText("+ Nouvelle demande"));
+  fireEvent.change(screen.getByLabelText("Poste du journalier"), {
+    target: { value: "Conducteur" },
+  });
+  await waitFor(
+    () =>
+      expect(rpc).toHaveBeenCalledWith("request_tools", {
+        op: "draft",
+        body: { kind: "daily", data: expect.objectContaining({ job: "Conducteur" }) },
+      }),
+    { timeout: 3500 },
+  );
+  expect(rpc.mock.calls.some(([, v]) => v.op === "submit")).toBe(false);
+});
+it("affiche le réalisé et réserve la clôture au point focal", async () => {
+  mount([
+    {
+      id: "d",
+      rev: 8,
+      stage: "confirmed",
+      requester: "a",
+      names: ["A", "H", "C"],
+      events: [],
+      attendance: { "2027-01-01": 2 },
+      quantity: 3,
+      starts: "2027-01-01",
+      ends: "2027-01-01",
+      order: { number: 42, rate: 500, supplier: "Test", pdf: true },
+    },
+  ]);
+  await screen.findByText(/BT-000042/);
+  expect(screen.getByText(/Réalisé/).textContent).toMatch(/2 × 500 FCFA/);
+  expect(screen.queryByText("Clôturer")).toBeNull();
+  expect(screen.getByText("Demander l’annulation")).toBeTruthy();
+});

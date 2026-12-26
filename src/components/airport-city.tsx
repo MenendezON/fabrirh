@@ -56,6 +56,7 @@ export function AirportCity({
   }
   function choose(city: City) {
     input.current!.value = city.name + " — " + city.country;
+    input.current!.dispatchEvent(new Event("change", { bubbles: true }));
     show(false);
   }
   const code = query.toUpperCase();

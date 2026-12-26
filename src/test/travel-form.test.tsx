@@ -1,0 +1,70 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ lang: "fr" }) }));
+import { TravelForm } from "@/components/travel-form";
+afterEach(() => {
+  cleanup();
+  rpc.mockReset();
+});
+const change = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+it("associe chaque passeport au bon voyageur après retrait", async () => {
+  rpc.mockResolvedValue({ error: null });
+  const saved = vi.fn();
+  render(<TravelForm email="test@example.org" onSaved={saved} />);
+  expect(screen.queryByLabelText(/téléphone|pays de destination/i)).toBeNull();
+  change("Bénéficiaire 1", "A");
+  change("Numéro de passeport 1", "AA1");
+  for (const i of [2, 3]) {
+    fireEvent.click(screen.getByText(/Ajouter un bénéficiaire/));
+    change("Bénéficiaire " + i, "Nom" + i);
+    change("Numéro de passeport " + i, "BB" + i);
+  }
+  fireEvent.click(screen.getByText("Retirer le bénéficiaire 2"));
+  change("Départ de", "Dakar");
+  change("Arrivée", "Lomé");
+  change("Date de départ", "2099-01-01");
+  change("Motif", "Autre");
+  fireEvent.click(screen.getByText("Soumettre"));
+  await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+  expect(rpc.mock.calls[0]![1].body.details.beneficiaries).toEqual([
+    { name: "A", passport: "AA1", previous: 0 },
+    { name: "Nom3", passport: "BB3", previous: 2 },
+  ]);
+});
+it("renvoie la référence et la version sans réafficher le passeport", async () => {
+  rpc.mockResolvedValue({ error: null });
+  const saved = vi.fn();
+  render(
+    <TravelForm
+      email="test@example.org"
+      onSaved={saved}
+      request={{
+        id: "ref",
+        details: {
+          version: 2,
+          beneficiary: "A",
+          beneficiaries: [{ name: "A" }],
+          origin: "Dakar",
+          destination: "Lomé",
+          start: "2099-01-01",
+          end: "",
+          reason: "Autre",
+          comment: "",
+        },
+      }}
+    />,
+  );
+  fireEvent.click(screen.getByText("Corriger et renvoyer au supérieur"));
+  await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+  expect(rpc.mock.calls[0]![1]).toMatchObject({
+    op: "resubmit",
+    body: {
+      id: "ref",
+      version: 2,
+      details: { beneficiaries: [{ name: "A", passport: "", previous: 0 }] },
+    },
+  });
+});

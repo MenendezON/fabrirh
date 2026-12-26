@@ -2,7 +2,7 @@
 
 ## Installation sur un environnement de recette isolé
 
-1. Après les scripts 01–17, exécuter docs/sql-manuel/18-demandes.sql avec le propriétaire de la base. Appliquer ensuite `19-demandes-drh.sql`. Sur une base ayant déjà reçu `18-demandes.sql`, appliquer seulement ce correctif pour Demandes. Les scripts HCM et départs portant les mêmes numéros sont distincts. Ne pas exposer le schéma demandes dans PostgREST. Régénérer les types Supabase à partir de la base de recette. Seules les deux fonctions publiques ont été ajoutées manuellement au typage.
+1. Après les scripts 01–17, exécuter docs/sql-manuel/18-demandes.sql avec le propriétaire de la base. Appliquer ensuite `19-demandes-drh.sql`. Appliquer ensuite les scripts manquants dans l’ordre jusqu’à `28-voyages.sql` avant de déployer le formulaire. Les scripts HCM et départs portant les mêmes numéros sont distincts. Ne pas exposer le schéma demandes dans PostgREST. Régénérer les types Supabase à partir de la base de recette. Seules les deux fonctions publiques ont été ajoutées manuellement au typage.
 2. Vérifier les rattachements profiles.employee_id et employees.manager_id et les rôles actifs. Les RPC travaillent directement sur la même source que l’API employés, sans distribuer de clé API au navigateur. Une absence de manager bloque la soumission voyage.
 3. Dans /demandes, le DRH associe les trois titulaires et les deux intérimaires à leurs profils internes. Réserve signifie aucun accès de gestion. Activer et désactiver manuellement les intérims. Enregistrer une adresse de confiance par agence. La désactivation bloque aussi les liens en cours. Ne pas réattribuer une adresse à un tiers.
 4. Sur Vercel, ajouter côté serveur TRAVEL_BASE_URL (origine HTTPS), TRAVEL_FROM (expéditeur vérifié), RESEND_API_KEY, CRON_SECRET et TRAVEL_LINK_SECRET (deux secrets aléatoires distincts de 32 octets ou plus), en plus de la configuration Supabase existante. Pour l’envoi automatique, activer pg_net et pg_cron dans Supabase. Créer dans Vault travel_cron_secret (même valeur que CRON_SECRET) et travel_dispatch_url (origine HTTPS suivie de /api/travel). Vérifier le domaine avant de transmettre ce secret. Exécuter supabase/travel-cron.sql sur la base cible. Pour une recette, appeler GET /api/travel avec Authorization Bearer CRON_SECRET depuis un outil serveur. Utiliser uniquement des adresses de test.
@@ -10,13 +10,13 @@
 
 ## Recette avec données fictives
 
-- Lancer le test src/test/travel.test.ts, le contrôle TypeScript, le build et les tests SQL du dépôt. Tester en français et anglais.
+- Lancer le test src/test/travel-form.test.tsx, le contrôle TypeScript, le build et les tests SQL du dépôt. Tester en français et anglais.
 - Demandeur avec manager actif → soumission → notification du seul manager. Tester le refus motivé, le hors périmètre, le double clic et l’auto-approbation.
 - Après accord, sélectionner deux ou trois agences. Contrôler le résumé sans motif RH, passeport ni bénéficiaire. Vérifier le refus des liens falsifiés et l’absence des autres devis dans les réponses réseau.
 - Une offre finale en FCFA par agence. La direction peut choisir dès deux offres même si une troisième est attendue. Tester le blocage à une offre, sans commentaire et avec une offre d’une autre consultation. Le choix clôt les soumissions. Seule l’agence retenue reçoit l’achat et le bénéficiaire. Elle confirme la date d’émission et ses commentaires. Aucun billet ou passeport n’est stocké.
 - Vérifier les traces dans le dossier et audit_log. Contrôler le passage de réserve à actif et les plafonds 3 + 2. Les comptes sans profil salarié ne sont pas proposés pour la gestion.
 - Manager → heures sur un ou plusieurs subordonnés directs → décision de gestionnaire_rh ou drh. Vérifier le rejet d’un salarié d’une autre équipe côté RPC. Ce circuit RH est provisoire.
-- Tester les accès concurrents et la charge avant ouverture aux 700 utilisateurs. Pas de reprise des lignes du classeur ni de stockage du passeport. Pour la production, valider le traitement des données par le prestataire de messagerie et le mode de connexion par lien.
+- Tester les accès concurrents et la charge avant ouverture aux 700 utilisateurs. Pas de reprise des lignes du classeur. Pour la production, valider le traitement des données par le prestataire de messagerie et le mode de connexion par lien.
 
 ## Navigation
 
@@ -33,3 +33,9 @@ Après le script 20, appliquer le script 21 puis le 22 dans deux transactions di
 ### Notifications des journaliers
 
 Après les migrations 01 à 26, appliquer le script 27. Seuls les nouveaux événements déclenchent des alertes dans la cloche. La notification est enregistrée avec la décision, une seule fois par destinataire et par révision. Un refus du HOD ou du COO avertit le demandeur. Le HOD reçoit une nouvelle alerte après correction. Les commentaires restent dans le dossier soumis aux droits d’accès. Aucun courriel n’est envoyé par ce circuit.
+
+### Voyages à plusieurs bénéficiaires
+
+Le script 28 utilise pgcrypto et Supabase Vault. Vérifier la présence de la clé `travel_passport_key` dans Vault. Si la fonction de création automatique est indisponible, créer ce secret aléatoire de 32 caractères minimum avant le premier voyage. Ne jamais remplacer la clé sans rechiffrer les dossiers existants. Sans clé, la soumission échoue.
+
+En recette, appliquer le script deux fois et exécuter `npm run test:sql`. Tester deux bénéficiaires, un retour motivé, une correction, le rejet d’une décision périmée puis une annulation. Vérifier que les numéros sont absents du dossier courant et de l’historique. Le gestionnaire actif hors demandeur peut les consulter après validation et avant émission. Chaque consultation est journalisée. L’annulation supprime les numéros. Définir une politique de purge des voyages terminés avant ouverture en production.

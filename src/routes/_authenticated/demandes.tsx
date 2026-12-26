@@ -1,3 +1,4 @@
+import { TravelForm, type TravelDetails } from "@/components/travel-form";
 import { DailyRequests } from "@/components/daily-requests";
 import { Departures } from "@/hcm/departures";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
@@ -29,20 +30,11 @@ type Item = {
   date: string;
   kind: string;
   stage: string;
-  details: {
-    origin: string;
-    destination: string;
-    start: string;
-    end: string;
-    reason: string;
+  details: TravelDetails & {
     names: string;
     days: number;
     hours: number;
     quantity: number;
-    beneficiary: string;
-    country: string;
-    phone: string;
-    comment: string;
   };
   winner: string;
   decision: string;
@@ -212,6 +204,11 @@ function RequestBoard({ focus }: { focus: string | null }) {
     awarded: l("Achat à transmettre", "Ready to order"),
     ordered: l("Achat demandé", "Purchase requested"),
     approved: l("Approuvée", "Approved"),
+    returned: l("À corriger ou annuler", "Revise or cancel"),
+    resubmit: l("Nouvelle soumission", "Resubmitted"),
+    cancelled: l("Annulée", "Cancelled"),
+    cancel: l("Annulation", "Cancellation"),
+    passports: l("Consultation des passeports", "Passports viewed"),
     rejected: l("Refusée", "Rejected"),
     issued: l("Billet émis", "Ticket issued"),
     create: l("Soumission", "Submitted"),
@@ -226,16 +223,25 @@ function RequestBoard({ focus }: { focus: string | null }) {
     failed: l("Échec du courriel", "Email failed"),
     renew: l("Renvoyer le lien", "Resend link"),
   };
-  const reasons = [
-    l("Congés", "Leave"),
-    l("Nouvelle embauche", "New hire"),
-    l("Mission personnel MMD", "MMD staff assignment"),
-    l("Motif personnel", "Personal reasons"),
-    l("Fin de contrat", "End of contract"),
-    l("Licenciement", "Dismissal"),
-    l("Mission partenaire externe", "External partner assignment"),
-    l("Autre", "Other"),
-  ];
+  function travelSaved() {
+    go(0);
+    void qc.invalidateQueries({ queryKey: ["requests"] });
+    show(l("Demande envoyée au supérieur hiérarchique.", "Sent to your manager."));
+  }
+  async function viewPassports(r: Item) {
+    const { data, error } = await supabase.rpc("fr_requests", {
+      op: "passports",
+      body: { id: r.id },
+    });
+    if (error || !Array.isArray(data)) {
+      show(l("Consultation impossible.", "Cannot view passports."));
+      return;
+    }
+    window.alert(
+      data.map((n, i) => r.details.beneficiaries?.[i]?.name + " · " + String(n)).join("\n"),
+    );
+    void qc.invalidateQueries({ queryKey: ["requests"] });
+  }
   function submit(op: string, id = "") {
     return (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -305,65 +311,44 @@ function RequestBoard({ focus }: { focus: string | null }) {
             </Button>
           ))}
         </div>
-        <form key={kind} onSubmit={submit("create")} className="grid gap-4 sm:grid-cols-2">
-          {kind === "travel" && (
-            <>
-              <p className="sm:col-span-2">
-                {session?.user.email} ·{" "}
-                {l(
-                  "Demandeur et date enregistrés automatiquement",
-                  "Requester and date recorded automatically",
-                )}
-              </p>
-              {input("beneficiary", l("Bénéficiaire", "Beneficiary"))}
-              {input("phone", l("Téléphone", "Phone"), "tel")}
-              {input("origin", l("Départ de", "Departing from"))}
-              {input("destination", l("Arrivée", "Arrival"))}
-              {input("country", l("Pays de destination", "Destination country"))}
-              <label>
-                {l("Motif", "Reason")}
-                <select className={field} required name="reason" defaultValue="">
-                  <option value="">—</option>
-                  {reasons.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
-            </>
-          )}
-          {input("start", l("Date de début / départ", "Start / departure"), "date")}
-          {kind === "travel"
-            ? input("end", l("Retour (facultatif)", "Return (optional)"), "date", false)
-            : input("reason", l("Travaux et motif", "Work and reason"))}
-          {kind === "extra" && (
-            <>
-              <label>
-                {l("Heures par personne", "Hours per person")}
-                <input
-                  className={field}
-                  name="hours"
-                  type="number"
-                  min=".25"
-                  max="24"
-                  step=".25"
-                  required
-                />
-              </label>
-              <div>
-                {l("Équipe · sélection multiple", "Team · select one or more")}
-                {checks("team", b.team)}
-              </div>
-            </>
-          )}
-          {input("comment", l("Commentaires", "Comments"), "text", false)}
-          {button(l("Soumettre", "Submit"))}
-        </form>
+        {kind === "travel" ? (
+          <TravelForm email={session?.user.email ?? ""} onSaved={travelSaved} />
+        ) : (
+          <form key={kind} onSubmit={submit("create")} className="grid gap-4 sm:grid-cols-2">
+            {input("start", l("Date de début", "Start date"), "date")}
+            {input("reason", l("Travaux et motif", "Work and reason"))}
+            <label>
+              {l("Heures par personne", "Hours per person")}
+              <input
+                className={field}
+                name="hours"
+                type="number"
+                min=".25"
+                max="24"
+                step=".25"
+                required
+              />
+            </label>
+            <div>
+              {l("Équipe · sélection multiple", "Team · select one or more")}
+              {checks("team", b.team)}
+            </div>
+            {input("comment", l("Commentaires", "Comments"), "text", false)}
+            {button(l("Soumettre", "Submit"))}
+          </form>
+        )}
       </details>
       {b.admin && (
         <details className={panel}>
           <summary className="cursor-pointer font-semibold">
             {l("Équipe voyages et agences", "Travel desk and agencies")}
           </summary>
+          <p className="text-muted-foreground">
+            {l(
+              "Un titulaire ou un intérimaire actif peut traiter les voyages approuvés. La réserve reste inactive.",
+              "Regular and acting handlers can process approved trips. Standby is inactive.",
+            )}
+          </p>
           {b.staff
             .filter((p) => p.enabled != null)
             .map((p) => (
@@ -441,7 +426,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
             </p>
             {r.kind === "travel" && (
               <p>
-                {r.email} · {d.beneficiary} · {d.phone} · {d.origin} → {d.destination} ({d.country})
+                {r.email} · {d.beneficiary} · {d.origin} → {d.destination}
               </p>
             )}
             {r.kind === "extra" && (
@@ -454,12 +439,67 @@ function RequestBoard({ focus }: { focus: string | null }) {
                 {d.quantity} × {d.days} {l("jours", "days")}
               </p>
             )}
+            {r.kind === "travel" && own && ["returned", "rejected"].includes(r.stage) && (
+              <>
+                <p className="border-l-2 border-primary pl-3">
+                  {l("Motif du retour", "Reason for return")} ·{" "}
+                  {r.history.filter((h) => h.action === "reject").at(-1)?.note}
+                </p>
+                <details className={panel}>
+                  <summary className="cursor-pointer font-medium">
+                    {l("Modifier la demande", "Edit request")}
+                  </summary>
+                  <TravelForm
+                    key={d.version ?? 1}
+                    email={r.email}
+                    request={r}
+                    onSaved={travelSaved}
+                  />
+                </details>
+                <Button
+                  variant="outline"
+                  disabled={mutation.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        l(
+                          "Annuler définitivement cette demande ?",
+                          "Permanently cancel this request?",
+                        ),
+                      )
+                    )
+                      mutation.mutate({
+                        op: "cancel",
+                        body: { id: r.id, version: d.version ?? 1 },
+                      });
+                  }}
+                >
+                  {l("Annuler la demande", "Cancel request")}
+                </Button>
+              </>
+            )}
+            {r.kind === "travel" &&
+              b.handler &&
+              !own &&
+              d.beneficiaries &&
+              ["dispatch", "quotes", "awarded", "ordered"].includes(r.stage) && (
+                <Button variant="outline" onClick={() => void viewPassports(r)}>
+                  {l("Consulter les passeports", "View passports")}
+                </Button>
+              )}
             {review && (
               <div className="grid gap-3 sm:grid-cols-2">
                 {["approve", "reject"].map((op) => (
                   <form key={op} onSubmit={submit(op, r.id)} className="space-y-2">
+                    {r.kind === "travel" && (
+                      <input type="hidden" name="version" value={d.version ?? 1} />
+                    )}
                     {input("note", l("Commentaire", "Comment"), "text", op === "reject")}
-                    {button(labels[op]!)}
+                    {button(
+                      op === "reject" && r.kind === "travel"
+                        ? l("Retourner au demandeur", "Return to requester")
+                        : labels[op]!,
+                    )}
                   </form>
                 ))}
               </div>

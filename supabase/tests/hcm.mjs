@@ -26,11 +26,13 @@ try {
     "docs/sql-manuel/25-securite-production.sql",
     "docs/sql-manuel/26-index-production.sql",
     "docs/sql-manuel/27-notifications-journaliers.sql",
+    "docs/sql-manuel/28-voyages.sql",
     "supabase/tests/hardening.sql",
     "supabase/tests/rls.test.sql",
     "supabase/tests/journaliers.sql",
     "supabase/tests/departs.sql",
     "supabase/tests/demandes.sql",
+    "supabase/tests/voyages.sql",
     "supabase/tests/hcm.sql",
   ])
     await db.exec(fs.readFileSync(file, "utf8"));

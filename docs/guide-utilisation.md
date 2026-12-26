@@ -203,3 +203,11 @@ Dans **Personnel → fiche salarié → Rémunération → Coordonnées bancaire
 ## 17. Unités du compte utilisateur
 
 La sélection est facultative. Elle indique le périmètre des permissions configurées avec la portée « unité ». Par exemple, sélectionner Production couvre aussi les services rattachés à Production pour ces permissions. Les droits globaux restent globaux. Le rôle Manager standard suit les liens hiérarchiques. L’affectation professionnelle se règle dans la fiche salarié, onglet Poste.
+
+## Demandes de voyage
+
+Dans **Demandes et approbations → Équipe voyages et agences**, la DRH sélectionne un compte actif lié à une fiche salarié, choisit **Titulaire** et clique sur **Appliquer**. Les gestionnaires partagent les voyages approuvés. Par défaut, trois titulaires et deux remplaçants sont possibles. **Réserve** ne donne aucun accès de gestion. Choisir **Intérim actif** pour ouvrir cet accès, puis **Réserve** pour le suspendre ou **Retirer** pour enlever l’affectation.
+
+Dans **Voyage**, saisir un nom et un numéro de passeport par bénéficiaire. Utiliser **Ajouter un bénéficiaire** pour les personnes qui partagent le même trajet et les mêmes dates. Après validation, les gestionnaires actifs peuvent consulter les numéros jusqu’à l’émission, sauf sur leur propre demande. La consultation est enregistrée.
+
+Le supérieur doit motiver tout retour. Dans **À corriger ou annuler**, le demandeur peut modifier la demande et la renvoyer au supérieur actuel avec la même référence et le même historique. Laisser le numéro vide conserve celui d’un bénéficiaire inchangé déjà enregistré. Une annulation est définitive et supprime les numéros.

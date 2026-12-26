@@ -1,3 +1,4 @@
+import { NewRequest } from "@/components/new-request";
 import { TravelCard } from "@/components/travel-card";
 import { DraftTools, RequestFiles } from "@/components/request-tools";
 import { TravelForm, type TravelDetails } from "@/components/travel-form";
@@ -106,7 +107,6 @@ function Requests() {
           </Button>
         )}
       </nav>
-      <DailyRequests />
       <Departures />
       <RequestBoard key={focus ?? "all"} focus={focus} />
     </main>
@@ -152,7 +152,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
   const { session } = useAuth();
   const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
   const [page, go] = useState(0);
-  const [kind, choose] = useState("travel");
+
   const [notice, show] = useState("");
   const qc = useQueryClient();
   useEffect(() => {
@@ -207,7 +207,12 @@ function RequestBoard({ focus }: { focus: string | null }) {
     if (focus && visible) document.getElementById(focus)?.scrollIntoView({ block: "center" });
   }, [focus, visible]);
   if (!b)
-    return <p>{query.isError ? l("Chargement impossible", "Could not load requests") : "…"}</p>;
+    return (
+      <>
+        <p>{query.isError ? l("Chargement impossible", "Could not load requests") : "…"}</p>
+        {query.isError && <DailyRequests />}
+      </>
+    );
   const labels: Record<string, string> = {
     travel: l("Voyage", "Travel"),
     extra: l("Heures supplémentaires", "Overtime"),
@@ -265,7 +270,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
       f.forEach((v, k) => (fields[k] = String(v)));
       const body =
         op === "create"
-          ? { kind, details: { ...fields, team: f.getAll("team").map(String) } }
+          ? { kind: "extra", details: { ...fields, team: f.getAll("team").map(String) } }
           : {
               ...fields,
               id: id || String(f.get("id") || ""),
@@ -281,7 +286,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
       <input
         className={field}
         defaultValue={
-          kind === "extra" && (name === "start" || name === "reason" || name === "comment")
+          name === "start" || name === "reason" || name === "comment"
             ? b.drafts?.extra?.[name]
             : undefined
         }
@@ -325,50 +330,71 @@ function RequestBoard({ focus }: { focus: string | null }) {
           {notice} ×
         </button>
       )}
-      <details className={panel}>
-        <summary className="cursor-pointer font-semibold">
-          ＋ {l("Voyages et heures supplémentaires", "Travel and overtime")}
-        </summary>
-        <div className="flex flex-wrap gap-2">
-          {(b.manager ? ["travel", "extra"] : ["travel"]).map((k) => (
-            <Button key={k} variant={kind === k ? "default" : "outline"} onClick={() => choose(k)}>
-              {labels[k]}
-            </Button>
-          ))}
-        </div>
-        {kind === "travel" ? (
-          <TravelForm
-            draft={b.drafts?.travel}
-            email={session?.user.email ?? ""}
-            onSaved={travelSaved}
-          />
-        ) : (
-          <form key={kind} onSubmit={submit("create")} className="grid gap-4 sm:grid-cols-2">
-            {input("start", l("Date de début", "Start date"), "date")}
-            {input("reason", l("Travaux et motif", "Work and reason"))}
-            <label>
-              {l("Heures par personne", "Hours per person")}
-              <input
-                className={field}
-                name="hours"
-                defaultValue={b.drafts?.extra?.hours}
-                type="number"
-                min=".25"
-                max="24"
-                step=".25"
-                required
+      <DailyRequests
+        compose={(daily) => (
+          <NewRequest
+            daily={daily}
+            travel={
+              <TravelForm
+                draft={b.drafts?.travel}
+                email={session?.user.email ?? ""}
+                onSaved={travelSaved}
               />
-            </label>
-            <div>
-              {l("Équipe · sélection multiple", "Team · select one or more")}
-              {checks("team", b.team)}
-            </div>
-            {input("comment", l("Commentaires", "Comments"), "text", false)}
-            <DraftTools kind="extra" existing={!!b.drafts?.extra} />
-            {button(l("Soumettre", "Submit"))}
-          </form>
+            }
+            extra={
+              b.manager && (
+                <form onSubmit={submit("create")} className="space-y-5">
+                  <h3>{l("Heures supplémentaires", "Overtime")}</h3>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {input("start", l("Date de début", "Start date"), "date")}
+                    <label>
+                      {l("Heures par personne", "Hours per person")}
+                      <input
+                        className={field}
+                        name="hours"
+                        defaultValue={b.drafts?.extra?.hours}
+                        type="number"
+                        min=".25"
+                        max="24"
+                        step=".25"
+                        required
+                      />
+                    </label>
+                  </div>
+                  <div className="space-y-3 border-t pt-5">
+                    <h3>{l("Équipe", "Team")}</h3>
+                    {b.team.length ? (
+                      checks("team", b.team)
+                    ) : (
+                      <p className="text-muted-foreground">
+                        {l("Aucun collaborateur disponible.", "No team members available.")}
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-4 border-t pt-5">
+                    <h3>{l("Détails", "Details")}</h3>
+                    <div>{input("reason", l("Travaux et motif", "Work and reason"))}</div>
+                    <label className="block">
+                      {l("Commentaires (facultatif)", "Comments (optional)")}
+                      <textarea
+                        className={field}
+                        name="comment"
+                        maxLength={500}
+                        defaultValue={b.drafts?.extra?.comment}
+                      />
+                    </label>
+                  </div>
+                  <DraftTools kind="extra" existing={!!b.drafts?.extra}>
+                    <Button disabled={mutation.isPending || !b.team.length}>
+                      {l("Soumettre la demande", "Submit request")}
+                    </Button>
+                  </DraftTools>
+                </form>
+              )
+            }
+          />
         )}
-      </details>
+      />
       {b.admin && (
         <details className={panel}>
           <summary className="cursor-pointer font-semibold">

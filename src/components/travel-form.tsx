@@ -137,24 +137,18 @@ export function TravelForm({
       onSubmit={submit}
       className="space-y-4"
     >
-      <p>
-        {email} ·{" "}
-        {l(
-          "Demandeur et date enregistrés automatiquement",
-          "Requester and date recorded automatically",
-        )}
-      </p>
-      <fieldset disabled={busy} className="space-y-3">
+      {request && <p>{email}</p>}
+      <fieldset disabled={busy} className="min-w-0 space-y-4">
+        <h3 className="font-semibold">{l("Bénéficiaires", "Travelers")}</h3>
         {people.map((p, i) => {
           const keep =
             !!d?.beneficiaries?.[p.key] && d.beneficiaries[p.key]?.name === p.name.trim();
           return (
-            <div
-              key={p.key}
-              className="grid items-start gap-3 rounded-lg border p-3 sm:grid-cols-2"
-            >
+            <div key={p.key} className="grid items-start gap-4 sm:grid-cols-2">
               <TravelerName
-                label={l("Bénéficiaire", "Beneficiary") + " " + (i + 1)}
+                label={
+                  l("Nom complet ou matricule", "Full name or employee number") + " " + (i + 1)
+                }
                 value={p.name}
                 onChange={(name) =>
                   setPeople((rows) =>
@@ -177,6 +171,11 @@ export function TravelForm({
                   }
                 />
               </label>
+              {!request && (
+                <p className="-mt-3 text-xs text-muted-foreground sm:col-start-2">
+                  {l("Non conservé dans le brouillon.", "Excluded from drafts.")}
+                </p>
+              )}
               {people.length > 1 && (
                 <Button
                   type="button"
@@ -193,23 +192,32 @@ export function TravelForm({
         <Button
           type="button"
           variant="outline"
+          className="h-11 border-dashed font-semibold text-primary"
           onClick={() => setPeople([...people, { key: serial.current++, name: "" }])}
         >
           {l("+ Ajouter un bénéficiaire", "+ Add beneficiary")}
         </Button>
-        <label className="block">
-          {l("Type de voyage", "Trip type")}
-          <select
-            className={field}
-            name="tripType"
-            value={roundTrip ? "round_trip" : "one_way"}
-            onChange={(e) => setRoundTrip(e.target.value === "round_trip")}
-          >
-            <option value="one_way">{l("Aller simple", "One way")}</option>
-            <option value="round_trip">{l("Aller-retour", "Round trip")}</option>
-          </select>
-        </label>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <h3 className="border-t pt-5 font-semibold">{l("Trajet", "Itinerary")}</h3>
+        <fieldset className="flex flex-wrap gap-3">
+          <legend className="sr-only">{l("Type de voyage", "Trip type")}</legend>
+          {[false, true].map((round) => (
+            <label
+              key={String(round)}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary sm:px-4"
+            >
+              <input
+                type="radio"
+                className="size-4 accent-primary"
+                name="tripType"
+                value={round ? "round_trip" : "one_way"}
+                checked={roundTrip === round}
+                onChange={() => setRoundTrip(round)}
+              />
+              {round ? l("Aller-retour", "Round trip") : l("Aller simple", "One way")}
+            </label>
+          ))}
+        </fieldset>
+        <div className="grid gap-4 sm:grid-cols-2">
           <AirportCity
             label={l("Départ de", "Departing from")}
             name="origin"
@@ -247,32 +255,47 @@ export function TravelForm({
               />
             </label>
           )}
+        </div>
+        <h3 className="border-t pt-5 font-semibold">{l("Détails", "Details")}</h3>
+        <div className="grid gap-4">
           <label>
             {l("Motif", "Reason")}
             <select name="reason" className={field} required defaultValue={d?.reason ?? ""}>
-              <option value="">—</option>
+              <option value="">{l("Choisir un motif", "Select a reason")}</option>
               {reasons.map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
           </label>
           <label>
-            {l("Commentaires", "Comments")}
-            <input className={field} name="comment" maxLength={500} defaultValue={d?.comment} />
+            {l("Commentaires (facultatif)", "Comments (optional)")}
+            <textarea
+              rows={3}
+              className={field}
+              name="comment"
+              maxLength={500}
+              defaultValue={d?.comment}
+            />
           </label>
         </div>
       </fieldset>
-      {!request && <DraftTools kind="travel" existing={!!draft} />}
+
       {error && (
         <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
-        {request
-          ? l("Corriger et renvoyer au supérieur", "Revise and resubmit")
-          : l("Soumettre", "Submit")}
-      </Button>
+      {request ? (
+        <Button type="submit" disabled={busy}>
+          {l("Corriger et renvoyer au supérieur", "Revise and resubmit")}
+        </Button>
+      ) : (
+        <DraftTools kind="travel" existing={!!draft}>
+          <Button type="submit" disabled={busy}>
+            {l("Soumettre la demande", "Submit request")}
+          </Button>
+        </DraftTools>
+      )}
     </form>
   );
 }

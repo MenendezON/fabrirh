@@ -15,11 +15,11 @@ it("associe chaque passeport au bon voyageur après retrait", async () => {
   const saved = vi.fn();
   render(<TravelForm email="test@example.org" onSaved={saved} />);
   expect(screen.queryByLabelText(/téléphone|pays de destination/i)).toBeNull();
-  change("Bénéficiaire 1", "A");
+  change("Nom complet ou matricule 1", "A");
   change("Numéro de passeport 1", "AA1");
   for (const i of [2, 3]) {
     fireEvent.click(screen.getByText(/Ajouter un bénéficiaire/));
-    change("Bénéficiaire " + i, "Nom" + i);
+    change("Nom complet ou matricule " + i, "Nom" + i);
     change("Numéro de passeport " + i, "BB" + i);
   }
   fireEvent.click(screen.getByText("Retirer le bénéficiaire 2"));
@@ -27,7 +27,7 @@ it("associe chaque passeport au bon voyageur après retrait", async () => {
   change("Arrivée", "Lomé");
   change("Date de départ", "2099-01-01");
   change("Motif", "Autre");
-  fireEvent.click(screen.getByText("Soumettre"));
+  fireEvent.click(screen.getByText("Soumettre la demande"));
   await waitFor(() => expect(saved).toHaveBeenCalledOnce());
   expect(rpc.mock.calls[0]![1].body.details).toMatchObject({ tripType: "one_way", end: "" });
   expect(rpc.mock.calls[0]![1].body.details.beneficiaries).toEqual([
@@ -72,15 +72,17 @@ it("renvoie la référence et la version sans réafficher le passeport", async (
 it("complète uniquement le bénéficiaire sélectionné", async () => {
   rpc.mockResolvedValue({ data: ["TestVoyage Exemple"], error: null });
   render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
-  change("Bénéficiaire 1", "Externe");
-  fireEvent.blur(screen.getByLabelText("Bénéficiaire 1"));
+  change("Nom complet ou matricule 1", "Externe");
+  fireEvent.blur(screen.getByLabelText("Nom complet ou matricule 1"));
   fireEvent.click(screen.getByText(/Ajouter un bénéficiaire/));
-  change("Bénéficiaire 2", "testv");
+  change("Nom complet ou matricule 2", "testv");
   fireEvent.click(await screen.findByRole("option", { name: "TestVoyage Exemple" }));
-  expect((screen.getByLabelText("Bénéficiaire 2") as HTMLInputElement).value).toBe(
+  expect((screen.getByLabelText("Nom complet ou matricule 2") as HTMLInputElement).value).toBe(
     "TestVoyage Exemple",
   );
-  expect((screen.getByLabelText("Bénéficiaire 1") as HTMLInputElement).value).toBe("Externe");
+  expect((screen.getByLabelText("Nom complet ou matricule 1") as HTMLInputElement).value).toBe(
+    "Externe",
+  );
 });
 it("groupe les villes par pays et accepte un code IATA ou un nom sans accent", async () => {
   render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
@@ -109,7 +111,7 @@ it("groupe les villes par pays et accepte un code IATA ou un nom sans accent", a
 it("exige une date de retour valide uniquement pour un aller-retour", () => {
   render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
   expect(screen.queryByLabelText(/Date de retour/)).toBeNull();
-  change("Type de voyage", "round_trip");
+  fireEvent.click(screen.getByLabelText("Aller-retour"));
   change("Date de départ", "2099-01-10");
   const end = screen.getByLabelText(/Date de retour/) as HTMLInputElement;
   expect(end.validity.valueMissing).toBe(true);
@@ -117,7 +119,7 @@ it("exige une date de retour valide uniquement pour un aller-retour", () => {
   expect(end.validity.rangeUnderflow).toBe(true);
   change("Date de retour (obligatoire)", "2099-01-10");
   expect(end.checkValidity()).toBe(true);
-  change("Type de voyage", "one_way");
+  fireEvent.click(screen.getByLabelText("Aller simple"));
   expect(screen.queryByLabelText(/Date de retour/)).toBeNull();
 });
 it("distingue un accès refusé et permet de réessayer par matricule", async () => {
@@ -125,16 +127,16 @@ it("distingue un accès refusé et permet de réessayer par matricule", async ()
     .mockResolvedValueOnce({ error: { code: "42501" } })
     .mockResolvedValueOnce({ data: ["TestVoyage Exemple"], error: null });
   render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
-  change("Bénéficiaire 1", "TestVoyage");
+  change("Nom complet ou matricule 1", "TestVoyage");
   await screen.findByText(/Accès à l’annuaire refusé/);
-  change("Bénéficiaire 1", "VT0174");
+  change("Nom complet ou matricule 1", "VT0174");
   await screen.findByRole("option", { name: "TestVoyage Exemple" });
 });
 
 it("sauvegarde le brouillon de voyage sans aucun passeport", async () => {
   rpc.mockResolvedValue({ data: true, error: null });
   render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
-  change("Bénéficiaire 1", "Voyageur");
+  change("Nom complet ou matricule 1", "Voyageur");
   change("Numéro de passeport 1", "SECRET123");
   fireEvent.click(screen.getByText("Enregistrer le brouillon"));
   await screen.findByText("Brouillon enregistré");

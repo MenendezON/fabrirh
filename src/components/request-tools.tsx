@@ -1,5 +1,5 @@
 import { tools, download } from "@/lib/request-tools";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { useI18n } from "@/lib/i18n";
@@ -10,11 +10,13 @@ export function RequestFiles({
   id,
   edit = false,
   compact = false,
+  picker = false,
 }: {
   kind: string;
   id?: string;
   edit?: boolean;
   compact?: boolean;
+  picker?: boolean;
 }) {
   const fr = useI18n().lang === "fr";
   const [items, set] = useState<Attachment[]>([]);
@@ -48,13 +50,26 @@ export function RequestFiles({
   }
   return (
     <details
-      className={compact ? "text-sm" : "rounded-md border p-3 text-sm"}
+      className={
+        picker
+          ? "rounded-lg border border-dashed border-muted-foreground/60 bg-muted/50 p-4 text-sm"
+          : compact
+            ? "text-sm"
+            : "rounded-md border p-3 text-sm"
+      }
       onToggle={(e) => {
         if (e.currentTarget.open) void run(load);
       }}
     >
-      <summary className="cursor-pointer">
-        {fr ? "Pièces jointes" : "Attachments"} {busy ? "…" : ""}
+      <summary className={picker ? "cursor-pointer list-none py-2 text-center" : "cursor-pointer"}>
+        {picker
+          ? fr
+            ? "Ajouter des pièces jointes"
+            : "Add attachments"
+          : fr
+            ? "Pièces jointes"
+            : "Attachments"}{" "}
+        {busy ? "…" : ""}
       </summary>
       {items.map((f) => (
         <div key={f.id} className="flex items-center gap-2">
@@ -122,9 +137,11 @@ export function RequestFiles({
 export function DraftTools({
   kind,
   restore,
+  children,
   existing = false,
 }: {
   kind: string;
+  children?: ReactNode;
   restore?: (doc: Record<string, string>) => void;
   existing?: boolean;
 }) {
@@ -196,57 +213,66 @@ export function DraftTools({
   }, [save]);
   return (
     <div ref={panel} className="space-y-2 sm:col-span-2">
-      <RequestFiles kind={kind} edit />
-      {restore && (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={async () => {
-            try {
-              const doc = await tools("read", { kind });
-              if (doc) {
-                restore(doc as Record<string, string>);
-                set("saved");
-              } else set("empty");
-            } catch {
-              set("error");
-            }
-          }}
-        >
-          {fr ? "Reprendre le brouillon" : "Resume draft"}
+      <RequestFiles kind={kind} edit picker={!!children} />
+      <div
+        className={
+          children
+            ? "mt-5 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-end [&_button]:h-11 [&_button]:px-5 [&_button]:font-semibold"
+            : "space-x-2"
+        }
+      >
+        {restore && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={async () => {
+              try {
+                const doc = await tools("read", { kind });
+                if (doc) {
+                  restore(doc as Record<string, string>);
+                  set("saved");
+                } else set("empty");
+              } catch {
+                set("error");
+              }
+            }}
+          >
+            {fr ? "Reprendre le brouillon" : "Resume draft"}
+          </Button>
+        )}
+        <Button type="button" variant="outline" onClick={() => void save()}>
+          {fr ? "Enregistrer le brouillon" : "Save draft"}
         </Button>
-      )}
-      <Button type="button" variant="outline" onClick={() => void save()}>
-        {fr ? "Enregistrer le brouillon" : "Save draft"}
-      </Button>
-      <span role="status" className="ml-2 text-sm">
-        {status === "empty"
-          ? fr
-            ? "Aucun brouillon"
-            : "No draft"
-          : status === "saved"
+        <span
+          role="status"
+          className={
+            children
+              ? "order-first text-xs text-muted-foreground empty:hidden sm:mr-auto"
+              : "ml-2 text-sm"
+          }
+        >
+          {status === "empty"
             ? fr
-              ? "Brouillon enregistré"
-              : "Draft saved"
-            : status === "error"
+              ? "Aucun brouillon"
+              : "No draft"
+            : status === "saved"
               ? fr
-                ? "Échec de sauvegarde"
-                : "Save failed"
-              : status === "busy"
+                ? "Brouillon enregistré"
+                : "Draft saved"
+              : status === "error"
                 ? fr
-                  ? "Enregistrement en cours, réessayez."
-                  : "Saving, please retry."
-                : status === "saving"
-                  ? "…"
-                  : ""}
-      </span>
-      {kind === "travel" && (
-        <p className="text-xs">
-          {fr
-            ? "Les numéros de passeport ne sont pas sauvegardés dans le brouillon."
-            : "Passport numbers are excluded from drafts."}
-        </p>
-      )}
+                  ? "Échec de sauvegarde"
+                  : "Save failed"
+                : status === "busy"
+                  ? fr
+                    ? "Enregistrement en cours, réessayez."
+                    : "Saving, please retry."
+                  : status === "saving"
+                    ? "…"
+                    : ""}
+        </span>
+        {children}
+      </div>
     </div>
   );
 }

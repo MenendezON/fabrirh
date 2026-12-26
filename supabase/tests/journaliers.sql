@@ -84,6 +84,21 @@ begin
  perform daily_requests('approve',b||'{"rev":2}');
 end $$;
 reset role;
+do $$
+declare k uuid; audience text[];
+begin
+ select id into strict k from demandes.daily where rev=8;
+ select array_agg(right(user_id::text,1)||':'||(payload->>'event') order by (payload->>'rev')::int,user_id)
+ into audience from notifications where kind='daily_request' and payload->>'request_id'=k::text;
+ assert audience=array[
+ '2:submitted','4:hod_pending','2:hod_returned',
+ '2:resubmitted','4:hod_pending','2:hod_approved','5:coo_pending',
+ '2:coo_returned','2:resubmitted','4:hod_pending',
+ '2:hod_approved','5:coo_pending','2:coo_approved'
+ ],'Destinataires ou étapes incorrects';
+ assert (select count(*) from notifications where kind='daily_request')=18;
+ assert not exists(select from notifications where kind='daily_request' and (read_at is not null or payload ? 'note'));
+end $$;
 -- La sélection d'une unité ne confère pas de droit sans permission correspondante.
 insert into user_scopes(user_id,org_unit_id) values
  ('10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002');

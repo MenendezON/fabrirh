@@ -194,6 +194,8 @@ Les listes HOD et COO affichent les responsables hiérarchiques en poste désign
 
 Les responsables utilisent **À traiter**. Le HOD valide en premier et le COO en dernier. Pour retourner le dossier, indiquez un motif. Le demandeur retrouve la demande dans **Mes demandes**, la corrige et la renvoie au HOD, même après un retour du COO. Ouvrez **Historique** pour comparer les soumissions et lire les commentaires.
 
+Le demandeur reçoit une notification dans la cloche à chaque soumission, validation ou retour. Le HOD est prévenu à chaque soumission. Le COO est prévenu après validation du HOD. Cliquez sur une alerte pour ouvrir le dossier et consulter les commentaires dans son historique. Les alertes des autres utilisateurs sont actualisées toutes les minutes lorsque la page est active.
+
 ## 16. Consultation bancaire
 
 Dans **Personnel → fiche salarié → Rémunération → Coordonnées bancaires sécurisées**, seuls les quatre derniers caractères du numéro sont visibles par défaut. Pour afficher le numéro complet, ouvrir une session avec double authentification puis choisir **Afficher sous MFA**. Cette action est journalisée. Elle nécessite le rôle DRH et les droits globaux de consultation et modification du personnel ainsi que de consultation des rémunérations. Le chiffrement nécessite la clé hcm_bank_key dans Vault.

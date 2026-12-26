@@ -68,7 +68,13 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
           <ul className="max-h-96 divide-y overflow-y-auto">
             {rows.map((n) => {
               const { title, detail } = describeNotification(n);
-              const target = n.kind === "hr_request" ? requestId(n.payload["request_id"]) : null;
+              const id = requestId(n.payload["request_id"]);
+              const target =
+                id && n.kind === "daily_request"
+                  ? "daily-" + id
+                  : n.kind === "hr_request"
+                    ? id
+                    : null;
               const isUnread = n.read_at === null;
               return (
                 <li key={n.id}>

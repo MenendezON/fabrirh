@@ -73,9 +73,23 @@ type Board = {
 const field = "block w-full rounded-md border bg-background px-3 py-2 text-sm";
 const panel = "space-y-4 rounded-xl border bg-card p-5 shadow-sm";
 function Requests() {
-  const focus = useLocation({ select: (location) => requestId(location.hash) });
+  const hash = useLocation({ select: (location) => location.hash });
+  const focus = requestId(hash);
+  const daily = hash.startsWith("daily-") ? requestId(hash.slice(6)) : null;
   const { canBeyondSelf } = usePermissions();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  if (daily)
+    return (
+      <main className="mx-auto max-w-5xl space-y-5 p-4 text-sm">
+        <h1 className="text-2xl font-bold">{t("nav.requests")}</h1>
+        <Button asChild variant="outline">
+          <Link to="/demandes" hash="">
+            {lang === "fr" ? "Toutes les demandes" : "All requests"}
+          </Link>
+        </Button>
+        <DailyRequests key={daily} focus={daily} />
+      </main>
+    );
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-4 text-sm">
       <h1 className="text-2xl font-bold">{t("nav.requests")}</h1>

@@ -20,12 +20,17 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
-it.each([true, false])("ouvre la demande depuis la cloche (non lue %s)", async (unread) => {
+it.each([
+  ["daily_request", true],
+  ["daily_request", false],
+  ["hr_request", true],
+  ["hr_request", false],
+] as const)("ouvre %s depuis la cloche (non lue %s)", async (kind, unread) => {
   const id = "12345678-1234-abcd-9876-123456789012";
   rows.mockResolvedValue([
     {
       id: "notification",
-      kind: "hr_request",
+      kind,
       read_at: unread ? null : "2026-12-01",
       payload: { request_id: id },
     },
@@ -37,6 +42,9 @@ it.each([true, false])("ouvre la demande depuis la cloche (non lue %s)", async (
   );
   fireEvent.click(screen.getByRole("button"));
   fireEvent.click(await screen.findByText("Demande RH"));
-  expect(navigate).toHaveBeenCalledWith({ to: "/demandes", hash: id });
+  expect(navigate).toHaveBeenCalledWith({
+    to: "/demandes",
+    hash: kind === "daily_request" ? "daily-" + id : id,
+  });
   await waitFor(() => expect(mark).toHaveBeenCalledTimes(unread ? 1 : 0));
 });

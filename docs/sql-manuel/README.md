@@ -1,6 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 26 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
+Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 27 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
 
 | Script | Contenu | Domaine |
 |---|---|---|
@@ -32,6 +32,7 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `24-responsables-hierarchiques.sql` | Listes HOD et COO issues du champ Responsable hiérarchique des fiches salariés | Demandes |
 | `25-securite-production.sql` | Vue des sorties sous RLS, masquage des motifs, permissions des fonctions et optimisation des politiques | Production |
 | `26-index-production.sql` | Index des 19 clés étrangères concernées de cette branche | Production |
+| `27-notifications-journaliers.sql` | Alertes dans la cloche à chaque action et à chaque changement d’approbateur | Journaliers |
 
 ## Procédure — base neuve ou existante
 

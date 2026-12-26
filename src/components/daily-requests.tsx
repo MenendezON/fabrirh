@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
@@ -43,7 +43,8 @@ type Board = {
 };
 const field = "mt-1 block w-full min-w-0 rounded-md border bg-background px-3 py-2";
 
-export function DailyRequests() {
+export function DailyRequests({ focus }: { focus?: string } = {}) {
+  const cache = useQueryClient();
   const { session } = useAuth();
   const { lang } = useI18n();
   const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
@@ -66,7 +67,7 @@ export function DailyRequests() {
     },
     onSuccess: async (_, v) => {
       if (!v.body["id"]) add(false);
-      await q.refetch();
+      await Promise.all([q.refetch(), cache.invalidateQueries({ queryKey: ["notifications"] })]);
     },
     onError: () => q.refetch(),
   });
@@ -78,7 +79,7 @@ export function DailyRequests() {
         <button onClick={() => q.refetch()}>{l("Réessayer", "Retry")}</button>
       </p>
     );
-  if (!b || (!b.create && !b.items.length)) return null;
+  if (!b || (!focus && !b.create && !b.items.length)) return null;
   const todo = (d: Item) =>
     d.stage === "returned"
       ? d.requester === b.me
@@ -86,7 +87,9 @@ export function DailyRequests() {
         ? false
         : d[d.stage] === b.me;
   const list = b.items
-    .filter((d) => mode === "all" || (mode === "mine" ? d.requester === b.me : todo(d)))
+    .filter((d) =>
+      focus ? d.id === focus : mode === "all" || (mode === "mine" ? d.requester === b.me : todo(d)),
+    )
     .sort((x, y) => Number(todo(y)) - Number(todo(x)));
   const steps = [
     l("Demandeur", "Requester"),
@@ -119,7 +122,7 @@ export function DailyRequests() {
         <h2 className="text-lg font-semibold">
           {l("Demandes de journaliers", "Daily worker requests")}
         </h2>
-        {b.create && (
+        {!focus && b.create && (
           <Button onClick={() => add(!adding)}>
             {adding ? l("Annuler", "Cancel") : l("+ Nouvelle demande", "+ New request")}
           </Button>
@@ -134,26 +137,34 @@ export function DailyRequests() {
         </p>
       )}
       {adding && form()}
-      <div className="flex flex-wrap gap-2">
-        {(["all", "todo", "mine"] as const).map((k, i) => (
-          <Button
-            key={k}
-            size="sm"
-            variant={mode === k ? "secondary" : "ghost"}
-            aria-pressed={mode === k}
-            onClick={() => setMode(k)}
-          >
-            {
-              [
-                l("Toutes", "All"),
-                l("À traiter", "Pending") + " (" + b.items.filter(todo).length + ")",
-                l("Mes demandes", "My requests"),
-              ][i]
-            }
-          </Button>
-        ))}
-      </div>
-      {!list.length && <p>{l("Aucune demande dans cette vue.", "No requests in this view.")}</p>}
+      {!focus && (
+        <div className="flex flex-wrap gap-2">
+          {(["all", "todo", "mine"] as const).map((k, i) => (
+            <Button
+              key={k}
+              size="sm"
+              variant={mode === k ? "secondary" : "ghost"}
+              aria-pressed={mode === k}
+              onClick={() => setMode(k)}
+            >
+              {
+                [
+                  l("Toutes", "All"),
+                  l("À traiter", "Pending") + " (" + b.items.filter(todo).length + ")",
+                  l("Mes demandes", "My requests"),
+                ][i]
+              }
+            </Button>
+          ))}
+        </div>
+      )}
+      {!list.length && (
+        <p>
+          {focus
+            ? l("Demande introuvable ou accès retiré.", "Request not found or access revoked.")
+            : l("Aucune demande dans cette vue.", "No requests in this view.")}
+        </p>
+      )}
       {list.map((d) => {
         const n = ["returned", "hod", "coo", "approved"].indexOf(d.stage);
         return (

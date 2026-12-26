@@ -11,7 +11,7 @@ afterEach(() => {
   cleanup();
   rpc.mockReset();
 });
-function mount(items: unknown[] = []) {
+function mount(items: unknown[] = [], focus = "") {
   rpc.mockResolvedValue({
     data: {
       me: "a",
@@ -28,7 +28,7 @@ function mount(items: unknown[] = []) {
   });
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <DailyRequests />
+      <DailyRequests focus={focus} />
     </QueryClientProvider>,
   );
 }
@@ -129,4 +129,17 @@ it("valide aussi les dates après un retour au demandeur", async () => {
       body: expect.objectContaining({ id: "x", rev: 2, hod: "b", coo: "c", ends: "2027-01-05" }),
     }),
   );
+});
+it("isole la demande ciblée par la notification", async () => {
+  const item = { rev: 1, stage: "hod", hod: "a", names: ["Eva", "Ali", "Cheikh"], events: [] };
+  mount(
+    [
+      { ...item, id: "x", job: "Cariste" },
+      { ...item, id: "y", job: "Soudeur" },
+    ],
+    "x",
+  );
+  expect(await screen.findByText(/Cariste/)).toBeInTheDocument();
+  expect(screen.queryByText(/Soudeur/)).not.toBeInTheDocument();
+  expect(screen.getByText("Valider et transmettre au COO")).toBeEnabled();
 });

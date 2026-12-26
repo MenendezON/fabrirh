@@ -191,3 +191,13 @@ it("ne cible une demande que pour un identifiant valide", () => {
   for (const v of [null, undefined, 42, "", id + "?next=1", "/demandes"])
     expect(requestId(v)).toBeNull();
 });
+
+it("indique le passage du HOD au COO dans la cloche", () => {
+  const result = describeNotification({
+    kind: "daily_request",
+    payload: { request_id: "12345678-1234-abcd-9876-123456789012", event: "hod_approved" },
+  });
+  expect(result.title).toContain("12345678");
+  expect(result.detail).toContain("Le HOD a approuvé");
+  expect(result.detail).toContain("COO");
+});

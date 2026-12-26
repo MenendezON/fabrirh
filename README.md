@@ -83,7 +83,7 @@ Ne versionnez jamais `.env.local` ni les clés privées. Copiez le fichier `.env
 sh supabase/apply-all.sh
 ```
 
-Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `26-index-production.sql` sur dev. Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
+Pour une base de démonstration jetable uniquement : `WITH_DEMO=1 sh supabase/apply-all.sh` (40 employés fictifs). Les scripts complémentaires vont de `01-colonnes.sql` à `27-notifications-journaliers.sql` sur dev. Le script 08 doit être validé avant le 09, car il ajoute une valeur d'énumération.
 
 **Base existante :** sauvegarder, comparer les migrations déjà appliquées et exécuter seulement les scripts manquants ou corrections validés, dans l'ordre. Ne pas relancer toute l'initialisation en production. Voir `docs/sql-manuel/README.md` et `docs/hebergement.md`. Le script 17 rétablit la lecture de `v_employee_current` pour le rôle serveur `service_role`, sans donner de nouveaux droits RH à l'admin IT.
 
@@ -128,7 +128,7 @@ Vercel, Netlify ou serveur Node via Nitro. Les variables publiques doivent être
 | `docs/api.md` | API, clés et intégrations |
 | `docs/hebergement.md` | Installation, configuration Auth, déploiement et e-mails |
 | `docs/qualite-web.md` | Accessibilité, confidentialité, sécurité et performance |
-| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 26 et procédure |
+| `docs/sql-manuel/README.md` | Inventaire des scripts SQL 01 à 27 et procédure |
 | `supabase/tests/local/README.md` | Tests SQL locaux isolés |
 | `src/routes/README.md` | Conventions de routage |
 | `AGENTS.md` | Règles de collaboration et de développement |

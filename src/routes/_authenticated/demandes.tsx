@@ -1,3 +1,4 @@
+import { TravelCard } from "@/components/travel-card";
 import { DraftTools, RequestFiles } from "@/components/request-tools";
 import { TravelForm, type TravelDetails } from "@/components/travel-form";
 import { DailyRequests } from "@/components/daily-requests";
@@ -440,29 +441,8 @@ function RequestBoard({ focus }: { focus: string | null }) {
           b.director &&
           r.stage === "quotes" &&
           r.quotes.filter((q) => q.amount).length >= b.min;
-        return (
-          <details open={focus === r.id} key={r.id} id={r.id} className={panel}>
-            <summary className="cursor-pointer">
-              <strong>
-                {labels[r.kind]} · {r.name}
-              </strong>{" "}
-              · {formatDate(r.date)} · #{r.id.slice(0, 8)}
-              <span className="ml-3 rounded bg-muted px-2 py-1">{labels[r.stage]}</span>
-            </summary>
-            <p>
-              {d.reason} · {formatDate(d.start)} {d.end && " → " + formatDate(d.end)} · {d.comment}
-            </p>
-            {r.kind === "travel" && (
-              <p>
-                {d.end ? l("Aller-retour", "Round trip") : l("Aller simple", "One way")} · {r.email}{" "}
-                · {d.beneficiary} · {d.origin} → {d.destination}
-              </p>
-            )}
-            {r.kind === "extra" && (
-              <p>
-                {d.names} · {d.hours} h
-              </p>
-            )}
+        const controls = (
+          <>
             <RequestFiles
               kind={r.kind}
               id={r.id}
@@ -542,23 +522,6 @@ function RequestBoard({ focus }: { focus: string | null }) {
                   {l("Consulter les passeports", "View passports")}
                 </Button>
               )}
-            {review && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {["approve", "reject"].map((op) => (
-                  <form key={op} onSubmit={submit(op, r.id)} className="space-y-2">
-                    {r.kind === "travel" && (
-                      <input type="hidden" name="version" value={d.version ?? 1} />
-                    )}
-                    {input("note", l("Commentaire", "Comment"), "text", op === "reject")}
-                    {button(
-                      op === "reject" && r.kind === "travel"
-                        ? l("Retourner au demandeur", "Return to requester")
-                        : labels[op]!,
-                    )}
-                  </form>
-                ))}
-              </div>
-            )}
             {b.handler && !own && r.stage === "dispatch" && (
               <form onSubmit={submit("invite", r.id)} className="space-y-2">
                 <p>
@@ -610,6 +573,53 @@ function RequestBoard({ focus }: { focus: string | null }) {
                 ))}
             {!own && b.handler && r.stage === "awarded" && (
               <form onSubmit={submit("order", r.id)}>{button(labels["order"]!)}</form>
+            )}
+          </>
+        );
+        if (r.kind === "travel")
+          return (
+            <TravelCard
+              key={r.id}
+              trip={r}
+              focused={focus === r.id}
+              labels={labels}
+              fr={lang === "fr"}
+              review={review}
+              pending={mutation.isPending}
+              onDecision={(op, note) =>
+                mutation.mutate({ op, body: { id: r.id, version: d.version ?? 1, note } })
+              }
+            >
+              {controls}
+            </TravelCard>
+          );
+        return (
+          <details open={focus === r.id} key={r.id} id={r.id} className={panel}>
+            <summary className="cursor-pointer">
+              <strong>
+                {labels[r.kind]} · {r.name}
+              </strong>{" "}
+              · {formatDate(r.date)} · #{r.id.slice(0, 8)}
+              <span className="ml-3 rounded bg-muted px-2 py-1">{labels[r.stage]}</span>
+            </summary>
+            <p>
+              {d.reason} · {formatDate(d.start)} {d.end && " → " + formatDate(d.end)} · {d.comment}
+            </p>
+            {r.kind === "extra" && (
+              <p>
+                {d.names} · {d.hours} h
+              </p>
+            )}
+            {controls}
+            {review && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {["approve", "reject"].map((op) => (
+                  <form key={op} onSubmit={submit(op, r.id)} className="space-y-2">
+                    {input("note", l("Commentaire", "Comment"), "text", op === "reject")}
+                    {button(labels[op]!)}
+                  </form>
+                ))}
+              </div>
             )}
             <h3 className="font-semibold">{l("Historique", "History")}</h3>
             {r.history.map((h, i) => (

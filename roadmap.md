@@ -44,3 +44,5 @@ Les choix de priorité et les échéances restent à valider par les responsable
 
 - Intégré au code avec le script 32 : brouillons privés, pièces jointes, annulations, point focal et intérim, prestataire unique, bon PDF avec montants en FCFA, transmission par e-mail, suivi des présences, service fait et clôture.
 - Avant mise en service : appliquer les migrations en recette, paramétrer le prestataire et son tarif, installer le traitement privé des bons puis valider Stockage et messagerie sur un environnement isolé. Voir [la recette](docs/recette.md) et [les consignes techniques](docs/demandes.md#bons-de-travail).
+
+- Script 33 sur dev — retrait de la validation RH historique des journaliers, sans suppression des dossiers antérieurs.

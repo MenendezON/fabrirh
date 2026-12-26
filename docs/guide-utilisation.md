@@ -235,3 +235,5 @@ Après accord du COO, le bon est préparé automatiquement. Le tarif et le prest
 Le demandeur peut annuler avec motif avant transmission. Après envoi et jusqu’à la clôture, le point focal accepte ou refuse la demande d’annulation en expliquant sa décision. Un accord déclenche un courriel d’annulation. Un refus rétablit l’étape précédente.
 
 Le demandeur ou le point focal indique chaque jour le nombre de présents, y compris zéro. Une nouvelle saisie pour la même date corrige le pointage et laisse une trace. Le montant réalisé correspond au total des présences multiplié par le tarif. Après le dernier pointage, le demandeur confirme le service fait. Le point focal clôture ensuite la demande. Le dossier reste consultable dans l’historique.
+
+Le script 33 retire les anciens dossiers de journaliers du circuit RH. Utiliser uniquement **Demandes de journaliers** pour les demandes passant par le HOD et le COO.

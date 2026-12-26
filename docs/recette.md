@@ -202,3 +202,5 @@ Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le
 - [ ] Contrôler l’envoi au prestataire à la prise en charge, la reprise après erreur et l’absence de pièces RH dans le courriel.
 - [ ] Tester les deux décisions sur une annulation après transmission. Vérifier le retour à l’état antérieur en cas de refus et le message au prestataire en cas d’accord.
 - [ ] Vérifier une journée à zéro, une correction de présence, une journée manquante, le total réalisé et la clôture par un autre compte après confirmation du demandeur.
+
+- [ ] Script 33 — vérifier que les anciens journaliers sont absents des listes et des liens directs, que leurs lignes sont conservées et que la validation des heures supplémentaires, des voyages et du circuit HOD puis COO fonctionne.

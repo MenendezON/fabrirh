@@ -33,9 +33,7 @@ type Item = {
   stage: string;
   details: TravelDetails & {
     names: string;
-    days: number;
     hours: number;
-    quantity: number;
   };
   winner: string;
   decision: string;
@@ -201,7 +199,9 @@ function RequestBoard({ focus }: { focus: string | null }) {
       ),
   });
   const b = query.data;
-  const visible = !!focus && b?.rows.some((row) => row.id === focus);
+  // Les bases antérieures au script 33 peuvent encore renvoyer les anciens dossiers.
+  const rows = b?.rows.filter((row) => row.kind !== "daily") ?? [];
+  const visible = !!focus && rows.some((row) => row.id === focus);
   useEffect(() => {
     if (focus && visible) document.getElementById(focus)?.scrollIntoView({ block: "center" });
   }, [focus, visible]);
@@ -209,7 +209,6 @@ function RequestBoard({ focus }: { focus: string | null }) {
     return <p>{query.isError ? l("Chargement impossible", "Could not load requests") : "…"}</p>;
   const labels: Record<string, string> = {
     travel: l("Voyage", "Travel"),
-    daily: l("Journaliers · ancien circuit RH", "Daily workers · legacy HR process"),
     extra: l("Heures supplémentaires", "Overtime"),
     manager: l("Validation manager", "Manager review"),
     hr: l("Validation RH", "HR review"),
@@ -430,10 +429,8 @@ function RequestBoard({ focus }: { focus: string | null }) {
           {l("Toutes les demandes", "All requests")}
         </Button>
       )}
-      {b.rows.length === 0 && (
-        <p>{l("Aucune demande sur cette page", "No requests on this page")}</p>
-      )}
-      {b.rows.map((r) => {
+      {rows.length === 0 && <p>{l("Aucune demande sur cette page", "No requests on this page")}</p>}
+      {rows.map((r) => {
         const d = r.details,
           own = b.me === r.owner;
         const review =
@@ -464,11 +461,6 @@ function RequestBoard({ focus }: { focus: string | null }) {
             {r.kind === "extra" && (
               <p>
                 {d.names} · {d.hours} h
-              </p>
-            )}
-            {r.kind === "daily" && (
-              <p>
-                {d.quantity} × {d.days} {l("jours", "days")}
               </p>
             )}
             <RequestFiles

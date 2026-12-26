@@ -31,6 +31,7 @@ try {
     "docs/sql-manuel/30-type-voyage.sql",
     "docs/sql-manuel/31-recherche-beneficiaires.sql",
     "docs/sql-manuel/32-execution.sql",
+    "docs/sql-manuel/33-retrait-anciens-journaliers.sql",
     "supabase/tests/hardening.sql",
     "supabase/tests/rls.test.sql",
     "supabase/tests/journaliers.sql",

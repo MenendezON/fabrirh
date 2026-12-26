@@ -120,3 +120,13 @@ it("exige une date de retour valide uniquement pour un aller-retour", () => {
   change("Type de voyage", "one_way");
   expect(screen.queryByLabelText(/Date de retour/)).toBeNull();
 });
+it("distingue un accès refusé et permet de réessayer par matricule", async () => {
+  rpc
+    .mockResolvedValueOnce({ error: { code: "42501" } })
+    .mockResolvedValueOnce({ data: ["TestVoyage Exemple"], error: null });
+  render(<TravelForm email="test@example.org" onSaved={vi.fn()} />);
+  change("Bénéficiaire 1", "TestVoyage");
+  await screen.findByText(/Accès à l’annuaire refusé/);
+  change("Bénéficiaire 1", "VT0174");
+  await screen.findByRole("option", { name: "TestVoyage Exemple" });
+});

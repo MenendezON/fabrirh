@@ -274,8 +274,9 @@ function TravelerName({
   const [query, search] = useState("");
   const [matches, setMatches] = useState<string[]>([]);
   const [active, highlight] = useState(-1);
-  const [status, report] = useState<"empty" | "error" | null>(null);
+  const [status, report] = useState<"empty" | "error" | "denied" | null>(null);
   function reset(q = "") {
+    if (q && q === query) return;
     search(q);
     setMatches([]);
     highlight(-1);
@@ -292,6 +293,10 @@ function TravelerName({
       try {
         const { data, error } = await supabase.rpc("travel_employee_names", { term: query });
         if (!valid) return;
+        if (error?.code === "42501") {
+          report("denied");
+          return;
+        }
         if (error) throw error;
         setMatches(data ?? []);
         if (!data?.length) report("empty");
@@ -373,11 +378,15 @@ function TravelerName({
           ? fr
             ? "Aucun salarié trouvé. Saisie libre possible."
             : "No employee found. You can enter a name manually."
-          : status === "error"
+          : status === "denied"
             ? fr
-              ? "Annuaire indisponible. Saisie libre possible."
-              : "Directory unavailable. You can enter a name manually."
-            : null}
+              ? "Accès à l’annuaire refusé. Vérifiez votre session et le rattachement à une fiche active avec les RH."
+              : "Directory access denied. Check your session and active employee link with HR."
+            : status === "error"
+              ? fr
+                ? "Annuaire indisponible. Saisie libre possible."
+                : "Directory unavailable. You can enter a name manually."
+              : null}
       </span>
     </div>
   );

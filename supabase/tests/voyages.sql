@@ -9,6 +9,26 @@ update employees set first_names='TestVoyage', last_name='Exemple' where id=(sel
 create function pg_temp.trip_login(n int) returns void language sql as $$
  select set_config('request.jwt.claims',jsonb_build_object('sub','30000000-0000-4000-8000-00000000000'||n,'role','authenticated','aal','aal2')::text,true)
 $$;
+select set_config('test.trip_number',(select matricule from employees where first_names='TestVoyage'),true);
+select pg_temp.trip_login(1);
+update employees set archived_at=now() where id in (select employee_id from profiles where email in ('trip1@example.test','trip2@example.test'));
+set local role authenticated;
+do $$
+begin
+ perform pg_temp.trip_login(1);
+ if not exists(select from travel_employee_names('TestVoyage') n where n='TestVoyage Exemple')
+ or not exists(select from travel_employee_names('EXEMPLE') n where n='TestVoyage Exemple')
+ or not exists(select from travel_employee_names(current_setting('test.trip_number')) n where n='TestVoyage Exemple')
+ then raise exception 'HR search'; end if;
+ perform pg_temp.trip_login(2);
+ begin
+  perform travel_employee_names(current_setting('test.trip_number'));
+  raise exception 'Archived employee without global permission';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select pg_temp.trip_login(1);
+update employees set archived_at=null where id in (select employee_id from profiles where email in ('trip1@example.test','trip2@example.test'));
 set local role authenticated;
 do $$
 declare

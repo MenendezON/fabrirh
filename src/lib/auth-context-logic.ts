@@ -1,7 +1,6 @@
 import { clearAllDrafts } from "@/lib/drafts";
 import { markIntentionalSignOut, resetIntentionalSignOut } from "@/lib/session-expiry";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
@@ -26,7 +25,7 @@ export type AuthContextValue = {
   signOut: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 /** Déconnexion complète : vide le cache (données RH), ferme la session, retourne à l'accueil. */
 export function useSignOut() {
@@ -42,7 +41,7 @@ export function useSignOut() {
   }, [queryClient, navigate]);
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function useAuthValue() {
   const [session, setSession] = useState<Session | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const queryClient = useQueryClient();
@@ -112,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut,
   ]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return value;
 }
 
 export function useAuth(): AuthContextValue {

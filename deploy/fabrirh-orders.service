@@ -1,0 +1,18 @@
+[Unit]
+Description=FabriRH - Bons de travail des journaliers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+EnvironmentFile=/etc/fabrirh/orders.env
+WorkingDirectory=/opt/fabrirh
+ExecStart=/opt/fabrirh/.venv/bin/python -B scripts/work_orders.py
+TimeoutStartSec=8min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

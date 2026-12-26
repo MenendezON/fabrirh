@@ -85,6 +85,9 @@ def send(row, document):
                "subject": ("Annulation " if cancel else "Bon de travail ") + ref,
                "text": (f"Le bon {ref} est annulé. Merci de confirmer la prise en compte."
                         if cancel else f"Veuillez trouver le bon de travail {ref} en pièce jointe.")}
+    if row.get("test"):
+        message["subject"] = "[TEST - sans engagement] " + message["subject"]
+        message["text"] = "Exercice fictif, aucune action attendue. " + message["text"]
     if not cancel:
         message["attachments"] = [{"filename": ref+".pdf", "content": base64.b64encode(document).decode()}]
     req = Request("https://api.resend.com/emails", data=json.dumps(message).encode(), headers={
@@ -102,10 +105,29 @@ def process(row):
     return document
 
 
+def check_config():
+    for key in ("WORK_ORDER_DSN", "WORK_ORDER_FROM", "RESEND_API_KEY"):
+        if not os.environ.get(key, "").strip():
+            raise RuntimeError(f"Configuration absente : {key}")
+
+
 def main():
+    check_config()
     import psycopg
     failed = False
-    with psycopg.connect(os.environ["WORK_ORDER_DSN"], autocommit=True) as db:
+    with psycopg.connect(os.environ["WORK_ORDER_DSN"], autocommit=True, connect_timeout=10) as db:
+        # Vérifier la configuration avant toute réservation ou tentative d'envoi.
+        if not db.execute("select ssl from pg_stat_ssl where pid=pg_backend_pid()").fetchone()[0]:
+            raise RuntimeError("Connexion PostgreSQL non chiffrée")
+        ready = db.execute("""
+            select not rolsuper and not rolbypassrls
+              and has_function_privilege(current_user, 'demandes.next_order()', 'EXECUTE')
+              and has_function_privilege(current_user, 'demandes.complete_order(uuid,bytea,boolean)', 'EXECUTE')
+              and not has_table_privilege(current_user, 'demandes.daily', 'SELECT')
+            from pg_roles where rolname=current_user
+        """).fetchone()
+        if not ready or not ready[0]:
+            raise RuntimeError("Compte technique absent ou privilèges inadaptés")
         for _ in range(20):
             with db.transaction():
                 row = db.execute("select demandes.next_order()").fetchone()[0]

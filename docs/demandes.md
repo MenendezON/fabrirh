@@ -67,3 +67,5 @@ grant execute on function demandes.next_order(), demandes.complete_order(uuid,by
 7. Tester sur Supabase Storage les types autorisés, le plafond de taille, le refus d’accès d’un tiers et la révocation après désactivation. Définir une politique de conservation et de contrôle antivirus avant ouverture aux fichiers réels.
 
 Pour un nouveau formulaire, intégrer `DraftTools` et `RequestFiles`. Relier les fichiers dans la transaction de soumission avec `demandes.finish_draft`, définir les droits de lecture dans `demandes.file_access` et les transitions d’annulation dans la fonction métier. Un nouveau type ne bénéficie d’aucun accès implicite à un dossier soumis.
+
+Pour la planification des bons et les essais de messagerie, voir [la procédure de livraison](livraison-2026-12.md#bons-de-travail).

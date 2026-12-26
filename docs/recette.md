@@ -204,3 +204,15 @@ Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le
 - [ ] Vérifier une journée à zéro, une correction de présence, une journée manquante, le total réalisé et la clôture par un autre compte après confirmation du demandeur.
 
 - [ ] Script 33 — vérifier que les anciens journaliers sont absents des listes et des liens directs, que leurs lignes sont conservées et que la validation des heures supplémentaires, des voyages et du circuit HOD puis COO fonctionne.
+
+## Livraison 2026.12
+
+Sur une base isolée, consigner le rôle, la référence fictive et le résultat de chaque contrôle.
+
+- [ ] Le salarié ne voit que ses données et ne peut pas soumettre de demande de journaliers.
+- [ ] Le superviseur et le manager soumettent une demande. Le HOD reçoit le lien. Le COO ne peut pas anticiper la validation.
+- [ ] Chaque retour HOD ou COO conserve le commentaire, avertit le demandeur et relance le circuit complet après correction. Contrôler les destinataires à chaque étape.
+- [ ] La DRH configure le prestataire et le point focal. Un autre salarié ne peut pas prendre la demande. Vérifier le PDF après validation, la transmission après prise en charge, la confirmation des présences et la clôture.
+- [ ] Sur une seconde demande, vérifier l’annulation et son e-mail sans pièce jointe. Vérifier le traitement d’un échec et l’absence de doublon à la reprise.
+- [ ] Contrôler un voyage à plusieurs bénéficiaires, le refus du manager, la correction, les droits du gestionnaire et la confidentialité des passeports.
+- [ ] Vérifier les sauvegardes et le [retour arrière](livraison-2026-12.md) avant la fusion manuelle.

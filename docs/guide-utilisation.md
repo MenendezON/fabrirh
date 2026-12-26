@@ -239,3 +239,5 @@ Le demandeur peut annuler avec motif avant transmission. Après envoi et jusqu�
 Le demandeur ou le point focal indique chaque jour le nombre de présents, y compris zéro. Une nouvelle saisie pour la même date corrige le pointage et laisse une trace. Le montant réalisé correspond au total des présences multiplié par le tarif. Après le dernier pointage, le demandeur confirme le service fait. Le point focal clôture ensuite la demande. Le dossier reste consultable dans l’historique.
 
 Le script 33 retire les anciens dossiers de journaliers du circuit RH. Utiliser uniquement **Demandes de journaliers** pour les demandes passant par le HOD et le COO.
+
+En cas d’échec de transmission d’un bon, la DRH vérifie avec le prestataire si le bon a été reçu avant de relancer son envoi. La mention « transmis » confirme la prise en charge par le service de messagerie.

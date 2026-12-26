@@ -44,6 +44,23 @@ try {
   console.log("OK intégration HCM, demandes et départs");
   file = "supabase/seed.sql";
   await db.exec(fs.readFileSync(file, "utf8"));
+  // Sauvegarde de la base fictive uniquement. Tester les droits après restauration.
+  const snapshot = await db.dumpDataDir();
+  const restored = new PGlite({ loadDataDir: snapshot, extensions: { pgcrypto, btree_gist } });
+  try {
+    const check = "select count(*)::int as n from public.employees";
+    const expected = (await db.query(check)).rows[0].n;
+    if (!expected || (await restored.query(check)).rows[0].n !== expected)
+      throw Error("Effectifs différents après restauration");
+    file = "supabase/tests/rls.test.sql";
+    await restored.exec(fs.readFileSync(file, "utf8"));
+    await restored.exec(
+      "select 'public.daily_requests(text,jsonb)'::regprocedure, 'public.fr_requests(text,jsonb)'::regprocedure",
+    );
+    console.log("OK restauration locale, droits et journaliers");
+  } finally {
+    await restored.close();
+  }
   const suites = fs
     .readdirSync("supabase/tests")
     .filter((name) => name.endsWith(".test.sql") && name !== "rls.test.sql")

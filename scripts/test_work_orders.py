@@ -6,14 +6,43 @@ from unittest.mock import patch
 
 import work_orders as worker
 
-ROW = dict(id="fixture", number=17, supplier="Exemple", rate=12500,
-           department="Logistique", job="Manutentionnaire", shift="morning",
-           starts="2027-01-01", ends="2027-01-03", quantity=15, pdf=None,
-           issued="2026-12-26T12:00:00+00:00", email="fiction@example.test",
-           approvals=[[name, "2026-12-26T11:00:00+00:00"] for name in ("Agent", "HOD", "COO")])
+from recette_bons import ROW
 
 
 class TestOrders(unittest.TestCase):
+    @patch.dict("os.environ", WORK_ORDER_FROM="sender@example.test", RESEND_API_KEY="fixture")
+    @patch("work_orders.urlopen")
+    @patch("sys.argv", ["recette_bons", "--envoyer-test", "resend@fabrirh.com",
+                        "--lot", "00000000-0000-4000-8000-000000000001"])
+    @patch("builtins.print")
+    def test_smoke_recipient(self, log, http):
+        import recette_bons
+        http.return_value.__enter__.return_value.read.return_value = b'{"id":"fake"}'
+        recette_bons.main()
+        self.assertEqual(http.call_count, 2)
+        for call in http.call_args_list:
+            payload = json.loads(call.args[0].data)
+            self.assertEqual(payload["to"], ["resend@fabrirh.com"])
+            self.assertTrue(payload["subject"].startswith("[TEST"))
+
+    @patch.dict("os.environ", {}, clear=True)
+    def test_no_queue_access_without_config(self):
+        with self.assertRaisesRegex(RuntimeError, "WORK_ORDER_DSN"):
+            worker.main()
+
+    @patch.dict("os.environ", WORK_ORDER_FROM="sender@example.test", RESEND_API_KEY="fixture")
+    @patch("work_orders.urlopen")
+    def test_retry(self, http):
+        row = dict(ROW, stage="sending")
+        http.return_value.__enter__.return_value.read.return_value = b'{}'
+        with self.assertRaises(RuntimeError):
+            worker.process(row)
+        first = http.call_args.args[0].get_header("Idempotency-key")
+        self.assertTrue(first)
+        http.return_value.__enter__.return_value.read.return_value = b'{"id":"fake"}'
+        worker.process(row)
+        self.assertEqual(first, http.call_args.args[0].get_header("Idempotency-key"))
+
     @patch.dict("os.environ", WORK_ORDER_FROM="sender@example.test", RESEND_API_KEY="fixture")
     @patch("work_orders.urlopen")
     def test_lifecycle(self, http):

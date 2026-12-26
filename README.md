@@ -45,7 +45,7 @@ Le projet est autonome, sans dépendance de déploiement à Lovable.
 
 ## Installation locale
 
-Prérequis : Git, Node.js 22.12+ et npm ; ou Bun. Un projet Supabase est nécessaire pour utiliser les données et l'authentification. `psql` est nécessaire pour exécuter les scripts SQL.
+Prérequis : Git, Node.js 24.15+ (branche 24) et npm. Un projet Supabase est nécessaire pour utiliser les données et l'authentification. `psql` est nécessaire pour exécuter les scripts SQL.
 
 ```sh
 git clone https://github.com/MenendezON/fabrirh.git
@@ -56,7 +56,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-L'application est accessible localement sur `http://localhost:8080`. Avec Bun, utilisez `bun install` puis `bun run dev`. Ne mélangez pas les gestionnaires de paquets sans nécessité.
+L'application est accessible localement sur `http://localhost:8080`. Utilisez npm comme sur Vercel et dans la CI.
 
 ## Configuration
 
@@ -99,7 +99,7 @@ npm run lint                 # ESLint
 npm run build                # build de production
 ```
 
-Avec Bun : `bun run test`, `bunx tsc --noEmit`, `bun run lint`, `bun run build`.
+Pour préparer une livraison, suivre [la procédure de validation et de retour arrière](docs/livraison-2026-12.md).
 
 Les tests SQL du dossier `supabase/tests/` couvrent les rôles, les règles, les notifications et les scripts complémentaires. Pour tester l'intégralité sur un **PostgreSQL local jetable**, voir `supabase/tests/local/README.md` et `sh supabase/tests/local/run-all.sh`. Attention : ce script supprime et recrée la base de test `fms_test` par défaut. Ne jamais le lancer contre un projet de production.
 

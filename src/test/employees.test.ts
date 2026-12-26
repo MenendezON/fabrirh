@@ -39,7 +39,7 @@ import type { OrgUnit } from "@/lib/referentials";
 
 const messages = (result: {
   success: boolean;
-  error?: { issues: { path: (string | number)[]; message: string }[] };
+  error?: { issues: { path: PropertyKey[]; message: string }[] } | undefined;
 }) =>
   // Le formulaire affiche la première erreur de chaque champ : on garde donc la première.
   (result.error?.issues ?? []).reduce<Record<string, string>>((acc, i) => {

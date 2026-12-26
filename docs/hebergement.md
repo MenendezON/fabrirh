@@ -33,7 +33,7 @@ Créer le premier compte contrôlé via Supabase Auth après les scripts. Le dé
 | `DATABASE_URL` | poste/outil SQL (secret, non requis dans le navigateur) |
 | `VITE_SITE_URL`, `VITE_PLAUSIBLE_DOMAIN`, `VITE_PLAUSIBLE_SRC` | facultatives ; voir `docs/qualite-web.md` |
 
-En local : `cp .env.example .env.local`, remplir les valeurs, `npm ci`, puis `npm run dev` (ou Bun). Les fonctions serveur privilégiées vérifient d'abord la session et les permissions ; ne jamais fournir la clé serveur à du code client ou préfixée `VITE_`.
+En local : `cp .env.example .env.local`, remplir les valeurs, `npm ci`, puis `npm run dev`. Les fonctions serveur privilégiées vérifient d'abord la session et les permissions ; ne jamais fournir la clé serveur à du code client ou préfixée `VITE_`.
 
 Après mise à jour du schéma, régénérer les types utilisés par le client :
 
@@ -47,7 +47,7 @@ npm run build
 
 ## 4. Déployer l'application
 
-- **Vercel** : importer le dépôt GitHub, configurer les variables, utiliser `npm run build` (ou Bun selon l'installation). Nitro détecte le preset Vercel ou le preset peut être spécifié via `NITRO_PRESET` ; vérifier le résultat de build et les fonctions serveur.
+- **Vercel** : importer le dépôt GitHub, configurer les variables, utiliser `npm run build`. Nitro détecte le preset Vercel ou le preset peut être spécifié via `NITRO_PRESET` ; vérifier le résultat de build et les fonctions serveur.
 - **Netlify** : importer le dépôt, vérifier `netlify.toml`, configurer les variables et le build.
 - **Serveur Node** : construire avec le preset `node-server` si nécessaire ; démarrer le serveur produit par Nitro, `node .output/server/index.mjs`, derrière une configuration HTTPS adaptée. Fournir les secrets uniquement au runtime.
 

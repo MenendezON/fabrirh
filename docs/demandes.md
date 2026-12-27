@@ -2,11 +2,11 @@
 
 ## Installation sur un environnement de recette isolé
 
-1. Après les scripts 01–17, exécuter docs/sql-manuel/18-demandes.sql avec le propriétaire de la base. Appliquer ensuite `19-demandes-drh.sql`. Appliquer ensuite les scripts manquants dans l’ordre jusqu’à `33-retrait-anciens-journaliers.sql` avant de déployer le formulaire. Les scripts HCM et départs portant les mêmes numéros sont distincts. Ne pas exposer le schéma demandes dans PostgREST. Régénérer les types Supabase à partir de la base de recette. Seules les deux fonctions publiques ont été ajoutées manuellement au typage.
+1. Sur une base neuve, suivre [l’ordre des migrations et des scripts complémentaires](sql-manuel/README.md) jusqu’au script 33. Sur une base existante, comparer les définitions et appliquer uniquement les écarts validés. Garder le schéma `demandes` privé et régénérer les types en recette.
 2. Vérifier les rattachements profiles.employee_id et employees.manager_id et les rôles actifs. Les RPC travaillent directement sur la même source que l’API employés, sans distribuer de clé API au navigateur. Une absence de manager bloque la soumission voyage.
 3. Dans /demandes, le DRH associe les trois titulaires et les deux intérimaires à leurs profils internes. Réserve signifie aucun accès de gestion. Activer et désactiver manuellement les intérims. Enregistrer une adresse de confiance par agence. La désactivation bloque aussi les liens en cours. Ne pas réattribuer une adresse à un tiers.
-4. Sur Vercel, ajouter côté serveur TRAVEL_BASE_URL (origine HTTPS), TRAVEL_FROM (expéditeur vérifié), RESEND_API_KEY, CRON_SECRET et TRAVEL_LINK_SECRET (deux secrets aléatoires distincts de 32 octets ou plus), en plus de la configuration Supabase existante. Pour l’envoi automatique, activer pg_net et pg_cron dans Supabase. Créer dans Vault travel_cron_secret (même valeur que CRON_SECRET) et travel_dispatch_url (origine HTTPS suivie de /api/travel). Vérifier le domaine avant de transmettre ce secret. Exécuter supabase/travel-cron.sql sur la base cible. Pour une recette, appeler GET /api/travel avec Authorization Bearer CRON_SECRET depuis un outil serveur. Utiliser uniquement des adresses de test.
-5. Les liens de connexion sont personnels à une boîte agence et une consultation, réutilisables sept jours. Toute personne disposant du lien peut agir pour cette agence. Ne pas transférer. Renvoyer le lien invalide le précédent. Aucun compte RH externe. Les journaux identifient la boîte agence et non la personne physique. Les échecs d’envoi sont réessayés après 30 minutes. L’acceptation par le prestataire ne prouve pas la réception. Surveiller les erreurs, les envois et les doublons éventuels après expiration de l’idempotence chez le prestataire.
+4. **Envoi aux agences à vérifier séparément.** Le dépôt contient les demandes de voyage et la file `demandes.travel_mail`. Il ne fournit ni le script `supabase/travel-cron.sql` ni le gestionnaire HTTP `/api/travel`. Avant de programmer un envoi, identifier le service externe chargé de traiter la file, contrôler son authentification et tester la réception sur une boîte maîtrisée. Le traitement des bons de journaliers ne traite pas les voyages.
+5. Si le service de consultation des agences est installé, vérifier les règles suivantes en recette. Les liens de connexion sont personnels à une boîte agence et une consultation, réutilisables sept jours. Toute personne disposant du lien peut agir pour cette agence. Ne pas transférer. Renvoyer le lien invalide le précédent. Aucun compte RH externe. Les journaux identifient la boîte agence et non la personne physique. Les échecs d’envoi sont réessayés après 30 minutes. L’acceptation par le prestataire ne prouve pas la réception. Surveiller les erreurs, les envois et les doublons éventuels après expiration de l’idempotence chez le prestataire.
 
 ## Recette avec données fictives
 
@@ -21,6 +21,8 @@
 ## Navigation
 
 **Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations.
+
+Pour les sorties, ouvrir **Demandes et approbations → Gestion des départs**. La DRH crée le dossier depuis **Fiche salarié → Contrats et sortie**. Pour le suivi, ouvrir le bloc **Gestion des départs** dans **Demandes et approbations** et filtrer par état. La page dédiée de la branche de développement des modules est absente de cette version.
 
 ## Demandes de journaliers
 

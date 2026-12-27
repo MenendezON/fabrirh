@@ -49,4 +49,6 @@ Après `npm ci`, lancer `npm run test:sql` depuis la racine. PGlite est inclus d
 
 ## Validation contractuelle
 
+Le suivi des départs se trouve dans **Demandes et approbations → Gestion des départs** (`/demandes`). La fiche salarié et la page de suivi utilisent le même dossier et les mêmes droits. Voir la section 14 du [guide](guide-utilisation.md).
+
 **Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations. Ouvrir le contrat depuis la file et vérifier le texte dans la fiche. La signature interne conserve une version du texte. Elle ne modifie pas automatiquement les conditions du contrat de référence.

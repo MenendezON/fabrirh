@@ -206,7 +206,13 @@ Dans **Personnel → fiche salarié → Rémunération → Coordonnées bancaire
 
 La sélection est facultative. Elle indique le périmètre des permissions configurées avec la portée « unité ». Par exemple, sélectionner Production couvre aussi les services rattachés à Production pour ces permissions. Les droits globaux restent globaux. Le rôle Manager standard suit les liens hiérarchiques. L’affectation professionnelle se règle dans la fiche salarié, onglet Poste.
 
-## Demandes de voyage
+## 18. Heures supplémentaires
+
+Dans **Demandes et approbations → Nouvelle demande → Heures supp.**, le responsable sélectionne un ou plusieurs collaborateurs directs. Renseignez la date de début, les travaux et le motif. Indiquez les heures **par personne**, par pas de 15 minutes, entre 0,25 et 24 heures. Par exemple, pour trois personnes travaillant deux heures chacune, saisissez 2. Si les durées diffèrent, créez des demandes séparées.
+
+Enregistrez le brouillon ou soumettez la demande au gestionnaire RH ou à la DRH. Si la liste est vide, vérifiez le rattachement hiérarchique des collaborateurs. Le circuit HOD puis COO concerne les journaliers.
+
+## 19. Demandes de voyage
 
 Dans **Demandes et approbations → Équipe voyages et agences**, la DRH sélectionne un compte actif lié à une fiche salarié, choisit **Titulaire** et clique sur **Appliquer**. Les gestionnaires partagent les voyages approuvés. Par défaut, trois titulaires et deux remplaçants sont possibles. **Réserve** ne donne aucun accès de gestion. Choisir **Intérim actif** pour ouvrir cet accès, puis **Réserve** pour le suspendre ou **Retirer** pour enlever l’affectation.
 
@@ -222,13 +228,13 @@ Le supérieur doit motiver tout retour. Dans **À corriger ou annuler**, le dema
 
 Ouvrir **Départ de** ou **Arrivée** pour parcourir les villes par pays. Taper un pays, une ville avec ou sans accents ou un code IATA comme **DSS**. Cliquer sur la ville ou utiliser les flèches et Entrée. Le formulaire enregistre la ville et le pays. Les codes servent à la recherche. Si un aéroport précis est requis, le préciser dans les commentaires. La saisie libre reste possible pour une localité absente.
 
-## Brouillons et pièces jointes
+## 20. Brouillons et pièces jointes
 
 Les nouvelles demandes de journaliers, voyages, heures supplémentaires, attestations, coordonnées et accès disposent d’un brouillon privé par type et par compte. Les demandes d’accès sont séparées par salarié. Attendre la mention **Brouillon enregistré** ou cliquer sur **Enregistrer le brouillon** avant de quitter. Éviter de modifier le même brouillon dans plusieurs onglets. Reprendre le brouillon depuis le formulaire. Ressaisir les numéros de passeport avant soumission.
 
 Dans **Pièces jointes**, ajouter jusqu’à cinq fichiers de 10 Mo chacun au format PDF, Word, Excel, JPG ou PNG. Retirer un fichier erroné avant soumission. Le prestataire reçoit seulement le bon de travail. Les pièces restent privées. L’annulation d’un voyage dans FabriRH ne résilie pas une réservation externe.
 
-## Exécution des demandes de journaliers
+## 21. Exécution des demandes de journaliers
 
 La DRH définit un titulaire et des remplaçants dans **Point focal et prestataire**. Pour déléguer, sélectionner un remplaçant en intérim actif. Effacer l’intérim pour revenir au titulaire. Si le titulaire est le demandeur, activer un autre point focal. Indiquer le prestataire unique, son courriel et le tarif en FCFA par personne et par jour.
 

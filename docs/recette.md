@@ -1,16 +1,16 @@
 # Recette RH — checklist par module
 
 À dérouler sur un environnement de recette isolé avec des données fictives (`supabase/seed.sql`) et des adresses de test maîtrisées. Cocher, dater, noter le résultat et les réserves ; les cases ne constituent pas des tests déjà validés. Ne pas envoyer de lots d'invitations à des salariés réels pendant la recette.
-Comptes nécessaires : DRH, gestionnaire RH, manager, paie, admin IT, direction, auditeur et employé, avec plusieurs périmètres et un compte sans rôle.
+Comptes nécessaires : DRH, gestionnaire RH, manager, superviseur, paie, admin IT, direction, auditeur et employé, avec plusieurs périmètres et un compte sans rôle.
 
 Légende : **[Auto]** couvert en tout ou partie par des tests automatisés ; **[Manuel]** à vérifier à la main dans l’environnement de recette. Une simulation locale ne valide pas le réseau, la distribution e-mail ni les données de production.
 
 ## 0. Pré-requis techniques
-- [ ] `npm test` (ou `bun run test`) : tous les tests passent. [Auto]
+- [ ] Installer avec `npm ci`, puis exécuter `npm audit --audit-level=high`, `npm test` et `npm run test:sql`. Vérifier la restauration locale sur données fictives. [Auto]
 - [ ] `psql … -f supabase/tests/permissions.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
 - [ ] `psql … -f supabase/tests/rules.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
 - [ ] TypeScript (`npx tsc --noEmit`), ESLint et build production (`npm run build`) passent.
-- [ ] Vérifier les migrations 0000–0006, scripts 01–17 et tâches programmées sur le projet de recette ; vérifier le script 17 (`service_role` SELECT sur `v_employee_current`, aucun SELECT pour `anon`). [Auto : SQL `manuel-10.test.sql` / Manuel : vrai Supabase]
+- [ ] Vérifier les migrations 0000–0006, scripts 01–33, dont les deux fichiers 18 et les deux fichiers 19, et tâches programmées sur le projet de recette ; vérifier le script 17 (`service_role` SELECT sur `v_employee_current`, aucun SELECT pour `anon`). [Auto : SQL `manuel-10.test.sql` / Manuel : vrai Supabase]
 - [ ] Sauvegarde faite avant la recette (README → Sauvegarde et restauration) ; isoler le test de restauration.
 - [ ] Vérifier les URL Auth (`/reset-password`), SMTP, et la réception réelle sur une boîte de recette ; pas d'adresse `.test` pour les tests de délivrabilité.
 
@@ -175,7 +175,14 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 - [ ] Rapprocher deux périodes connues, les données absentes, le destinataire et une relance sur SMTP de capture.
 
 
+## Heures supplémentaires
+
+- [ ] Vérifier la sélection de plusieurs collaborateurs directs et la durée par personne. Tester les bornes de 0,25 et 24 heures et le refus d’un collaborateur hors équipe.
+- [ ] Enregistrer un brouillon, changer d’onglet, reprendre la saisie et soumettre. Vérifier la décision RH et son historique.
+
 ## Départs · script 19
+
+- [ ] Ouvrir **Demandes et approbations → Gestion des départs** (`/demandes`). Contrôler les droits du créateur, de la seconde DRH et des intervenants IT, manager et paie. Vérifier que la fiche et le suivi affichent le même salarié, le même dernier jour travaillé et le même état.
 
 - [ ] Base isolée uniquement. Préparer deux comptes DRH, un manager, IT, paie et un salarié fictif. Vérifier MFA et périmètre, refus de l’auto-approbation, de la lecture du motif et du solde par le manager.
 - [ ] Tester les trois motifs, la référence de retraite obligatoire, le refus d’une seconde procédure, l’annulation motivée et une échéance future.

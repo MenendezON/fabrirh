@@ -1,6 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 27 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
+Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 33 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
 
 | Script | Contenu | Domaine |
 |---|---|---|
@@ -41,6 +41,11 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `33-retrait-anciens-journaliers.sql` | Retrait de l’ancien circuit RH des listes et décisions, historique conservé en base | Demandes |
 
 ## Procédure — base neuve ou existante
+
+Les numéros 18 et 19 désignent chacun deux fichiers. Sur une base neuve, exécuter successivement `18-demandes.sql`, `18-hcm.sql`, `19-demandes-drh.sql` et `19-departs.sql`. Poursuivre jusqu’au script 33. Valider le script 21 avant de lancer le 22 dans une nouvelle transaction.
+
+Le script 32 prépare la file des bons. Le traitement Python doit être installé séparément selon la [procédure de livraison](../livraison-2026-12.md). Le script 33 retire les anciens journaliers du circuit RH tout en conservant les archives.
+
 
 - **Nouvelle base** : `sh supabase/apply-all.sh` applique les migrations, les scripts 01–33 et les tâches planifiées. Le paramètre `WITH_DEMO=1` est exclusivement destiné aux données fictives d'un environnement de test.
 - **Base existante** : sauvegarder la base et les fichiers, vérifier l'historique des migrations, lire chaque script concerné et ses prérequis. Tester sur une copie isolée. En SQL Editor, exécuter uniquement les scripts manquants ou corrections validés dans l'ordre numérique, séparément. Ne pas rejouer toute l'initialisation sur une base en production.
@@ -84,7 +89,7 @@ Résultat attendu : `lecture_serveur = true`, `lecture_anonyme = false`. Vérifi
 
 ## Module 05
 
-Sur une base de recette sauvegardée avec pg_cron et le script 18, appliquer le script 19 avec le rôle propriétaire des tables. La migration programme immédiatement la tâche `fabri-departs`. Elle ne reprend pas les anciennes sorties. Ne pas exécuter la tâche avec une session applicative. Examiner les dossiers approuvés dont la date est passée avant activation.
+Sur une base de recette sauvegardée avec pg_cron et `18-hcm.sql`, appliquer `19-departs.sql` avec le rôle propriétaire des tables. La migration programme immédiatement la tâche `fabri-departs`. Elle ne reprend pas les anciennes sorties. Ne pas exécuter la tâche avec une session applicative. Examiner les dossiers approuvés dont la date est passée avant activation.
 
 Contrôler les exécutions dans cron.job_run_details et les dossiers bloqués dans Accueil. Une erreur de traitement annule la sortie et le retrait des rôles ensemble. Le code SQLSTATE apparaît sur le dossier. En cas de blocage, faire vérifier immédiatement les accès par IT, les contrats, la réembauche et le dernier administrateur. Corriger ou annuler avant le prochain passage.
 
@@ -93,7 +98,7 @@ Pour suspendre la tâche, un administrateur peut exécuter `select cron.unschedu
 
 ## Durcissement de la version de production
 
-Les numéros 20 à 24 appartiennent à dev. Ne les installez pas pour satisfaire une dépendance du script 25. Sur une base existante, contrôlez les différences avec les définitions de la branche et sauvegardez avant toute intervention. Les deux scripts sont transactionnels et peuvent être rejoués.
+Les scripts 20 à 24 couvrent le dossier salarié et les journaliers. Ils font partie de l’installation complète, mais le script 25 peut être appliqué indépendamment sur une ancienne instance. Sur une base existante, contrôlez les différences avec les définitions de la branche et sauvegardez avant toute intervention. Les deux scripts sont transactionnels et peuvent être rejoués.
 
 1. Exécuter `npm run test:sql` puis appliquer le script 25 en recette après le 19. Garder `rh_private` hors des schémas exposés par la Data API. Le rôle connecté reçoit le droit de lire la vue et d'appeler sa fonction auxiliaire, qui contrôle à nouveau le périmètre de chaque salarié. Aucune permission de lecture directe sur les notes ou le motif brut n'est nécessaire.
 2. Vérifier les droits DRH, paie et IT, puis appliquer le script 26 en fenêtre de maintenance. La création des index peut bloquer les écritures. Un délai de verrouillage dépassé annule la transaction. Analyser les sessions bloquantes avant de réessayer.

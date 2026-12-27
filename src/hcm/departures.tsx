@@ -1,3 +1,5 @@
+import { useDepartureAccess } from "./departure-access";
+import { chartEmployeesQuery } from "@/lib/org-chart";
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,39 +64,89 @@ function latest(d: Case, t: string) {
   return d.events.find((x) => x.task === t)?.details.ok === true;
 }
 
-type Context = { employee?: string; active?: boolean };
-export function Departures({ employee = "", active = false }: Context) {
+function outstanding(d: Case) {
+  if (!["approved", "blocked", "effective"].includes(d.stage)) return [];
+  return required.filter(
+    (task) => d.tasks.includes(task === "interview" ? "hr" : task) && !latest(d, task),
+  );
+}
+type Context = { employee?: string; active?: boolean; mode?: "desk" | "pending" | "employee" };
+export function Departures({ employee = "", active = false, mode = "employee" }: Context) {
   const [open, setOpen] = useState(false);
   const { t } = useI18n();
-  const roles = useQuery({
-    queryKey: ["hcm-role"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_my_roles");
-      if (error) throw error;
-      return data;
-    },
-  });
-  if (!roles.data?.some((x) => ["drh", "paie", "admin_it", "manager"].includes(x))) return null;
+  const { roles, user, allowed } = useDepartureAccess();
+  if (roles.isPending) return mode === "desk" ? <p>Chargement…</p> : null;
+  if (roles.isError) return <p role="alert">Impossible de vérifier vos droits sur les départs.</p>;
+  if (!allowed || !user)
+    return mode === "desk" ? <p role="alert">{t("guard.noPermission")}</p> : null;
+  const desk = (
+    <Desk
+      key={employee}
+      employee={employee}
+      hr={active && roles.data.includes("drh")}
+      pending={mode === "pending"}
+      userId={user.id}
+      ownEmployee={user.employeeId}
+    />
+  );
+  if (mode !== "employee") return desk;
   return (
     <section className="mb-5 rounded-xl border bg-card p-4">
       <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t("departures.open")}
       </Button>
-      {open && (
-        <Desk key={employee} employee={employee} hr={active && roles.data.includes("drh")} />
-      )}
+      {open && desk}
     </section>
   );
 }
 
-function Desk({ hr, employee }: { hr: boolean; employee: string }) {
+function EmployeeChoice({ own }: { own: string | null }) {
+  const staff = useQuery(chartEmployeesQuery);
+
+  return (
+    <label className="sm:col-span-2">
+      Salarié
+      <select name="employee" className={input} required defaultValue="">
+        <option value="">
+          {staff.isError
+            ? "Liste des salariés indisponible"
+            : staff.isPending
+              ? "Chargement…"
+              : "Choisir un salarié"}
+        </option>
+        {staff.data
+          ?.filter((x) => x.employee_id && x.employee_id !== own)
+          .map((x) => (
+            <option key={x.employee_id} value={x.employee_id!}>
+              {x.matricule} · {x.first_names} {x.last_name}
+            </option>
+          ))}
+      </select>
+    </label>
+  );
+}
+
+function Desk({
+  hr,
+  employee,
+  pending,
+  userId,
+  ownEmployee,
+}: {
+  hr: boolean;
+  employee: string;
+  pending: boolean;
+  userId: string;
+  ownEmployee: string | null;
+}) {
+  const { t: translate } = useI18n();
   const cache = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [reason, setReason] = useState("Démission");
   const [filter, setFilter] = useState("");
   const cases = useQuery({
-    queryKey: ["departures"],
+    queryKey: ["departures", userId],
     refetchInterval: 60000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("departures");
@@ -140,19 +192,33 @@ function Desk({ hr, employee }: { hr: boolean; employee: string }) {
       setBusy(false);
     }
   }
-  if (cases.isPending) return <p>Chargement…</p>;
+  if (cases.isPending) return pending ? null : <p>Chargement…</p>;
   if (cases.isError)
     return <p role="alert">Départs indisponibles. Vérifiez la migration 19 et vos droits.</p>;
-  const rows = cases.data.filter(
-    (d) => (!employee || employee === d.employee) && (!filter || filter === d.stage),
+  const rows = cases.data.filter((d) =>
+    pending
+      ? d.stage === "proposed"
+        ? d.canApprove && d.tasks.includes("hr")
+        : outstanding(d).length > 0
+      : (!employee || employee === d.employee) && (!filter || filter === d.stage),
   );
+  if (pending && !rows.length) return message ? <p role="status">{message}</p> : null;
   return (
-    <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4">
+    <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4 rounded-xl border bg-card p-4">
+      {pending && (
+        <h2 className="font-semibold">
+          {translate("departures.pending")} ({rows.length})
+        </h2>
+      )}
       {hr && (
         <details>
           <summary className="cursor-pointer font-semibold">Préparer un départ</summary>
           <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={(e) => act("propose", "", e)}>
-            <input type="hidden" name="employee" value={employee} />
+            {employee ? (
+              <input type="hidden" name="employee" value={employee} />
+            ) : (
+              <EmployeeChoice own={ownEmployee} />
+            )}
             <label>
               Motif
               <select
@@ -201,30 +267,32 @@ function Desk({ hr, employee }: { hr: boolean; employee: string }) {
               jour travaillé, même si des quitus manquent. Une date passée déclenche le traitement
               au prochain passage.
             </p>
-            <Button disabled={!employee}>Soumettre</Button>
+            <Button type="submit">Soumettre</Button>
           </form>
         </details>
       )}
-      <label>
-        État
-        <select className={input} value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">
-            Tous les dossiers (
-            {cases.data.filter((x) => !employee || x.employee === employee).length})
-          </option>
-          {["proposed", "approved", "blocked", "effective", "archived", "cancelled"].map((s) => (
-            <option key={s} value={s}>
-              {label[s]}
+      {!pending && (
+        <label>
+          État
+          <select className={input} value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="">
+              Tous les dossiers (
+              {cases.data.filter((x) => !employee || x.employee === employee).length})
             </option>
-          ))}
-        </select>
-      </label>
+            {["proposed", "approved", "blocked", "effective", "archived", "cancelled"].map((s) => (
+              <option key={s} value={s}>
+                {label[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <p role="status">{message}</p>
       {!rows.length && <p>Aucun dossier visible.</p>}
       {rows.map((d) => {
         const manager = d.tasks.includes("hr");
         const complete = required.every((t) => latest(d, t));
-        const tasks = manager ? required : d.tasks;
+        const tasks = pending ? outstanding(d) : manager ? required : d.tasks;
         return (
           <details key={d.id} className="rounded-lg border p-3">
             <summary className="cursor-pointer font-medium">
@@ -257,7 +325,7 @@ function Desk({ hr, employee }: { hr: boolean; employee: string }) {
                 ) : (
                   <p>Validation par une seconde DRH requise.</p>
                 ))}
-              {manager && ["proposed", "approved", "blocked"].includes(d.stage) && (
+              {!pending && manager && ["proposed", "approved", "blocked"].includes(d.stage) && (
                 <form onSubmit={(e) => act("cancel", d.id, e)}>
                   <label>
                     Motif d’annulation
@@ -303,7 +371,7 @@ function Desk({ hr, employee }: { hr: boolean; employee: string }) {
                     )}
                   </details>
                 ))}
-              {manager && ["effective", "archived"].includes(d.stage) && (
+              {!pending && manager && ["effective", "archived"].includes(d.stage) && (
                 <article className="rounded border p-4">
                   <h3>Certificat de travail</h3>
                   <p>
@@ -322,20 +390,22 @@ function Desk({ hr, employee }: { hr: boolean; employee: string }) {
                   </Button>
                 </article>
               )}
-              {manager && d.stage === "effective" && (
+              {!pending && manager && d.stage === "effective" && (
                 <Button disabled={!complete} onClick={() => act("archive", d.id)}>
                   Archiver le dossier complet
                 </Button>
               )}
-              <h4>Historique</h4>
-              {d.events.map((x, i) => (
-                <p className="break-words" key={i}>
-                  {date(x.at)} · {label[x.task]} · {x.actor ?? "Tâche automatique"} {x.details.note}{" "}
-                  {x.details.amount != null && x.details.amount.toLocaleString("fr-SN") + " FCFA"}{" "}
-                  {x.details.roles != null && x.details.roles + " rôle(s) retiré(s)"}{" "}
-                  {x.details.ok != null && (x.details.ok ? " · Validé" : " · En attente")}
-                </p>
-              ))}
+              {!pending && <h4>Historique</h4>}
+              {!pending &&
+                d.events.map((x, i) => (
+                  <p className="break-words" key={i}>
+                    {date(x.at)} · {label[x.task]} · {x.actor ?? "Tâche automatique"}{" "}
+                    {x.details.note}{" "}
+                    {x.details.amount != null && x.details.amount.toLocaleString("fr-SN") + " FCFA"}{" "}
+                    {x.details.roles != null && x.details.roles + " rôle(s) retiré(s)"}{" "}
+                    {x.details.ok != null && (x.details.ok ? " · Validé" : " · En attente")}
+                  </p>
+                ))}
             </div>
           </details>
         );

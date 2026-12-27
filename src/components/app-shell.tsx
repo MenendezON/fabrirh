@@ -1,3 +1,4 @@
+import { useDepartureAccess } from "@/hcm/departure-access";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { installGlobalErrorLogging } from "@/lib/log";
@@ -16,6 +17,7 @@ import {
   Hourglass,
   Home,
   Loader2,
+  UserMinus,
   LogOut,
   Menu,
   Network,
@@ -47,6 +49,7 @@ type NavItem = {
     | "/permissions"
     | "/acces-documents"
     | "/employes"
+    | "/departs"
     | "/organigramme"
     | "/contrats/echeances"
     | "/contrats/essai"
@@ -96,6 +99,7 @@ const NAV: NavItem[] = [
     icon: Users,
     permission: ["employees", "view"],
   },
+  { to: "/departs", labelKey: "departures.open", group: "people", icon: UserMinus },
   {
     to: "/organigramme",
     labelKey: "nav.orgChart",
@@ -182,8 +186,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
   const { data: user } = useCurrentUser();
   const { canBeyondSelf } = usePermissions();
+  const { allowed } = useDepartureAccess();
   const items = NAV.filter(
     (item) =>
+      (item.to !== "/departs" || allowed) &&
       (!item.roles || (user?.role && item.roles.includes(user.role))) &&
       (!item.selfService || !!user?.employeeId) &&
       (!item.permission || canBeyondSelf(...item.permission)),

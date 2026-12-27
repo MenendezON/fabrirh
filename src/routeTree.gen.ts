@@ -27,6 +27,7 @@ import { Route as AuthenticatedDemandesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDemandesAccesRouteImport } from './routes/_authenticated/demandes-acces'
 import { Route as AuthenticatedDemandesAttestationsRouteImport } from './routes/_authenticated/demandes-attestations'
 import { Route as AuthenticatedDemandesCoordonneesRouteImport } from './routes/_authenticated/demandes-coordonnees'
+import { Route as AuthenticatedDepartsRouteImport } from './routes/_authenticated/departs'
 import { Route as AuthenticatedDocumentationRouteImport } from './routes/_authenticated/documentation'
 import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
 import { Route as AuthenticatedMonProfilRouteImport } from './routes/_authenticated/mon-profil'
@@ -138,6 +139,11 @@ const AuthenticatedDemandesCoordonneesRoute =
     path: '/demandes-coordonnees',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDepartsRoute = AuthenticatedDepartsRouteImport.update({
+  id: '/departs',
+  path: '/departs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDocumentationRoute =
   AuthenticatedDocumentationRouteImport.update({
     id: '/documentation',
@@ -253,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
+  '/departs': typeof AuthenticatedDepartsRoute
   '/documentation': typeof AuthenticatedDocumentationRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/mon-profil': typeof AuthenticatedMonProfilRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
+  '/departs': typeof AuthenticatedDepartsRoute
   '/documentation': typeof AuthenticatedDocumentationRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/mon-profil': typeof AuthenticatedMonProfilRoute
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   '/_authenticated/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/_authenticated/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/_authenticated/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
+  '/_authenticated/departs': typeof AuthenticatedDepartsRoute
   '/_authenticated/documentation': typeof AuthenticatedDocumentationRoute
   '/_authenticated/journal': typeof AuthenticatedJournalRoute
   '/_authenticated/mon-profil': typeof AuthenticatedMonProfilRoute
@@ -365,6 +374,7 @@ export interface FileRouteTypes {
     | '/demandes-acces'
     | '/demandes-attestations'
     | '/demandes-coordonnees'
+    | '/departs'
     | '/documentation'
     | '/journal'
     | '/mon-profil'
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/demandes-acces'
     | '/demandes-attestations'
     | '/demandes-coordonnees'
+    | '/departs'
     | '/documentation'
     | '/journal'
     | '/mon-profil'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/_authenticated/demandes-acces'
     | '/_authenticated/demandes-attestations'
     | '/_authenticated/demandes-coordonnees'
+    | '/_authenticated/departs'
     | '/_authenticated/documentation'
     | '/_authenticated/journal'
     | '/_authenticated/mon-profil'
@@ -600,6 +612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDemandesCoordonneesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/departs': {
+      id: '/_authenticated/departs'
+      path: '/departs'
+      fullPath: '/departs'
+      preLoaderRoute: typeof AuthenticatedDepartsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/documentation': {
       id: '/_authenticated/documentation'
       path: '/documentation'
@@ -732,6 +751,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDemandesAccesRoute: typeof AuthenticatedDemandesAccesRoute
   AuthenticatedDemandesAttestationsRoute: typeof AuthenticatedDemandesAttestationsRoute
   AuthenticatedDemandesCoordonneesRoute: typeof AuthenticatedDemandesCoordonneesRoute
+  AuthenticatedDepartsRoute: typeof AuthenticatedDepartsRoute
   AuthenticatedDocumentationRoute: typeof AuthenticatedDocumentationRoute
   AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
   AuthenticatedMonProfilRoute: typeof AuthenticatedMonProfilRoute
@@ -759,6 +779,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDemandesAttestationsRoute:
     AuthenticatedDemandesAttestationsRoute,
   AuthenticatedDemandesCoordonneesRoute: AuthenticatedDemandesCoordonneesRoute,
+  AuthenticatedDepartsRoute: AuthenticatedDepartsRoute,
   AuthenticatedDocumentationRoute: AuthenticatedDocumentationRoute,
   AuthenticatedJournalRoute: AuthenticatedJournalRoute,
   AuthenticatedMonProfilRoute: AuthenticatedMonProfilRoute,

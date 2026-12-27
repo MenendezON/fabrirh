@@ -9,7 +9,9 @@ export const en: Record<MessageKey, string> = {
 
   // Navigation
   "nav.group.general": "General",
-  "nav.group.people": "People",
+  "nav.group.people": "Personnel administration",
+  "departures.pending": "Pending departure approvals and clearances",
+  "departures.description": "Track departures, returned equipment and end-of-contract documents.",
   "nav.group.contracts": "Contracts and departures",
   "nav.group.admin": "Administration",
   "nav.group.help": "Help",

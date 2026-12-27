@@ -49,4 +49,4 @@ Après `npm ci`, lancer `npm run test:sql` depuis la racine. PGlite est inclus d
 
 ## Validation contractuelle
 
-**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations. Ouvrir le contrat depuis la file et vérifier le texte dans la fiche. La signature interne conserve une version du texte. Elle ne modifie pas automatiquement les conditions du contrat de référence.
+**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux seules validations et quitus de départ en attente de votre intervention. Chaque circuit conserve ses propres habilitations. Ouvrir le contrat depuis la file et vérifier le texte dans la fiche. La signature interne conserve une version du texte. Elle ne modifie pas automatiquement les conditions du contrat de référence.

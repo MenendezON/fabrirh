@@ -11,7 +11,10 @@ export const fr = {
 
   // Navigation
   "nav.group.general": "Général",
-  "nav.group.people": "Personnel",
+  "nav.group.people": "Administration du personnel",
+  "departures.pending": "Départs à valider et quitus en attente",
+  "departures.description":
+    "Suivez les sorties, les restitutions et les documents de fin de contrat.",
   "nav.group.contracts": "Contrats et sorties",
   "nav.group.admin": "Administration",
   "nav.group.help": "Aide",

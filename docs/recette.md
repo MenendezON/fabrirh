@@ -216,3 +216,9 @@ Sur une base isolée, consigner le rôle, la référence fictive et le résultat
 - [ ] Sur une seconde demande, vérifier l’annulation et son e-mail sans pièce jointe. Vérifier le traitement d’un échec et l’absence de doublon à la reprise.
 - [ ] Contrôler un voyage à plusieurs bénéficiaires, le refus du manager, la correction, les droits du gestionnaire et la confidentialité des passeports.
 - [ ] Vérifier les sauvegardes et le [retour arrière](livraison-2026-12.md) avant la fusion manuelle.
+
+### Départs
+
+- [ ] Vérifier la création par la DRH depuis Administration du personnel et depuis la fiche salarié. Exclure le compte concerné.
+- [ ] Dans Demandes et approbations, vérifier la validation par une seconde DRH, puis la disparition de chaque quitus traité. Contrôler la réapparition après réouverture et l’absence de dossiers archivés.
+- [ ] Vérifier les droits IT, paie, manager et le refus de la route /departs pour un salarié sans habilitation.

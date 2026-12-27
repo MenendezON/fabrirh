@@ -24,13 +24,13 @@ L'interface propose le français et l'anglais (certains écrans et documents mé
 
 Depuis la fiche salarié et les rubriques métier, la DRH peut gérer les informations complémentaires, structurer groupes et sociétés, suivre les effectifs, préparer des contrats et avenants, contrôler les pièces et comparer deux périodes. Le salarié retrouve ses signatures internes et références autorisées dans Mon profil. Voir [le guide HCM](docs/hcm.md) pour les limites, la configuration de Vault et les traitements privés facultatifs OCR et SMTP. Les sociétés partagent le même périmètre administratif.
 
-**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations.
+**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux seules validations et quitus de départ en attente de votre intervention. Chaque circuit conserve ses propres habilitations.
 
 Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le script 20-dossier-unique.sql, puis déployer l’interface correspondante en recette.
 
 ## Module 05 · Départs
 
-Dans la fiche salarié → Contrats et sortie, la DRH prépare le dossier puis une autre DRH le valide. IT, le responsable hiérarchique et la paie donnent chacun leur quitus. Le script 19 active une tâche pg_cron de sortie et de retrait des rôles FabriRH après le dernier jour travaillé. Voir [les procédures de départ](docs/guide-utilisation.md) et [la configuration SQL](docs/sql-manuel/README.md) avant activation.
+Depuis **Administration du personnel → Gestion des départs** ou la fiche salarié → Contrats et sortie, la DRH prépare le dossier puis une autre DRH le valide. IT, le responsable hiérarchique et la paie donnent chacun leur quitus. Le script 19 active une tâche pg_cron de sortie et de retrait des rôles FabriRH après le dernier jour travaillé. Voir [les procédures de départ](docs/guide-utilisation.md) et [la configuration SQL](docs/sql-manuel/README.md) avant activation.
 
 ## Architecture
 

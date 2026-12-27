@@ -109,7 +109,7 @@ function Requests() {
           )}
         </nav>
       </header>
-      <Departures />
+      <Departures mode="pending" />
       <RequestBoard key={focus ?? "all"} focus={focus} />
     </main>
   );

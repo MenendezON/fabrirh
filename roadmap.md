@@ -50,3 +50,5 @@ Les choix de priorité et les échéances restent à valider par les responsable
 ### Livraison 2026.12
 
 La fusion manuelle dépend de la [recette et des contrôles de restauration](docs/livraison-2026-12.md). Les nouveaux modules continuent sur `feature/prochains-modules`.
+
+Le suivi des départs et des justificatifs est centralisé dans Administration du personnel. Demandes et approbations ne présente que les interventions attendues.

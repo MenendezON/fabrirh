@@ -19,7 +19,7 @@ Une période d'inactivité entraîne la déconnexion automatique (30 minutes par
 
 ## 2. Accueil et droits d'accès
 
-**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux départs, selon les droits de chacun. Chaque circuit conserve ses propres habilitations.
+**Demandes et approbations** regroupe les accès aux demandes de coordonnées, d’attestation et de compte, aux contrats à valider et aux seules validations et quitus de départ en attente de votre intervention. Chaque circuit conserve ses propres habilitations.
 
 L'accueil présente les informations et raccourcis disponibles selon votre rôle. Les accès peuvent être limités à un site, une unité, une équipe ou à vos seules données. Un même compte peut cumuler plusieurs rôles ; le rôle affiché dans le menu du compte n'énumère pas toutes vos permissions.
 
@@ -172,7 +172,7 @@ Le [guide HCM](hcm.md) décrit les parcours, les simulations, les règles docume
 
 ## 14. Gestion des départs
 
-Ouvrir **Fiche salarié → Contrats et sortie** pour créer le dossier, puis **Demandes et approbations** pour suivre les quitus et la **Gestion des départs**. Le module concerne les nouvelles procédures. Les sorties historiques restent visibles dans la fiche. Ne pas saisir une deuxième sortie manuelle pour un dossier planifié.
+Ouvrir **Administration du personnel → Gestion des départs** pour préparer un départ, suivre les quitus, imprimer le certificat et archiver le dossier. La création reste disponible depuis **Fiche salarié → Contrats et sortie**. Dans **Demandes et approbations**, seuls les dossiers nécessitant votre intervention apparaissent. Le module concerne les nouvelles procédures. Les sorties historiques restent visibles dans la fiche. Ne pas saisir une deuxième sortie manuelle pour un dossier planifié.
 
 1. La DRH choisit un salarié, le motif, les dates, l’employeur et les fonctions exercées avec leurs périodes. Vérifier la date d’embauche pour le certificat. Renseigner les références de notification et de préavis ainsi que la durée de conservation validée pour ce dossier. Pour la retraite, documenter aussi la vérification des droits, la référence de pension et la transmission. Les démarches auprès des organismes restent à effectuer hors FabriRH.
 2. Une autre personne habilitée DRH contrôle puis valide. Le salarié concerné ne peut pas intervenir sur son propre départ. Une annulation motivée reste possible tant que la sortie n’a pas été exécutée. Corriger une erreur en annulant puis en recréant la demande.

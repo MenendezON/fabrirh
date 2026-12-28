@@ -17,7 +17,7 @@ Sur un projet neuf, définir la chaîne `DATABASE_URL` localement depuis les inf
 sh supabase/apply-all.sh
 ```
 
-Le script exécute les migrations Drizzle 0000 à 0006, les scripts SQL complémentaires 01 à 17, puis programme les tâches. `WITH_DEMO=1` est réservé à un environnement jetable, avec 40 employés fictifs. Ne jamais l'utiliser sur la production.
+Le script exécute les migrations Drizzle 0000 à 0006, les scripts SQL complémentaires 01 à 33, puis programme les tâches. `WITH_DEMO=1` est réservé à un environnement jetable, avec 40 employés fictifs. Ne jamais l'utiliser sur la production.
 
 Sur un projet existant, sauvegarder la base et les documents, vérifier les scripts déjà appliqués et appliquer seulement les compléments nécessaires dans le bon ordre (voir `docs/sql-manuel/README.md`). Le script 17 accorde `SELECT` sur `public.v_employee_current` au seul rôle serveur concerné `service_role` ; il ne modifie pas les politiques RLS des utilisateurs. Si la préparation des invitations échoue, vérifier le droit sans ouvrir l'accès aux dossiers RH.
 
@@ -33,21 +33,26 @@ Créer le premier compte contrôlé via Supabase Auth après les scripts. Le dé
 | `DATABASE_URL` | poste/outil SQL (secret, non requis dans le navigateur) |
 | `VITE_SITE_URL`, `VITE_PLAUSIBLE_DOMAIN`, `VITE_PLAUSIBLE_SRC` | facultatives ; voir `docs/qualite-web.md` |
 
-En local : `cp .env.example .env.local`, remplir les valeurs, `npm ci`, puis `npm run dev` (ou Bun). Les fonctions serveur privilégiées vérifient d'abord la session et les permissions ; ne jamais fournir la clé serveur à du code client ou préfixée `VITE_`.
+Utiliser Node.js 24.15 ou plus récent dans la série 24 avec npm. Vercel et GitHub Actions utilisent `npm ci` et le fichier `package-lock.json`.
+
+En local : `cp .env.example .env.local`, remplir les valeurs, `npm ci`, puis `npm run dev`. Les fonctions serveur privilégiées vérifient d'abord la session et les permissions ; ne jamais fournir la clé serveur à du code client ou préfixée `VITE_`.
 
 Après mise à jour du schéma, régénérer les types utilisés par le client :
 
 ```sh
 npx supabase login
 npx supabase gen types typescript --project-id REF > src/integrations/supabase/types.ts
+npm audit --audit-level=high
+npm run lint -- --max-warnings=0
 npx tsc --noEmit
 npm test
+npm run test:sql
 npm run build
 ```
 
 ## 4. Déployer l'application
 
-- **Vercel** : importer le dépôt GitHub, configurer les variables, utiliser `npm run build` (ou Bun selon l'installation). Nitro détecte le preset Vercel ou le preset peut être spécifié via `NITRO_PRESET` ; vérifier le résultat de build et les fonctions serveur.
+- **Vercel** : importer le dépôt GitHub, configurer les variables, utiliser `npm run build`. Nitro détecte le preset Vercel ou le preset peut être spécifié via `NITRO_PRESET` ; vérifier le résultat de build et les fonctions serveur.
 - **Netlify** : importer le dépôt, vérifier `netlify.toml`, configurer les variables et le build.
 - **Serveur Node** : construire avec le preset `node-server` si nécessaire ; démarrer le serveur produit par Nitro, `node .output/server/index.mjs`, derrière une configuration HTTPS adaptée. Fournir les secrets uniquement au runtime.
 

@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { en } from "./en";
 import { fr, type MessageKey } from "./fr";
@@ -55,7 +47,7 @@ type I18n = {
   tn: (key: string, n: number, params?: Params) => string;
 };
 
-const I18nContext = createContext<I18n>({
+export const I18nContext = createContext<I18n>({
   lang: DEFAULT_LANG,
   setLang: () => {},
   t: (key, params) => translate(DEFAULT_LANG, key, params),
@@ -71,7 +63,7 @@ export function readStoredLang(): Lang | null {
   }
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
+export function useLanguageValue() {
   // Le serveur et le premier rendu sont toujours en français (pas d'écart à l'hydratation) ;
   // le choix mémorisé du navigateur est appliqué juste après.
   const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
@@ -105,7 +97,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }),
     [lang, setLang],
   );
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return value;
 }
 
 export const useI18n = () => useContext(I18nContext);

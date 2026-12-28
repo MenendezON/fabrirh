@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { Loader2, Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,9 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { employeeKey } from "@/lib/employees";
 import { trText, useI18n } from "@/lib/i18n";
-import { dbErrorMessage } from "@/lib/referentials";
 
 const NONE = "__none__";
 
@@ -155,35 +151,4 @@ export function SubmitButton({
       {children ?? t("common.save")}
     </Button>
   );
-}
-
-/**
- * Mutation liée à un dossier : rafraîchit la fiche et la liste, affiche un message de succès
- * ou l'erreur de la base en français. `errorMessages` permet de préciser un code d'erreur connu.
- */
-export function useEmployeeMutation<TVars>(
-  employeeId: string,
-  fn: (vars: TVars) => Promise<void>,
-  options: {
-    success: string;
-    /** Suite logique, affichée sous la confirmation. */
-    next?: string;
-    errorMessages?: Record<string, string>;
-    onDone?: () => void;
-  },
-) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: fn,
-    onSuccess: () => {
-      toast.success(options.success, options.next ? { description: options.next } : undefined);
-      queryClient.invalidateQueries({ queryKey: employeeKey(employeeId) });
-      queryClient.invalidateQueries({ queryKey: ["employees"] });
-      options.onDone?.();
-    },
-    onError: (e) => {
-      const code = (e as { code?: string } | null)?.code;
-      toast.error((code && options.errorMessages?.[code]) || dbErrorMessage(e));
-    },
-  });
 }

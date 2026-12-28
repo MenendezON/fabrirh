@@ -1,3 +1,5 @@
+import { Records } from "@/hcm/workspace";
+import { Departures } from "@/hcm/departures";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,7 +14,7 @@ import { ContractsTab } from "@/components/employees/contracts-tab";
 import { DocumentsTab } from "@/components/employees/documents-tab";
 import type { FicheContext } from "@/components/employees/fiche-context";
 import { HistoryTab } from "@/components/employees/history-tab";
-import { IdentityTab } from "@/components/employees/identity-tab";
+import { IdentityTab, SensitiveSection } from "@/components/employees/identity-tab";
 import { ReviewsTab } from "@/components/employees/reviews-tab";
 import {
   AlertDialog,
@@ -209,6 +211,12 @@ function FichePage() {
       >
         <TabsList className="mb-6 h-auto flex-wrap justify-start">
           <TabsTrigger value="identite">{t("fiche.tab.identity")}</TabsTrigger>
+          {can("sensitive_data", "view") && (
+            <>
+              <TabsTrigger value="famille">{t("fiche.tab.family")}</TabsTrigger>
+              <TabsTrigger value="administration">{t("fiche.tab.admin")}</TabsTrigger>
+            </>
+          )}
           <TabsTrigger value="poste">{t("fiche.tab.assignment")}</TabsTrigger>
           <TabsTrigger value="contrats">{t("fiche.tab.contracts")}</TabsTrigger>
           <TabsTrigger value="remuneration">{t("fiche.tab.compensation")}</TabsTrigger>
@@ -219,24 +227,53 @@ function FichePage() {
           <TabsTrigger value="historique">{t("fiche.tab.history")}</TabsTrigger>
         </TabsList>
         <TabsContent value="identite">
-          <IdentityTab ctx={ctx} />
+          <IdentityTab ctx={ctx} includeSensitive={false} />
+        </TabsContent>
+        <TabsContent value="famille">
+          {can("sensitive_data", "view") && (
+            <>
+              <SensitiveSection ctx={ctx} mode="contact" />
+              {!archived && <Records area="family" employee={employeeId} />}
+            </>
+          )}
+        </TabsContent>
+        <TabsContent value="administration">
+          {can("sensitive_data", "view") && (
+            <>
+              <SensitiveSection ctx={ctx} mode="document" />
+              {!archived && <Records area="administration" employee={employeeId} />}
+            </>
+          )}
         </TabsContent>
         <TabsContent value="poste">
-          <AssignmentTab ctx={ctx} />
+          <>
+            <AssignmentTab ctx={ctx} />
+            {!archived && <Records area="assignment" employee={employeeId} />}
+          </>
         </TabsContent>
         <TabsContent value="contrats">
-          <ContractsTab ctx={ctx} />
+          <>
+            <ContractsTab ctx={ctx} />
+            {!archived && <Records area="contracts" employee={employeeId} />}
+            <Departures employee={employeeId} active={!archived && !exited} />
+          </>
         </TabsContent>
         <TabsContent value="remuneration">
           {can("compensation", "view") ? (
-            <CompensationTab ctx={ctx} />
+            <>
+              <CompensationTab ctx={ctx} />
+              {!archived && <Records area="bank" employee={employeeId} />}
+            </>
           ) : (
             <NoAccess title={t("fiche.tab.compensation")} />
           )}
         </TabsContent>
         <TabsContent value="documents">
           {can("documents", "view") || can("confidential_documents", "view") ? (
-            <DocumentsTab ctx={ctx} />
+            <>
+              <DocumentsTab ctx={ctx} />
+              {!archived && <Records area="documents" employee={employeeId} />}
+            </>
           ) : (
             <NoAccess title={t("fiche.tab.documents")} />
           )}
@@ -250,7 +287,10 @@ function FichePage() {
         </TabsContent>
         <TabsContent value="historique">
           {can("audit", "view") ? (
-            <HistoryTab ctx={ctx} />
+            <>
+              <HistoryTab ctx={ctx} />
+              {!archived && <Records area="history" employee={employeeId} />}
+            </>
           ) : (
             <NoAccess title={t("fiche.historyTitle")} />
           )}

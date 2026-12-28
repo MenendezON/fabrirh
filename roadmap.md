@@ -2,7 +2,9 @@
 
 État fonctionnel du code, non calendrier de livraison. Les éléments cochés existent dans le dépôt ; leur disponibilité en production dépend de la fusion, du déploiement, des migrations et de la recette.
 
-## Disponible dans le code
+Sur `dev`, les fonctions HCM sont intégrées à la fiche salarié et aux rubriques métier. La recette du script 20 doit inclure le rapprochement des anciens postes, la vérification des effectifs et le contrôle des droits dans Demandes et approbations.
+
+La priorité proposée est de valider le socle HCM et les départs en environnement isolé, puis de lancer le module 06, Congés et absences. Les échéances et les règles métier restent à valider par la DRH et l’IT.
 
 - [x] Socle : authentification, MFA selon le rôle, RLS, rôles/périmètres, audit, session et déconnexion.
 - [x] Personnel : fiches, matricule automatique, e-mail professionnel, nationalité, affectations, organigramme, exports, appréciations confidentielles et documents privés/versionnés.
@@ -37,3 +39,14 @@ Les choix de priorité et les échéances restent à valider par les responsable
 - [x] Dossiers de démission, licenciement et retraite, seconde approbation, entretien, quitus, montant issu de la paie, retrait planifié des rôles, certificat imprimable et date de revue.
 - [ ] Recette Supabase isolée avec pg_cron, revue du modèle de certificat, durées de conservation et contrôles RH/IT.
 - [ ] Intégrations externes éventuelles pour le calcul de paie, les actifs informatiques et les comptes tiers.
+
+## Demandes — exécution des journaliers sur dev
+
+- Intégré au code avec le script 32 : brouillons privés, pièces jointes, annulations, point focal et intérim, prestataire unique, bon PDF avec montants en FCFA, transmission par e-mail, suivi des présences, service fait et clôture.
+- Avant mise en service : appliquer les migrations en recette, paramétrer le prestataire et son tarif, installer le traitement privé des bons puis valider Stockage et messagerie sur un environnement isolé. Voir [la recette](docs/recette.md) et [les consignes techniques](docs/demandes.md#bons-de-travail).
+
+- Script 33 sur dev — retrait de la validation RH historique des journaliers, sans suppression des dossiers antérieurs.
+
+### Livraison 2026.12
+
+La fusion manuelle dépend de la [recette et des contrôles de restauration](docs/livraison-2026-12.md). Les nouveaux modules continuent sur `feature/prochains-modules`.

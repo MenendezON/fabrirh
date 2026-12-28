@@ -1,3 +1,4 @@
+import { Records } from "@/hcm/workspace";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
@@ -129,6 +130,7 @@ function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader eyebrow={t("dsh.1")} title={t("dsh.title")} description={t("dsh.desc")} />
+      <Records area="reports" />
 
       <div className="mb-6 grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-3">
         <FormRow label={t("emp.site")}>

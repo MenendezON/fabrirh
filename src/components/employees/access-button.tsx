@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { DraftTools, RequestFiles } from "@/components/request-tools";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { KeyRound, Loader2, Send } from "lucide-react";
@@ -16,7 +18,8 @@ import { useI18n } from "@/lib/i18n";
  * la DRH / les gestionnaires RH envoient une demande à l'admin IT.
  */
 export function AccessButton({ employeeId }: { employeeId: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [note, setNote] = useState("");
   const canCreate = usePermission("users", "create");
   const canRequest = usePermission("employees", "edit");
   const queryClient = useQueryClient();
@@ -79,7 +82,9 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
 
   const ask = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("access_requests").insert({ employee_id: employeeId });
+      const { error } = await supabase
+        .from("access_requests")
+        .insert({ employee_id: employeeId, note: note.trim() || null });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -116,6 +121,7 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
     return (
       <div className="flex items-center gap-2">
         <Badge variant="outline">{t("acb.9")}</Badge>
+        <RequestFiles id={pending} kind="access" />
         <Button
           variant="ghost"
           size="sm"
@@ -128,8 +134,31 @@ export function AccessButton({ employeeId }: { employeeId: string }) {
     );
   }
   return (
-    <Button variant="outline" size="sm" disabled={ask.isPending} onClick={() => ask.mutate()}>
-      {ask.isPending ? <Loader2 className="animate-spin" /> : <Send />} Demander l'accès
-    </Button>
+    <details className="max-w-sm rounded-md border p-2 text-sm">
+      <summary className="cursor-pointer">
+        {lang === "fr" ? "Demander l’accès" : "Request access"}
+      </summary>
+      <form
+        className="space-y-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask.mutate();
+        }}
+      >
+        <textarea
+          className="mt-2 w-full rounded border p-2"
+          aria-label="Note"
+          name="note"
+          value={note}
+          maxLength={500}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <DraftTools kind={"access_" + employeeId} restore={(d) => setNote(d["note"] ?? "")} />
+        <Button type="submit" disabled={ask.isPending}>
+          {ask.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+          {lang === "fr" ? "Envoyer" : "Send"}
+        </Button>
+      </form>
+    </details>
   );
 }

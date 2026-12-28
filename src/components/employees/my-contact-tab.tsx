@@ -1,3 +1,4 @@
+import { DraftTools, RequestFiles } from "@/components/request-tools";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -112,6 +113,7 @@ export function MyContactTab({
             <div className="space-y-1.5">
               <Label htmlFor="mc-phone">{t("idt.9")}</Label>
               <Input
+                name="phone"
                 id="mc-phone"
                 inputMode="tel"
                 maxLength={200}
@@ -122,6 +124,7 @@ export function MyContactTab({
             <div className="space-y-1.5">
               <Label htmlFor="mc-address">{t("idt.12")}</Label>
               <Input
+                name="address"
                 id="mc-address"
                 maxLength={200}
                 value={form.address}
@@ -131,6 +134,7 @@ export function MyContactTab({
             <div className="space-y-1.5">
               <Label htmlFor="mc-marital">{t("idt.7")}</Label>
               <Select
+                name="marital"
                 value={form.marital_status}
                 onValueChange={(v) => setForm({ ...form, marital_status: v })}
               >
@@ -149,6 +153,7 @@ export function MyContactTab({
             <div className="space-y-1.5">
               <Label htmlFor="mc-children">{t("myc.6")}</Label>
               <Input
+                name="children"
                 id="mc-children"
                 inputMode="numeric"
                 value={form.children_count}
@@ -161,6 +166,17 @@ export function MyContactTab({
               </p>
             )}
             <div className="sm:col-span-2">
+              <DraftTools
+                kind="contact"
+                restore={(d) => {
+                  setForm({
+                    phone: d["phone"] ?? "",
+                    address: d["address"] ?? "",
+                    children_count: d["children"] ?? "",
+                    marital_status: d["marital"] ?? "",
+                  });
+                }}
+              />
               <Button type="submit" disabled={send.isPending}>
                 {send.isPending && <Loader2 className="animate-spin" />} Envoyer pour validation
               </Button>
@@ -180,6 +196,7 @@ export function MyContactTab({
                 key={r.id}
                 className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
               >
+                <RequestFiles kind="contact" id={r.id} />
                 <div className="min-w-0 text-sm">
                   <p className="text-xs text-muted-foreground">{formatDate(r.created_at)}</p>
                   <ul className="mt-1 space-y-0.5">

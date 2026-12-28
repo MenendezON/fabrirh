@@ -1,3 +1,4 @@
+import { Records } from "@/hcm/workspace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Crown, Users } from "lucide-react";
@@ -48,6 +49,7 @@ function OrgChartPage() {
         title={t("nav.orgChart")}
         description={t("org.desc")}
       />
+      <Records area="organisation" />
       <div className="mb-6 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="w-full sm:max-w-xs">
           <FormRow label={t("emp.site")}>

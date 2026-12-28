@@ -536,6 +536,7 @@ function UserDialog({
             selected={state.sites}
             onToggle={(v) => setState((s) => ({ ...s, sites: flip(s.sites, v) }))}
           />
+          <p className="text-sm text-muted-foreground">{t("usr.unitHelp")}</p>
           <CheckList
             legend={t("usr.legendUnits")}
             idPrefix="unit"

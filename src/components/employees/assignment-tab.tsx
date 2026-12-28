@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Star, X } from "lucide-react";
+import { Pencil, Plus, Star, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { assignmentSchema, todayIso, type AssignmentForm } from "@/lib/employee-schemas";
-import { employeeKey } from "@/lib/employees";
+import { employeeKey, managerOptionsQuery } from "@/lib/employees";
 import { formatDate } from "@/lib/format";
 import {
   buildOrgTree,
@@ -38,6 +38,7 @@ export function AssignmentTab({ ctx }: { ctx: FicheContext }) {
   return (
     <div className="space-y-6">
       <AssignmentsSection ctx={ctx} />
+      <ManagerSection ctx={ctx} />
       <SitesSection ctx={ctx} />
     </div>
   );
@@ -438,6 +439,96 @@ function SitesSection({ ctx }: { ctx: FicheContext }) {
             {t("common.add")}
           </Button>
         </div>
+      )}
+    </Section>
+  );
+}
+
+function ManagerSection({ ctx }: { ctx: FicheContext }) {
+  const { t } = useI18n();
+  const cache = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const [selected, select] = useState("");
+  const canEdit = ctx.can("employees", "edit") && !ctx.record.archived_at;
+  const { data: managers = [], isLoading, isError } = useQuery(managerOptionsQuery);
+  const current = ctx.record.manager_id;
+  const manager = managers.find((m) => m.employee_id === current);
+  const label = manager
+    ? `${manager.first_names} ${manager.last_name} (${manager.matricule})`
+    : current
+      ? t("idt.manager_out")
+      : t("common.none");
+  const save = useEmployeeMutation(
+    ctx.id,
+    async (id: string) => {
+      const { error } = await supabase
+        .from("employees")
+        .update({ manager_id: id || null })
+        .eq("id", ctx.id)
+        .select("id")
+        .single();
+      if (error) throw error;
+    },
+    {
+      success: t("idt.1"),
+      onDone: () => {
+        setEditing(false);
+        cache.invalidateQueries({ queryKey: ["daily"] });
+      },
+    },
+  );
+  return (
+    <Section
+      title={t("idt.13")}
+      actions={
+        canEdit && !editing ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isLoading || isError}
+            onClick={() => {
+              select(current ?? "");
+              setEditing(true);
+            }}
+          >
+            <Pencil />
+            {t("common.edit")}
+          </Button>
+        ) : undefined
+      }
+    >
+      {editing && canEdit ? (
+        <form
+          className="space-y-3 p-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate(selected);
+          }}
+        >
+          <FormRow label={t("idt.13")} htmlFor="manager" hint={t("idt.23")}>
+            <SelectInput
+              id="manager"
+              value={selected}
+              onChange={select}
+              emptyLabel={t("common.none")}
+              placeholder={label}
+              options={managers
+                .filter((m) => m.employee_id && m.employee_id !== ctx.id)
+                .map((m) => ({
+                  value: m.employee_id!,
+                  label: `${m.last_name} ${m.first_names} (${m.matricule})`,
+                }))}
+            />
+          </FormRow>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setEditing(false)}>
+              {t("common.cancel")}
+            </Button>
+            <SubmitButton pending={save.isPending} disabled={selected === (current ?? "")} />
+          </div>
+        </form>
+      ) : (
+        <p className="p-5">{isLoading ? t("shell.loading") : label}</p>
       )}
     </Section>
   );

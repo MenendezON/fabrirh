@@ -1,3 +1,4 @@
+import { managedReasons } from "@/hcm/model";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -578,7 +579,12 @@ function ExitsSection({ ctx }: { ctx: FicheContext }) {
                     onChange={field.onChange}
                     placeholder={t("ctt.30")}
                     options={reasons
-                      .filter((r) => !r.archived_at && (!r.is_confidential || canConfidential))
+                      .filter(
+                        (r) =>
+                          !managedReasons.includes(r.name) &&
+                          !r.archived_at &&
+                          (!r.is_confidential || canConfidential),
+                      )
                       .map((r) => ({ value: r.id, label: r.name }))}
                     invalid={!!errors.reasonId}
                   />

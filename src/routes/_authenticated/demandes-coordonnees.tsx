@@ -1,3 +1,4 @@
+import { RequestFiles } from "@/components/request-tools";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
@@ -98,6 +99,7 @@ function RequestsPage() {
       <ul className="mb-8 space-y-3">
         {pending.map((r) => (
           <li key={r.id} className="rounded-lg border bg-card p-4">
+            <RequestFiles kind="contact" id={r.id} />
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <Link
                 to="/employes/$employeeId"

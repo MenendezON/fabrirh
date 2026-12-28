@@ -10,15 +10,14 @@ import { isCountryCode } from "@/lib/countries";
  */
 
 // Messages par défaut de zod, en français (filet de sécurité derrière les messages propres à chaque champ).
-z.setErrorMap((issue, ctx) => {
+z.setErrorMap((issue) => {
   switch (issue.code) {
     case "invalid_type":
       return {
-        message:
-          issue.received === "undefined" ? "Ce champ est obligatoire." : "Valeur non valide.",
+        message: issue.input === undefined ? "Ce champ est obligatoire." : "Valeur non valide.",
       };
     case "too_small":
-      if (issue.type === "string") {
+      if (issue.origin === "string") {
         return {
           message:
             issue.minimum === 1
@@ -28,15 +27,15 @@ z.setErrorMap((issue, ctx) => {
       }
       return { message: `La valeur doit être d'au moins ${issue.minimum}.` };
     case "too_big":
-      if (issue.type === "string") return { message: `${issue.maximum} caractères au plus.` };
+      if (issue.origin === "string") return { message: `${issue.maximum} caractères au plus.` };
       return { message: `La valeur ne doit pas dépasser ${issue.maximum}.` };
-    case "invalid_string":
-      if (issue.validation === "email") return { message: "Adresse e-mail non valide." };
+    case "invalid_format":
+      if (issue.format === "email") return { message: "Adresse e-mail non valide." };
       return { message: "Format non valide." };
-    case "invalid_enum_value":
+    case "invalid_value":
       return { message: "Choisissez une valeur dans la liste." };
     default:
-      return { message: ctx.defaultError };
+      return undefined;
   }
 });
 
@@ -77,7 +76,7 @@ const text = (label: string, max: number) =>
 
 const requiredText = (label: string, max: number) =>
   z
-    .string({ required_error: REQUIRED })
+    .string({ error: REQUIRED })
     .trim()
     .min(1, REQUIRED)
     .max(max, `${label} : ${max} caractères au plus.`);
@@ -86,10 +85,7 @@ const optionalDate = (label: string) =>
   z.string().refine((v) => v === "" || isIsoDate(v), `${label} : date non valide.`);
 
 const requiredDate = (label: string) =>
-  z
-    .string({ required_error: REQUIRED })
-    .min(1, REQUIRED)
-    .refine(isIsoDate, `${label} : date non valide.`);
+  z.string({ error: REQUIRED }).min(1, REQUIRED).refine(isIsoDate, `${label} : date non valide.`);
 
 const phone = (label: string) =>
   z
@@ -104,7 +100,7 @@ const phone = (label: string) =>
       `${label} : numéro non valide (8 à 15 chiffres, par exemple +221 77 123 45 67).`,
     );
 
-const uuid = (message: string) => z.string({ required_error: message }).uuid(message);
+const uuid = (message: string) => z.string({ error: message }).uuid(message);
 export const optionalUuid = z
   .string()
   .refine((v) => v === "" || z.string().uuid().safeParse(v).success, "Choix non valide.");
@@ -358,7 +354,7 @@ export const contractSchema = (maxMonths: number | null) =>
   z
     .object({
       type: z.enum(CONTRACT_TYPES, {
-        errorMap: () => ({ message: "Choisissez un type de contrat." }),
+        error: () => ({ message: "Choisissez un type de contrat." }),
       }),
       startDate: requiredDate("Date de début"),
       durationMonths: z.string().trim(),
@@ -415,7 +411,7 @@ const optionalAmount = z
 
 export const compensationSchema = z.object({
   amount: z
-    .string({ required_error: REQUIRED })
+    .string({ error: REQUIRED })
     .trim()
     .min(1, REQUIRED)
     .transform((v) => v.replace(/[\s\u202f\u00a0]/g, ""))

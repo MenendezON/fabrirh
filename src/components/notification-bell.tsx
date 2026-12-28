@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -5,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   describeNotification,
+  requestId,
   markNotificationsRead,
   notificationsQuery,
   unreadCount,
@@ -14,6 +17,8 @@ import { useI18n } from "@/lib/i18n";
 
 export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
   const { t, tn } = useI18n();
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: rows = [], isError } = useQuery(notificationsQuery);
   const unread = unreadCount(rows);
@@ -25,7 +30,7 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
   const unreadIds = rows.filter((n) => n.read_at === null).map((n) => n.id);
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -63,13 +68,26 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
           <ul className="max-h-96 divide-y overflow-y-auto">
             {rows.map((n) => {
               const { title, detail } = describeNotification(n);
+              const id = requestId(n.payload["request_id"]);
+              const target =
+                id && n.kind === "daily_request"
+                  ? "daily-" + id
+                  : n.kind === "hr_request"
+                    ? id
+                    : null;
               const isUnread = n.read_at === null;
               return (
                 <li key={n.id}>
                   <button
                     type="button"
-                    disabled={!isUnread}
-                    onClick={() => markRead.mutate([n.id])}
+                    disabled={!isUnread && !target}
+                    onClick={() => {
+                      if (isUnread) markRead.mutate([n.id]);
+                      if (target) {
+                        setOpen(false);
+                        void navigate({ to: "/demandes", hash: target });
+                      }
+                    }}
                     className="block w-full px-4 py-3 text-left text-sm enabled:hover:bg-muted"
                   >
                     <span className="flex items-center gap-2 font-medium">

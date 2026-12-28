@@ -10,6 +10,7 @@ const ROLES = [
   "gestionnaire_rh",
   "paie",
   "manager",
+  "superviseur",
   "direction",
   "auditeur",
 ] as const;

@@ -1,16 +1,16 @@
 # Recette RH — checklist par module
 
 À dérouler sur un environnement de recette isolé avec des données fictives (`supabase/seed.sql`) et des adresses de test maîtrisées. Cocher, dater, noter le résultat et les réserves ; les cases ne constituent pas des tests déjà validés. Ne pas envoyer de lots d'invitations à des salariés réels pendant la recette.
-Comptes nécessaires : DRH, gestionnaire RH, manager, paie, admin IT, direction, auditeur et employé, avec plusieurs périmètres et un compte sans rôle.
+Comptes nécessaires : DRH, gestionnaire RH, manager, superviseur, paie, admin IT, direction, auditeur et employé, avec plusieurs périmètres et un compte sans rôle.
 
 Légende : **[Auto]** couvert en tout ou partie par des tests automatisés ; **[Manuel]** à vérifier à la main dans l’environnement de recette. Une simulation locale ne valide pas le réseau, la distribution e-mail ni les données de production.
 
 ## 0. Pré-requis techniques
-- [ ] `npm test` (ou `bun run test`) : tous les tests passent. [Auto]
+- [ ] Installer avec `npm ci`, puis exécuter `npm audit --audit-level=high`, `npm test` et `npm run test:sql`. Vérifier la restauration locale sur données fictives. [Auto]
 - [ ] `psql … -f supabase/tests/permissions.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
 - [ ] `psql … -f supabase/tests/rules.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
 - [ ] TypeScript (`npx tsc --noEmit`), ESLint et build production (`npm run build`) passent.
-- [ ] Vérifier les migrations 0000–0006, scripts 01–17 et tâches programmées sur le projet de recette ; vérifier le script 17 (`service_role` SELECT sur `v_employee_current`, aucun SELECT pour `anon`). [Auto : SQL `manuel-10.test.sql` / Manuel : vrai Supabase]
+- [ ] Vérifier les migrations 0000–0006, scripts 01–33, dont les deux fichiers 18 et les deux fichiers 19, et tâches programmées sur le projet de recette ; vérifier le script 17 (`service_role` SELECT sur `v_employee_current`, aucun SELECT pour `anon`). [Auto : SQL `manuel-10.test.sql` / Manuel : vrai Supabase]
 - [ ] Sauvegarde faite avant la recette (README → Sauvegarde et restauration) ; isoler le test de restauration.
 - [ ] Vérifier les URL Auth (`/reset-password`), SMTP, et la réception réelle sur une boîte de recette ; pas d'adresse `.test` pour les tests de délivrabilité.
 
@@ -175,18 +175,51 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 - [ ] Rapprocher deux périodes connues, les données absentes, le destinataire et une relance sur SMTP de capture.
 
 
+## Heures supplémentaires
+
+- [ ] Vérifier la sélection de plusieurs collaborateurs directs et la durée par personne. Tester les bornes de 0,25 et 24 heures et le refus d’un collaborateur hors équipe.
+- [ ] Enregistrer un brouillon, changer d’onglet, reprendre la saisie et soumettre. Vérifier la décision RH et son historique.
+
 ## Départs · script 19
+
+- [ ] Ouvrir **Demandes et approbations → Gestion des départs** (`/demandes`). Contrôler les droits du créateur, de la seconde DRH et des intervenants IT, manager et paie. Vérifier que la fiche et le suivi affichent le même salarié, le même dernier jour travaillé et le même état.
 
 - [ ] Base isolée uniquement. Préparer deux comptes DRH, un manager, IT, paie et un salarié fictif. Vérifier MFA et périmètre, refus de l’auto-approbation, de la lecture du motif et du solde par le manager.
 - [ ] Tester les trois motifs, la référence de retraite obligatoire, le refus d’une seconde procédure, l’annulation motivée et une échéance future.
 - [ ] Contrôler le passage pg_cron après minuit à Dakar, la clôture des contrats et affectations, le retrait des rôles et le refus du libre-service dans une session déjà ouverte. Rejouer sans doublon.
 - [ ] Vérifier le dernier administrateur, le blocage si nouveau contrat, la réembauche et le rétablissement manuel des seuls droits autorisés.
 - [ ] Refuser l’archivage incomplet. Relever une réserve après quitus, compléter puis archiver. Contrôler la date de revue, le certificat sans données sensibles et l’impression mobile.
-- [ ] Lancer `node supabase/tests/hcm.mjs` après installation temporaire de PGlite. Les identités, Vault et cron y sont simulés.
+- [ ] Lancer `node supabase/tests/hcm.mjs` après `npm ci`. Les identités, Vault et cron y sont simulés.
 
-## Contrôles de la branche de production
+## Dossier unique
 
-- Exécuter `npm run test:sql` sur PGlite puis tester sur une instance de recette isolée. PGlite simule les services Supabase et ne valide pas les tâches pg_cron réelles.
-- Vérifier sur une sortie confidentielle que la DRH habilitée voit le motif, que la paie et la direction voient « Motif confidentiel » sans notes et que l’administrateur IT seul ne voit aucune ligne.
-- Importer en simulation deux lignes 7 et 0007 portant des identités différentes. Vérifier que la validation bloque avant l’écriture.
-- Vérifier la double authentification, les téléchargements privés, les invitations vers des adresses de test et la restauration de la sauvegarde avant ouverture.
+Après sauvegarde, appliquer les deux scripts 18 et les deux scripts 19 avant le script 20-dossier-unique.sql, puis déployer l’interface correspondante en recette.
+
+- Modifier le contact principal et vérifier que la pièce d’identité reste inchangée, puis tester dans l’autre sens.
+- Vérifier les droits DRH, IT et salarié sur Demandes et approbations. Faire approuver un avenant par une autre DRH et vérifier sa disparition de la file.
+- Contrôler les anciens rattachements avant et après rapprochement. Comparer les effectifs avec les affectations actives.
+- Ouvrir une procédure de départ et vérifier le refus d’une sortie manuelle concurrente.
+
+## Demandes et exécution des journaliers — script 32
+
+- [ ] Vérifier la sauvegarde automatique et manuelle sur les six formulaires. Fermer puis rouvrir, changer de compte et vérifier l’isolation. Aucun passeport dans les brouillons.
+- [ ] Vérifier les accès au compartiment privé depuis deux comptes. Tester cinq pièces, une sixième, un exécutable, un fichier de plus de 10 Mo, la suppression et le téléchargement après soumission.
+- [ ] Configurer uniquement des adresses fictives ou contrôlées. Tester titulaire, remplaçant inactif, intérim, retrait d’accès et absence du titulaire.
+- [ ] Tester les retours HOD et COO, les alertes, l’annulation motivée avant envoi, la génération automatique après accord et le téléchargement PDF. Vérifier le tarif et les deux dates incluses.
+- [ ] Contrôler l’envoi au prestataire à la prise en charge, la reprise après erreur et l’absence de pièces RH dans le courriel.
+- [ ] Tester les deux décisions sur une annulation après transmission. Vérifier le retour à l’état antérieur en cas de refus et le message au prestataire en cas d’accord.
+- [ ] Vérifier une journée à zéro, une correction de présence, une journée manquante, le total réalisé et la clôture par un autre compte après confirmation du demandeur.
+
+- [ ] Script 33 — vérifier que les anciens journaliers sont absents des listes et des liens directs, que leurs lignes sont conservées et que la validation des heures supplémentaires, des voyages et du circuit HOD puis COO fonctionne.
+
+## Livraison 2026.12
+
+Sur une base isolée, consigner le rôle, la référence fictive et le résultat de chaque contrôle.
+
+- [ ] Le salarié ne voit que ses données et ne peut pas soumettre de demande de journaliers.
+- [ ] Le superviseur et le manager soumettent une demande. Le HOD reçoit le lien. Le COO ne peut pas anticiper la validation.
+- [ ] Chaque retour HOD ou COO conserve le commentaire, avertit le demandeur et relance le circuit complet après correction. Contrôler les destinataires à chaque étape.
+- [ ] La DRH configure le prestataire et le point focal. Un autre salarié ne peut pas prendre la demande. Vérifier le PDF après validation, la transmission après prise en charge, la confirmation des présences et la clôture.
+- [ ] Sur une seconde demande, vérifier l’annulation et son e-mail sans pièce jointe. Vérifier le traitement d’un échec et l’absence de doublon à la reprise.
+- [ ] Contrôler un voyage à plusieurs bénéficiaires, le refus du manager, la correction, les droits du gestionnaire et la confidentialité des passeports.
+- [ ] Vérifier les sauvegardes et le [retour arrière](livraison-2026-12.md) avant la fusion manuelle.

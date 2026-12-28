@@ -23,6 +23,7 @@ import { Route as AuthenticatedAccueilRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAideRouteImport } from './routes/_authenticated/aide'
 import { Route as AuthenticatedApiClesRouteImport } from './routes/_authenticated/api-cles'
 import { Route as AuthenticatedApiDocsRouteImport } from './routes/_authenticated/api-docs'
+import { Route as AuthenticatedDemandesRouteImport } from './routes/_authenticated/demandes'
 import { Route as AuthenticatedDemandesAccesRouteImport } from './routes/_authenticated/demandes-acces'
 import { Route as AuthenticatedDemandesAttestationsRouteImport } from './routes/_authenticated/demandes-attestations'
 import { Route as AuthenticatedDemandesCoordonneesRouteImport } from './routes/_authenticated/demandes-coordonnees'
@@ -112,6 +113,11 @@ const AuthenticatedApiClesRoute = AuthenticatedApiClesRouteImport.update({
 const AuthenticatedApiDocsRoute = AuthenticatedApiDocsRouteImport.update({
   id: '/api-docs',
   path: '/api-docs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDemandesRoute = AuthenticatedDemandesRouteImport.update({
+  id: '/demandes',
+  path: '/demandes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDemandesAccesRoute =
@@ -243,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/aide': typeof AuthenticatedAideRoute
   '/api-cles': typeof AuthenticatedApiClesRoute
   '/api-docs': typeof AuthenticatedApiDocsRoute
+  '/demandes': typeof AuthenticatedDemandesRoute
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
@@ -278,6 +285,7 @@ export interface FileRoutesByTo {
   '/aide': typeof AuthenticatedAideRoute
   '/api-cles': typeof AuthenticatedApiClesRoute
   '/api-docs': typeof AuthenticatedApiDocsRoute
+  '/demandes': typeof AuthenticatedDemandesRoute
   '/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
@@ -315,6 +323,7 @@ export interface FileRoutesById {
   '/_authenticated/aide': typeof AuthenticatedAideRoute
   '/_authenticated/api-cles': typeof AuthenticatedApiClesRoute
   '/_authenticated/api-docs': typeof AuthenticatedApiDocsRoute
+  '/_authenticated/demandes': typeof AuthenticatedDemandesRoute
   '/_authenticated/demandes-acces': typeof AuthenticatedDemandesAccesRoute
   '/_authenticated/demandes-attestations': typeof AuthenticatedDemandesAttestationsRoute
   '/_authenticated/demandes-coordonnees': typeof AuthenticatedDemandesCoordonneesRoute
@@ -352,6 +361,7 @@ export interface FileRouteTypes {
     | '/aide'
     | '/api-cles'
     | '/api-docs'
+    | '/demandes'
     | '/demandes-acces'
     | '/demandes-attestations'
     | '/demandes-coordonnees'
@@ -387,6 +397,7 @@ export interface FileRouteTypes {
     | '/aide'
     | '/api-cles'
     | '/api-docs'
+    | '/demandes'
     | '/demandes-acces'
     | '/demandes-attestations'
     | '/demandes-coordonnees'
@@ -423,6 +434,7 @@ export interface FileRouteTypes {
     | '/_authenticated/aide'
     | '/_authenticated/api-cles'
     | '/_authenticated/api-docs'
+    | '/_authenticated/demandes'
     | '/_authenticated/demandes-acces'
     | '/_authenticated/demandes-attestations'
     | '/_authenticated/demandes-coordonnees'
@@ -558,6 +570,13 @@ declare module '@tanstack/react-router' {
       path: '/api-docs'
       fullPath: '/api-docs'
       preLoaderRoute: typeof AuthenticatedApiDocsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/demandes': {
+      id: '/_authenticated/demandes'
+      path: '/demandes'
+      fullPath: '/demandes'
+      preLoaderRoute: typeof AuthenticatedDemandesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/demandes-acces': {
@@ -709,6 +728,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAideRoute: typeof AuthenticatedAideRoute
   AuthenticatedApiClesRoute: typeof AuthenticatedApiClesRoute
   AuthenticatedApiDocsRoute: typeof AuthenticatedApiDocsRoute
+  AuthenticatedDemandesRoute: typeof AuthenticatedDemandesRoute
   AuthenticatedDemandesAccesRoute: typeof AuthenticatedDemandesAccesRoute
   AuthenticatedDemandesAttestationsRoute: typeof AuthenticatedDemandesAttestationsRoute
   AuthenticatedDemandesCoordonneesRoute: typeof AuthenticatedDemandesCoordonneesRoute
@@ -734,6 +754,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAideRoute: AuthenticatedAideRoute,
   AuthenticatedApiClesRoute: AuthenticatedApiClesRoute,
   AuthenticatedApiDocsRoute: AuthenticatedApiDocsRoute,
+  AuthenticatedDemandesRoute: AuthenticatedDemandesRoute,
   AuthenticatedDemandesAccesRoute: AuthenticatedDemandesAccesRoute,
   AuthenticatedDemandesAttestationsRoute:
     AuthenticatedDemandesAttestationsRoute,

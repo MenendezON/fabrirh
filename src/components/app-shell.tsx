@@ -3,13 +3,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { installGlobalErrorLogging } from "@/lib/log";
 import { Link } from "@tanstack/react-router";
 import {
-  UserPlus,
   CalendarClock,
   FileCode,
   FileSearch,
   ShieldCheck,
   BookOpen,
-  FileCheck,
   FileText,
   KeyRound,
   ChartColumn,
@@ -43,16 +41,15 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 type NavItem = {
   to:
     | "/accueil"
+    | "/demandes"
     | "/mon-profil"
-    | "/demandes-coordonnees"
-    | "/demandes-acces"
-    | "/demandes-attestations"
     | "/tableau-de-bord"
     | "/permissions"
     | "/acces-documents"
     | "/employes"
     | "/organigramme"
     | "/contrats/echeances"
+    | "/contrats/essai"
     | "/contrats/retraites"
     | "/contrats/a-regulariser"
     | "/parametres"
@@ -76,6 +73,7 @@ type NavGroup = "general" | "people" | "contracts" | "admin" | "help";
 const GROUP_ORDER: NavGroup[] = ["general", "people", "contracts", "admin", "help"];
 
 const NAV: NavItem[] = [
+  { to: "/demandes", labelKey: "nav.requests", group: "general", icon: ClipboardCheck },
   { to: "/accueil", labelKey: "nav.home", group: "general", icon: Home },
   {
     to: "/mon-profil",
@@ -99,27 +97,6 @@ const NAV: NavItem[] = [
     permission: ["employees", "view"],
   },
   {
-    to: "/demandes-coordonnees",
-    labelKey: "nav.contactRequests",
-    group: "people",
-    icon: ClipboardCheck,
-    permission: ["employees", "edit"],
-  },
-  {
-    to: "/demandes-attestations",
-    labelKey: "nav.docRequests",
-    group: "people",
-    icon: FileCheck,
-    permission: ["employees", "edit"],
-  },
-  {
-    to: "/demandes-acces",
-    labelKey: "nav.accessRequests",
-    group: "people",
-    icon: UserPlus,
-    permission: ["users", "create"],
-  },
-  {
     to: "/organigramme",
     labelKey: "nav.orgChart",
     group: "people",
@@ -131,6 +108,13 @@ const NAV: NavItem[] = [
     labelKey: "nav.contractEnds",
     group: "contracts",
     icon: CalendarClock,
+    permission: ["contracts", "view"],
+  },
+  {
+    to: "/contrats/essai",
+    labelKey: "nav.probation",
+    group: "contracts",
+    icon: Hourglass,
     permission: ["contracts", "view"],
   },
   {

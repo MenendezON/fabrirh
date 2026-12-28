@@ -1,0 +1,10 @@
+[Unit]
+Description=FabriRH - Vérification de la file des bons toutes les minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

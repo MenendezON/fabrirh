@@ -12,6 +12,7 @@ export const ROLE_LABELS = labelMap("role", [
   "gestionnaire_rh",
   "paie",
   "manager",
+  "superviseur",
   "direction",
   "auditeur",
   "employe",
@@ -24,6 +25,7 @@ export const ROLE_OPTIONS: AppRole[] = [
   "gestionnaire_rh",
   "paie",
   "manager",
+  "superviseur",
   "direction",
   "auditeur",
 ];

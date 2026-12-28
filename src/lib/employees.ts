@@ -435,6 +435,8 @@ export function compactSearch(s: EmployeeListSearch): Partial<EmployeeListSearch
 
 export const FICHE_TABS = [
   "identite",
+  "famille",
+  "administration",
   "poste",
   "contrats",
   "remuneration",

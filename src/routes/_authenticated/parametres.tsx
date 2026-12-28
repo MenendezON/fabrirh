@@ -1,3 +1,4 @@
+import { Records } from "@/hcm/workspace";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeader, RequireRole } from "@/components/app-shell";
@@ -86,9 +87,11 @@ function SettingsContent() {
           <ExitReasonsPanel />
         </TabsContent>
         <TabsContent value="documents">
+          <Records area="requirements" />
           <DocumentTypesPanel />
         </TabsContent>
         <TabsContent value="regles">
+          <Records area="templates" />
           <BusinessSettingsPanel />
         </TabsContent>
         <TabsContent value="alertes">

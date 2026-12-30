@@ -2,7 +2,7 @@
 
 ## Installation sur un environnement de recette isolé
 
-1. Sur une base neuve, suivre [l’ordre des migrations et des scripts complémentaires](sql-manuel/README.md) jusqu’au script 33. Sur une base existante, comparer les définitions et appliquer uniquement les écarts validés. Garder le schéma `demandes` privé et régénérer les types en recette.
+1. Sur une base neuve, suivre [l’ordre des migrations et des scripts complémentaires](sql-manuel/README.md) jusqu’au script 34. Sur une base existante, comparer les définitions et appliquer uniquement les écarts validés. Garder le schéma `demandes` privé et régénérer les types en recette.
 2. Vérifier les rattachements profiles.employee_id et employees.manager_id et les rôles actifs. Les RPC travaillent directement sur la même source que l’API employés, sans distribuer de clé API au navigateur. Une absence de manager bloque la soumission voyage.
 3. Dans /demandes, le DRH associe les trois titulaires et les deux intérimaires à leurs profils internes. Réserve signifie aucun accès de gestion. Activer et désactiver manuellement les intérims. Enregistrer une adresse de confiance par agence. La désactivation bloque aussi les liens en cours. Ne pas réattribuer une adresse à un tiers.
 4. **Envoi aux agences à vérifier séparément.** Le dépôt contient les demandes de voyage et la file `demandes.travel_mail`. Il ne fournit ni le script `supabase/travel-cron.sql` ni le gestionnaire HTTP `/api/travel`. Avant de programmer un envoi, identifier le service externe chargé de traiter la file, contrôler son authentification et tester la réception sur une boîte maîtrisée. Le traitement des bons de journaliers ne traite pas les voyages.
@@ -15,7 +15,7 @@
 - Après accord, sélectionner deux ou trois agences. Contrôler le résumé sans motif RH, passeport ni bénéficiaire. Vérifier le refus des liens falsifiés et l’absence des autres devis dans les réponses réseau.
 - Une offre finale en FCFA par agence. La direction peut choisir dès deux offres même si une troisième est attendue. Tester le blocage à une offre, sans commentaire et avec une offre d’une autre consultation. Le choix clôt les soumissions. Seule l’agence retenue reçoit l’achat et le bénéficiaire. Elle confirme la date d’émission et ses commentaires. Aucun billet ou passeport n’est stocké.
 - Vérifier les traces dans le dossier et audit_log. Contrôler le passage de réserve à actif et les plafonds 3 + 2. Les comptes sans profil salarié ne sont pas proposés pour la gestion.
-- Manager → heures sur un ou plusieurs subordonnés directs → décision de gestionnaire_rh ou drh. Vérifier le rejet d’un salarié d’une autre équipe côté RPC. Ce circuit RH est provisoire.
+- Après le script 34, suivre le [guide des heures supplémentaires](guide-utilisation.md#18-heures-supplémentaires). Vérifier les notifications de la cloche et les droits à chaque étape.
 - Tester les accès concurrents et la charge avant ouverture aux 700 utilisateurs. Pas de reprise des lignes du classeur. Pour la production, valider le traitement des données par le prestataire de messagerie et le mode de connexion par lien.
 
 ## Navigation

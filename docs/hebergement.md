@@ -17,7 +17,7 @@ Sur un projet neuf, définir la chaîne `DATABASE_URL` localement depuis les inf
 sh supabase/apply-all.sh
 ```
 
-Le script exécute les migrations Drizzle 0000 à 0006, les scripts SQL complémentaires 01 à 33, puis programme les tâches. `WITH_DEMO=1` est réservé à un environnement jetable, avec 40 employés fictifs. Ne jamais l'utiliser sur la production.
+Le script exécute les migrations Drizzle 0000 à 0006, les scripts SQL complémentaires 01 à 34, puis programme les tâches. `WITH_DEMO=1` est réservé à un environnement jetable, avec 40 employés fictifs. Ne jamais l'utiliser sur la production.
 
 Sur un projet existant, sauvegarder la base et les documents, vérifier les scripts déjà appliqués et appliquer seulement les compléments nécessaires dans le bon ordre (voir `docs/sql-manuel/README.md`). Le script 17 accorde `SELECT` sur `public.v_employee_current` au seul rôle serveur concerné `service_role` ; il ne modifie pas les politiques RLS des utilisateurs. Si la préparation des invitations échoue, vérifier le droit sans ouvrir l'accès aux dossiers RH.
 

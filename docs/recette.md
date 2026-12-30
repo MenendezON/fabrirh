@@ -10,7 +10,7 @@ Légende : **[Auto]** couvert en tout ou partie par des tests automatisés ; **[
 - [ ] `psql … -f supabase/tests/permissions.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
 - [ ] `psql … -f supabase/tests/rules.test.sql` : aucun `[ÉCHEC]`. [Manuel : nécessite une base]
 - [ ] TypeScript (`npx tsc --noEmit`), ESLint et build production (`npm run build`) passent.
-- [ ] Vérifier les migrations 0000–0006, scripts 01–33, dont les deux fichiers 18 et les deux fichiers 19, et tâches programmées sur le projet de recette ; vérifier le script 17 (`service_role` SELECT sur `v_employee_current`, aucun SELECT pour `anon`). [Auto : SQL `manuel-10.test.sql` / Manuel : vrai Supabase]
+- [ ] Vérifier les migrations 0000–0006, scripts 01–34, dont les deux fichiers 18 et les deux fichiers 19, et tâches programmées sur le projet de recette ; vérifier le script 17 (`service_role` SELECT sur `v_employee_current`, aucun SELECT pour `anon`). [Auto : SQL `manuel-10.test.sql` / Manuel : vrai Supabase]
 - [ ] Sauvegarde faite avant la recette (README → Sauvegarde et restauration) ; isoler le test de restauration.
 - [ ] Vérifier les URL Auth (`/reset-password`), SMTP, et la réception réelle sur une boîte de recette ; pas d'adresse `.test` pour les tests de délivrabilité.
 
@@ -177,8 +177,9 @@ Recette validée par : ____________  Date : ____________  Réserves : __________
 
 ## Heures supplémentaires
 
-- [ ] Vérifier la sélection de plusieurs collaborateurs directs et la durée par personne. Tester les bornes de 0,25 et 24 heures et le refus d’un collaborateur hors équipe.
-- [ ] Enregistrer un brouillon, changer d’onglet, reprendre la saisie et soumettre. Vérifier la décision RH et son historique.
+- [ ] Script 34 en recette. Tester le brouillon, un autre département, deux bénéficiaires, un COO comme HOD, le retour motivé, la nouvelle soumission et l’annulation. Vérifier les liens de la cloche.
+- [ ] Après accord HOD, contrôler les accès RH et Paie. Importer un fichier de test de la pointeuse, tester un doublon, une absence et un passage à minuit vers un jour férié.
+- [ ] Après contrôle RH, vérifier sur une base de 480 minutes que 10 h à 15 000 donnent 18 750 et 4 h à 7 500 donnent 3 750 FCFA dans la même demande. Vérifier la saisie manuelle hors forfait, les exports et la confidentialité des montants.
 
 ## Départs · script 19
 

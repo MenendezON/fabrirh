@@ -1,6 +1,6 @@
 # Scripts SQL complémentaires — Fabri RH
 
-Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 33 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
+Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (0000 à 0006). Exécuter les scripts 01 à 34 dans l'ordre sur une nouvelle base ; ils sont conçus pour être rejouables, mais une base existante nécessite de vérifier ses définitions et dépendances avant toute modification. Les tests SQL locaux simulent Supabase : voir `supabase/tests/local/README.md`.
 
 | Script | Contenu | Domaine |
 |---|---|---|
@@ -39,15 +39,16 @@ Ces scripts complètent les migrations versionnées de `drizzle/migrations/` (00
 | `31-recherche-beneficiaires.sql` | Recherche pour les salariés actifs et les comptes autorisés à lire tout l’annuaire | Demandes |
 | `32-execution.sql` | Brouillons, pièces privées, annulations, prestataire, pointage et bons de travail. Voir [configuration du traitement](../demandes.md#bons-de-travail) | Demandes |
 | `33-retrait-anciens-journaliers.sql` | Retrait de l’ancien circuit RH des listes et décisions, historique conservé en base | Demandes |
+| `34-heures.sql` | Heures supplémentaires, droits, notifications et clôture par la Paie. Conserve les anciennes demandes et bloque les nouvelles créations via l’ancien circuit. | Demandes |
 
 ## Procédure — base neuve ou existante
 
-Les numéros 18 et 19 désignent chacun deux fichiers. Sur une base neuve, exécuter successivement `18-demandes.sql`, `18-hcm.sql`, `19-demandes-drh.sql` et `19-departs.sql`. Poursuivre jusqu’au script 33. Valider le script 21 avant de lancer le 22 dans une nouvelle transaction.
+Les numéros 18 et 19 désignent chacun deux fichiers. Sur une base neuve, exécuter successivement `18-demandes.sql`, `18-hcm.sql`, `19-demandes-drh.sql` et `19-departs.sql`. Poursuivre jusqu’au script 34. Valider le script 21 avant de lancer le 22 dans une nouvelle transaction.
 
 Le script 32 prépare la file des bons. Le traitement Python doit être installé séparément selon la [procédure de livraison](../livraison-2026-12.md). Le script 33 retire les anciens journaliers du circuit RH tout en conservant les archives.
 
 
-- **Nouvelle base** : `sh supabase/apply-all.sh` applique les migrations, les scripts 01–33 et les tâches planifiées. Le paramètre `WITH_DEMO=1` est exclusivement destiné aux données fictives d'un environnement de test.
+- **Nouvelle base** : `sh supabase/apply-all.sh` applique les migrations, les scripts 01–34 et les tâches planifiées. Le paramètre `WITH_DEMO=1` est exclusivement destiné aux données fictives d'un environnement de test.
 - **Base existante** : sauvegarder la base et les fichiers, vérifier l'historique des migrations, lire chaque script concerné et ses prérequis. Tester sur une copie isolée. En SQL Editor, exécuter uniquement les scripts manquants ou corrections validés dans l'ordre numérique, séparément. Ne pas rejouer toute l'initialisation sur une base en production.
 - **Important** : le script 08 ajoute le rôle `employe` à l'énumération `app_role` ; il doit être validé dans une transaction distincte avant le script 09, qui l'utilise. Les scripts 09 à 17 se fondent sur les précédents.
 - Vérifier les tables `employee_reviews`, `api_clients`, `api_call_log`, `access_requests`, `contact_change_requests`, `document_requests` et la vue `v_employee_current`, ainsi que le bucket privé `employee-documents`.

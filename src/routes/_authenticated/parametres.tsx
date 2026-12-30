@@ -1,3 +1,4 @@
+import { OvertimeSettings } from "@/components/overtime";
 import { Records } from "@/hcm/workspace";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -93,6 +94,7 @@ function SettingsContent() {
         <TabsContent value="regles">
           <Records area="templates" />
           <BusinessSettingsPanel />
+          <OvertimeSettings />
         </TabsContent>
         <TabsContent value="alertes">
           <NotificationRecipientsPanel />

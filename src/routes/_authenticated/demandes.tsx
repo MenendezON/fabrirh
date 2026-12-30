@@ -1,6 +1,8 @@
 import { NewRequest } from "@/components/new-request";
 import { TravelCard } from "@/components/travel-card";
-import { DraftTools, RequestFiles } from "@/components/request-tools";
+import { OvertimeList, OvertimeForm } from "@/components/overtime";
+import { useOvertime } from "@/lib/overtime";
+import { RequestFiles } from "@/components/request-tools";
 import { TravelForm, type TravelDetails } from "@/components/travel-form";
 import { DailyRequests } from "@/components/daily-requests";
 import { Departures } from "@/hcm/departures";
@@ -75,7 +77,8 @@ function Requests() {
   const daily = hash.startsWith("daily-") ? requestId(hash.slice(6)) : null;
   const { canBeyondSelf } = usePermissions();
   const { t, lang } = useI18n();
-  if (daily)
+  const hs = hash.startsWith("hs-") ? requestId(hash.slice(3)) : null;
+  if (daily || hs)
     return (
       <main className="mx-auto max-w-5xl space-y-5 p-4 text-sm">
         <h1 className="text-2xl font-bold">{t("nav.requests")}</h1>
@@ -84,7 +87,11 @@ function Requests() {
             {lang === "fr" ? "Toutes les demandes" : "All requests"}
           </Link>
         </Button>
-        <DailyRequests key={daily} focus={daily} />
+        {hs ? (
+          <OvertimeList key={hs} focus={hs} />
+        ) : (
+          daily && <DailyRequests key={daily} focus={daily} />
+        )}
       </main>
     );
   return (
@@ -153,6 +160,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
   const { lang } = useI18n();
   const { session } = useAuth();
   const l = (fr: string, en: string) => (lang === "fr" ? fr : en);
+  const hs = useOvertime();
   const [page, go] = useState(0);
 
   const [notice, show] = useState("");
@@ -270,14 +278,11 @@ function RequestBoard({ focus }: { focus: string | null }) {
       const f = new FormData(form);
       const fields: Record<string, Json> = {};
       f.forEach((v, k) => (fields[k] = String(v)));
-      const body =
-        op === "create"
-          ? { kind: "extra", details: { ...fields, team: f.getAll("team").map(String) } }
-          : {
-              ...fields,
-              id: id || String(f.get("id") || ""),
-              agencies: f.getAll("agencies").map(String),
-            };
+      const body = {
+        ...fields,
+        id: id || String(f.get("id") || ""),
+        agencies: f.getAll("agencies").map(String),
+      };
       show("");
       mutation.mutate({ op, body }, { onSuccess: () => form.reset() });
     };
@@ -287,11 +292,6 @@ function RequestBoard({ focus }: { focus: string | null }) {
       {title}
       <input
         className={field}
-        defaultValue={
-          name === "start" || name === "reason" || name === "comment"
-            ? b.drafts?.extra?.[name]
-            : undefined
-        }
         type={type}
         name={name}
         required={required}
@@ -311,7 +311,7 @@ function RequestBoard({ focus }: { focus: string | null }) {
         <label key={p.id} className="block py-1">
           <input
             type="checkbox"
-            defaultChecked={name === "team" && b.drafts?.extra?.team?.includes(p.id)}
+
             name={name}
             value={p.id}
           />{" "}
@@ -343,64 +343,18 @@ function RequestBoard({ focus }: { focus: string | null }) {
                 onSaved={travelSaved}
               />
             }
-            extra={
-              b.manager && (
-                <form onSubmit={submit("create")} className="space-y-5">
-                  <h3>{l("Heures supplémentaires", "Overtime")}</h3>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {input("start", l("Date de début", "Start date"), "date")}
-                    <label>
-                      {l("Heures par personne", "Hours per person")}
-                      <input
-                        className={field}
-                        name="hours"
-                        defaultValue={b.drafts?.extra?.hours}
-                        type="number"
-                        min=".25"
-                        max="24"
-                        step=".25"
-                        required
-                      />
-                    </label>
-                  </div>
-                  <div className="space-y-3 border-t pt-5">
-                    <h3>{l("Équipe", "Team")}</h3>
-                    {b.team.length ? (
-                      checks("team", b.team)
-                    ) : (
-                      <p className="text-muted-foreground">
-                        {l("Aucun collaborateur disponible.", "No team members available.")}
-                      </p>
-                    )}
-                  </div>
-                  <div className="space-y-4 border-t pt-5">
-                    <h3>{l("Détails", "Details")}</h3>
-                    <div>{input("reason", l("Travaux et motif", "Work and reason"))}</div>
-                    <label className="block">
-                      {l("Commentaires (facultatif)", "Comments (optional)")}
-                      <textarea
-                        className={field}
-                        name="comment"
-                        maxLength={500}
-                        defaultValue={b.drafts?.extra?.comment}
-                      />
-                    </label>
-                  </div>
-                  <DraftTools kind="extra" existing={!!b.drafts?.extra}>
-                    <Button disabled={mutation.isPending || !b.team.length}>
-                      {l("Soumettre la demande", "Submit request")}
-                    </Button>
-                  </DraftTools>
-                </form>
-              )
-            }
+            extra={hs.data?.manager && <OvertimeForm board={hs.data} />}
           />
         )}
       />
+      {!focus && <OvertimeList />}
       <section className="space-y-4" aria-labelledby="trips-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="trips-title" className="text-lg font-semibold">
-            {l("Voyages et heures supplémentaires", "Travel and overtime")}
+            {l(
+              "Voyages et anciennes demandes d’heures supplémentaires",
+              "Travel and previous overtime requests",
+            )}
           </h2>
           {focus && (
             <Button

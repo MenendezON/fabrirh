@@ -3,7 +3,7 @@
 -- =========================================================
 
 -- ---------- Rôles ----------
-CREATE TYPE public.app_role AS ENUM ('admin_rh', 'gestionnaire_rh', 'direction');
+CREATE TYPE public.app_role AS ENUM ('gestionnaire_rh', 'direction', 'admin_it', 'drh', 'paie', 'manager', 'auditeur', 'employe', 'superviseur');
 
 -- ---------- Colonnes d'audit communes ----------
 CREATE OR REPLACE FUNCTION public.set_audit_columns()

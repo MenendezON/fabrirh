@@ -2055,6 +2055,7 @@ export type Database = {
       daily_requests: { Args: { op: string; body?: Json }; Returns: Json };
       fiche_records: { Args: { area: string; employee_key?: string | null }; Returns: Json };
       travel_employee_names: { Args: { term: string }; Returns: string[] };
+      overtime: { Args: { op: string; body?: Json }; Returns: Json };
       fr_requests: { Args: { op: string; body: Json }; Returns: Json };
       fr_partner: { Args: { op: string; body: Json }; Returns: Json };
       departures: { Args: never; Returns: Json };

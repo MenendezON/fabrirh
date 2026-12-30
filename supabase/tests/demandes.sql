@@ -11,6 +11,11 @@ alter table demandes.hr_requests disable trigger stop_old_daily;
 insert into demandes.hr_requests(id,owner_id,kind,stage,details)
  values ('30000000-0000-4000-8000-000000000099','20000000-0000-4000-8000-000000000002','daily','hr','{}');
 alter table demandes.hr_requests enable trigger stop_old_daily;
+-- Dossier HS historique antérieur à la migration 34.
+alter table demandes.hr_requests disable trigger stop_old_extra;
+insert into demandes.hr_requests(id,owner_id,kind,stage,details) values
+ ('30000000-0000-4000-8000-000000000098','20000000-0000-4000-8000-000000000002','extra','hr','{}');
+alter table demandes.hr_requests enable trigger stop_old_extra;
 set local role authenticated;
 set local request.jwt.claims='{"sub":"20000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}';
 do $$
@@ -20,10 +25,14 @@ declare
  req jsonb;
 begin
  assert member is not null;
- assert board->'rows'='[]'::jsonb, 'Ancien journalier visible par le demandeur';
+ assert jsonb_array_length(board->'rows')=1 and board#>>'{rows,0,kind}'='extra', 'Ancien journalier visible par le demandeur';
  assert board->>'admin'='false';
+ begin
  req:=public.fr_requests('create',jsonb_build_object('kind','extra','details',
   jsonb_build_object('team',jsonb_build_array(member),'reason','Test','hours',2,'start',current_date)));
+ raise exception 'Accès direct aux RH';
+ exception when raise_exception then if sqlerrm not like 'Utiliser le circuit HOD%' then raise;end if;end;
+ req:=to_jsonb('30000000-0000-4000-8000-000000000098'::text);
  begin
   perform public.fr_requests('approve',jsonb_build_object('id',req));
   raise exception 'Auto-approbation acceptée';

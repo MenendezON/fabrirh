@@ -208,9 +208,21 @@ La sélection est facultative. Elle indique le périmètre des permissions confi
 
 ## 18. Heures supplémentaires
 
-Dans **Demandes et approbations → Nouvelle demande → Heures supp.**, le responsable sélectionne un ou plusieurs collaborateurs directs. Renseignez la date de début, les travaux et le motif. Indiquez les heures **par personne**, par pas de 15 minutes, entre 0,25 et 24 heures. Par exemple, pour trois personnes travaillant deux heures chacune, saisissez 2. Si les durées diffèrent, créez des demandes séparées.
+Après le script 34, la DRH renseigne dans Paramètres les shifts, les dates fériées et la durée de référence du forfait en minutes. Vérifier les dates chaque année. Un jour férié absent de la liste suit le régime ordinaire de son jour de semaine.
 
-Enregistrez le brouillon ou soumettez la demande au gestionnaire RH ou à la DRH. Si la liste est vide, vérifiez le rattachement hiérarchique des collaborateurs. Le circuit HOD puis COO concerne les journaliers.
+1. Dans **Demandes et approbations → Nouvelle demande → Heures supp.**, le responsable ayant des collaborateurs directs choisit le département concerné, même différent du sien. Sélectionner le HOD, éventuellement le COO en qualité de HOD. La date de demande est automatique.
+2. Indiquer la période inclusive, le motif et éventuellement le shift. Ajouter les salariés actifs du département et préciser pour chacun les horaires prévus, répétés chaque jour. Une fin antérieure au début indique un passage à minuit.
+3. Le HOD approuve et les RH et la Paie sont averties ensemble dans la cloche. Imprimer l’autorisation en PDF depuis le navigateur. Un retour motivé permet au demandeur de corriger et de repasser par le HOD ou d’annuler. Les décisions restent dans l’historique.
+4. Après exécution, la Paie importe uniquement les heures supplémentaires réalisées, en CSV ou première feuille XLSX. Fournir une ligne par matricule et date de début de vacation. Conserver les zéros du matricule. Pour une absence, saisir ABS dans les deux colonnes horaires.
+
+```csv
+Matricule;Date;Début;Fin
+0174;2027-01-09;08:00;12:00
+0175;2027-01-09;ABS;ABS
+```
+
+5. Les RH contrôlent le relevé. La Paie choisit pour chaque bénéficiaire concerné un forfait de 7 500, 10 000 ou 15 000 FCFA pour les samedis et dimanches. Le calcul par tranche est arrondi au franc le plus proche, sans plafond (forfait × minutes réalisées ÷ minutes de référence). Les vacations sont séparées à minuit, heure de Dakar. Les jours fériés priment sur le week-end.
+6. Pour les jours de semaine et les jours fériés, la Paie calcule et saisit manuellement les montants applicables. Contrôler le relevé avant clôture. Les montants sont réservés à la Paie. Le relevé peut être imprimé en PDF ou exporté en Excel.
 
 ## 19. Demandes de voyage
 

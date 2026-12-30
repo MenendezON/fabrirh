@@ -70,11 +70,13 @@ export function NotificationBell({ inverted = false }: { inverted?: boolean }) {
               const { title, detail } = describeNotification(n);
               const id = requestId(n.payload["request_id"]);
               const target =
-                id && n.kind === "daily_request"
-                  ? "daily-" + id
-                  : n.kind === "hr_request"
-                    ? id
-                    : null;
+                id && n.kind === "hr_request" && n.payload["overtime"] === true
+                  ? "hs-" + id
+                  : id && n.kind === "daily_request"
+                    ? "daily-" + id
+                    : n.kind === "hr_request"
+                      ? id
+                      : null;
               const isUnread = n.read_at === null;
               return (
                 <li key={n.id}>
